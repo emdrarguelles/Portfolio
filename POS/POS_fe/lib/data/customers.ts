@@ -1,0 +1,194 @@
+// Customers — TEMPORARY STORE: data/customers.json (see lib/data/store.ts).
+//
+// Server only. Holds personal data (phone, email, location): the file is
+// git-ignored with the rest of data/ and must never be shared.
+// Rules: lib/customers.ts. Orders and Total spent come from sales.json:
+// sales linked to the customer (sale.customer.id), refunded ones left out.
+import { randomBytes } from "node:crypto";
+import { roundMoney } from "@/lib/cart";
+import {
+  checkCustomer,
+  checkCustomerChanges,
+  checkPrior,
+  type CustomerChange,
+  matchesCustomerSearch,
+  phoneDigits,
+  type Customer,
+  type CustomerInput,
+  type CustomerWithStats,
+} from "@/lib/customers";
+import type { StaffRef } from "@/lib/staff-rules";
+import { readSales, type Sale } from "./sales";
+import { dataFile, readJson, runExclusive, writeJson } from "./store";
+
+const CUSTOMERS_FILE = dataFile("customers.json");
+
+export const readCustomers = () => readJson<Customer[]>(CUSTOMERS_FILE, []);
+
+export async function getCustomer(id: unknown): Promise<Customer | undefined> {
+  if (typeof id !== "string" || !id) return undefined;
+  return (await readCustomers()).find((c) => c.id === id);
+}
+
+/** Orders and Total spent per customer id, from non-refunded linked sales. */
+export function customerStats(sales: Sale[]): Map<string, { orders: number; spent: number }> {
+  const stats = new Map<string, { orders: number; spent: number }>();
+  for (const sale of sales) {
+    if (!sale.customer || sale.refund) continue;
+    const s = stats.get(sale.customer.id) ?? { orders: 0, spent: 0 };
+    s.orders += 1;
+    s.spent = roundMoney(s.spent + sale.total);
+    stats.set(sale.customer.id, s);
+  }
+  return stats;
+}
+
+/** Totals shown everywhere: "Before this POS" (prior) + this POS's linked sales */
+export function withTotals(c: Customer, stats: Map<string, { orders: number; spent: number }>): CustomerWithStats {
+  const pos = stats.get(c.id) ?? { orders: 0, spent: 0 };
+  return {
+    ...c,
+    posOrders: pos.orders,
+    posSpent: pos.spent,
+    orders: (c.prior?.orders ?? 0) + pos.orders,
+    spent: roundMoney((c.prior?.spent ?? 0) + pos.spent),
+  };
+}
+
+export const SEARCH_LIMIT = 20;
+
+/**
+ * Register search, with Orders and Total spent. An empty search lists the
+ * most recently added customers. At most SEARCH_LIMIT results.
+ */
+export async function searchCustomers(query: string, limit: number = SEARCH_LIMIT): Promise<CustomerWithStats[]> {
+  const [customers, sales] = await Promise.all([readCustomers(), readSales()]);
+  const stats = customerStats(sales);
+  const q = query.trim();
+  return customers
+    .filter((c) => !c.archived) // archived customers can't be picked at the Register
+    .filter((c) => matchesCustomerSearch(c, q))
+    .sort((a, b) => (q ? a.name.localeCompare(b.name) : b.createdAt.localeCompare(a.createdAt)))
+    .slice(0, limit)
+    .map((c) => withTotals(c, stats));
+}
+
+export type AddCustomerResult = { ok: true; customer: Customer } | { ok: false; error: string };
+
+/** Adds a customer. A phone number already used by someone else is refused. */
+export function addCustomer(input: CustomerInput, by: StaffRef, now: Date = new Date()): Promise<AddCustomerResult> {
+  return runExclusive<AddCustomerResult>(async () => {
+    const checked = checkCustomer(input);
+    if (!checked.ok) return checked;
+    const customers = await readCustomers();
+    const digits = phoneDigits(checked.fields.phone);
+    const same = digits && customers.find((c) => phoneDigits(c.phone) === digits);
+    if (same) {
+      return {
+        ok: false,
+        error: same.archived
+          ? `${same.name} (archived) already has the phone number ${same.phone}. Ask a manager to restore them on the Customers page.`
+          : `${same.name} already has the phone number ${same.phone}. Search for them instead.`,
+      };
+    }
+    const at = now.toISOString();
+    const customer: Customer = {
+      id: randomBytes(8).toString("hex"),
+      ...checked.fields,
+      createdAt: at,
+      createdBy: by,
+      updatedAt: at,
+    };
+    await writeJson(CUSTOMERS_FILE, [...customers, customer]);
+    return { ok: true, customer };
+  });
+}
+
+// ---------- Customers page (managers) ----------
+
+/** Everyone with Orders and Total spent, archived ones included (the page filters). A–Z. */
+export async function listCustomersWithStats(): Promise<CustomerWithStats[]> {
+  const [customers, sales] = await Promise.all([readCustomers(), readSales()]);
+  const stats = customerStats(sales);
+  return customers.map((c) => withTotals(c, stats)).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** When the customer list was last changed, and by whom (for "Last updated …"). */
+export function lastChange(customers: Customer[]): { at: string; by: string } | null {
+  let latest: { at: string; by: string } | null = null;
+  for (const c of customers) {
+    const candidates = [
+      { at: c.updatedAt, by: (c.updatedBy ?? c.createdBy).name },
+      ...(c.archived ? [{ at: c.archived.at, by: c.archived.by.name }] : []),
+      ...(c.prior ? [{ at: c.prior.at, by: c.prior.by.name }] : []),
+    ];
+    for (const x of candidates) if (!latest || x.at > latest.at) latest = x;
+  }
+  return latest;
+}
+
+export type SaveCustomersResult = { ok: true; saved: number } | { ok: false; errors: Record<string, string> };
+
+/**
+ * Customers page → Save Changes. All or nothing: every row is checked
+ * (checkCustomerChanges) and, if any has a problem, nothing is saved and
+ * each problem comes back under its row key.
+ */
+export function saveCustomerChanges(changes: CustomerChange[], by: StaffRef, now: Date = new Date()): Promise<SaveCustomersResult> {
+  return runExclusive<SaveCustomersResult>(async () => {
+    const customers = await readCustomers();
+    const checked = checkCustomerChanges(customers, changes);
+    if (!checked.ok) return checked;
+    const at = now.toISOString();
+    const updated = customers.slice();
+    for (const row of checked.rows) {
+      if (row.id) {
+        const index = updated.findIndex((c) => c.id === row.id);
+        updated[index] = { ...updated[index], ...row.fields, updatedAt: at, updatedBy: by };
+      } else {
+        updated.push({ id: randomBytes(8).toString("hex"), ...row.fields, createdAt: at, createdBy: by, updatedAt: at });
+      }
+    }
+    await writeJson(CUSTOMERS_FILE, updated);
+    return { ok: true, saved: checked.rows.length };
+  });
+}
+
+export type ArchiveResult = { ok: true; customer: Customer } | { ok: false; error: string };
+
+/** Archive (true) or restore (false) one customer. Saved straight away. */
+export function setCustomerArchived(id: unknown, archive: boolean, by: StaffRef, now: Date = new Date()): Promise<ArchiveResult> {
+  return runExclusive<ArchiveResult>(async () => {
+    const customers = await readCustomers();
+    const index = customers.findIndex((c) => c.id === id);
+    if (index === -1) return { ok: false, error: "That customer was not found. Reload the page." };
+    const current = customers[index];
+    if (Boolean(current.archived) === archive) {
+      return { ok: false, error: archive ? "That customer is already archived." : "That customer isn't archived." };
+    }
+    const updated = customers.slice();
+    updated[index] = { ...current, archived: archive ? { at: now.toISOString(), by } : null };
+    await writeJson(CUSTOMERS_FILE, updated);
+    return { ok: true, customer: updated[index] };
+  });
+}
+
+export type PriorResult = { ok: true; customer: Customer } | { ok: false; error: string };
+
+/**
+ * Customers page → Edit: set "Before this POS" orders and amount spent
+ * (old system / import). Saved straight away; records who and when.
+ */
+export function setCustomerPrior(id: unknown, rawOrders: unknown, rawSpent: unknown, by: StaffRef, now: Date = new Date()): Promise<PriorResult> {
+  return runExclusive<PriorResult>(async () => {
+    const checked = checkPrior(rawOrders, rawSpent);
+    if (!checked.ok) return checked;
+    const customers = await readCustomers();
+    const index = customers.findIndex((c) => c.id === id);
+    if (index === -1) return { ok: false, error: "That customer was not found. Reload the page." };
+    const updated = customers.slice();
+    updated[index] = { ...customers[index], prior: { orders: checked.orders, spent: checked.spent, at: now.toISOString(), by } };
+    await writeJson(CUSTOMERS_FILE, updated);
+    return { ok: true, customer: updated[index] };
+  });
+}

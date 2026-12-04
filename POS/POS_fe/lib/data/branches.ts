@@ -1,0 +1,98 @@
+// data/branches.json (server only): the branch list (Settings → Branches)
+// and its change history, plus "this tablet's branch", remembered in a
+// cookie on each tablet (set by a manager there; nothing about it is saved
+// on the server). Rules: lib/branches.ts. Before the first save, reads give
+// the starting list (the two branches that used to be written in the code).
+import { cookies } from "next/headers";
+import {
+  branchesChanges,
+  branchesFromFile,
+  branchFromId,
+  checkBranchesDraft,
+  shownBranches,
+  type Branch,
+} from "@/lib/branches";
+import type { StaffRef } from "@/lib/staff-rules";
+import { dataFile, readJson, runExclusive, writeJson } from "./store";
+
+export const BRANCHES_FILE = dataFile("branches.json");
+
+/** Before anything is saved (ids match the sales, shifts and drawer entries already made) */
+export const SEED_BRANCHES: Branch[] = [
+  { id: 1, name: "RLC Tower 1", address: [] },
+  { id: 2, name: "Yellow City Tower 1", address: [] },
+];
+
+export type BranchEdit = { at: string; by: StaffRef; changes: string[] };
+
+const readFile = () => readJson<unknown>(BRANCHES_FILE, null);
+
+const historyOf = (raw: unknown): BranchEdit[] => {
+  const h = (raw as { history?: unknown } | null)?.history;
+  return Array.isArray(h) ? (h as BranchEdit[]) : [];
+};
+
+/** Every branch (hidden ones included) and the history, oldest first */
+export async function readBranchesFile(): Promise<{ branches: Branch[]; history: BranchEdit[] }> {
+  const raw = await readFile();
+  return { branches: branchesFromFile(raw) ?? SEED_BRANCHES, history: historyOf(raw) };
+}
+
+export const readBranches = async () => (await readBranchesFile()).branches;
+
+export type BranchSaveResult = { ok: true; message: string } | { ok: false; error: string };
+
+export function saveBranches(raw: unknown, by: StaffRef, now: Date = new Date()): Promise<BranchSaveResult> {
+  return runExclusive<BranchSaveResult>(async () => {
+    const file = await readFile();
+    const before = branchesFromFile(file) ?? SEED_BRANCHES;
+    const checked = checkBranchesDraft(raw, before);
+    if (!checked.ok) return checked;
+    const changes = branchesChanges(before, checked.branches);
+    if (changes.length === 0) return { ok: false, error: "Nothing was changed." };
+    await writeJson(BRANCHES_FILE, {
+      branches: checked.branches,
+      history: [...historyOf(file), { at: now.toISOString(), by, changes }],
+    });
+    return { ok: true, message: "Branches saved." };
+  });
+}
+
+// ---------- This tablet's branch (cookie) ----------
+
+export const BRANCH_COOKIE = "pos_branch";
+/** The longest browsers keep a cookie (400 days); renewed on every sale, park, clock-in and drawer entry */
+const COOKIE_DAYS = 400;
+
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  maxAge: COOKIE_DAYS * 24 * 3600,
+};
+
+/** This tablet's branch; null = not picked yet, or that branch is now hidden */
+export async function readTabletBranch(): Promise<Branch | null> {
+  const id = (await cookies()).get(BRANCH_COOKIE)?.value;
+  if (!id) return null;
+  return branchFromId(await readBranches(), id);
+}
+
+/**
+ * For Server Actions that save something under the branch: this tablet's
+ * branch (null = refuse with NO_BRANCH_ERROR), and the cookie renewed so
+ * a tablet in daily use never loses it.
+ */
+export async function branchForAction(): Promise<Branch | null> {
+  const branch = await readTabletBranch();
+  if (branch) (await cookies()).set(BRANCH_COOKIE, String(branch.id), cookieOptions);
+  return branch;
+}
+
+/** Sets this tablet's branch (call from a manager's Server Action). null = that branch can't be picked. */
+export async function setTabletBranch(rawId: unknown): Promise<Branch | null> {
+  const branch = branchFromId(shownBranches(await readBranches()), rawId);
+  if (branch) (await cookies()).set(BRANCH_COOKIE, String(branch.id), cookieOptions);
+  return branch;
+}

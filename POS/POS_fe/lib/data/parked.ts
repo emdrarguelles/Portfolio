@@ -1,0 +1,137 @@
+// Parked orders — TEMPORARY STORE: data/parked.json (see lib/data/store.ts).
+//
+// A parked order is an order saved WITHOUT payment, e.g. laundry dropped
+// off today and paid on pick-up. It gets a claim number (P-1, P-2, …) and
+// stays "open" until it is paid (it then becomes a normal sale) or
+// cancelled by a manager. Nothing is ever deleted.
+import type { Discount, SaleLine, Totals } from "@/lib/cart";
+import type { CustomerRef } from "@/lib/customers";
+import { matchesParkedSearch } from "@/lib/parked-search";
+import type { StaffRef } from "@/lib/staff-rules";
+import { dataFile, readJson, runExclusive, writeJson } from "./store";
+
+export type ParkedCustomer = {
+  name: string;
+  /** Phone number; may be empty */
+  phone: string;
+  /** Free text, e.g. "Tower 2 unit 12B". Missing on orders parked before
+      notes had their own box (their phone may hold a note instead). */
+  notes?: string;
+};
+
+export type ParkedOrder = Totals & {
+  claimNo: number;
+  status: "open" | "paid" | "cancelled";
+  customer: ParkedCustomer;
+  lines: SaleLine[];
+  discountRule: Discount | null;
+  /** ISO time it was first parked */
+  parkedAt: string;
+  /** ISO time of the last change */
+  updatedAt: string;
+  branchId: number;
+  branchName: string;
+  /** Who parked it, or last saved changes to it */
+  parkedBy?: StaffRef;
+  /** The customer linked at the Register, if any (a copy of who it was then) */
+  linkedCustomer?: CustomerRef;
+  /** Parked as Walk-in (no saved customer) */
+  walkIn?: boolean;
+  paid?: { at: string; receiptNo: number };
+  cancelled?: ParkedCancel;
+};
+
+export type ParkedCancel = {
+  at: string;
+  reason: string;
+  /** The manager who approved it (missing on cancels made before sign-in existed) */
+  approvedBy?: StaffRef;
+};
+
+const PARKED_FILE = dataFile("parked.json");
+
+export function readParked(): Promise<ParkedOrder[]> {
+  return readJson<ParkedOrder[]>(PARKED_FILE, []);
+}
+
+/** Only for code already inside runExclusive (see payParkedOrder in sales.ts) */
+export function writeParked(orders: ParkedOrder[]): Promise<void> {
+  return writeJson(PARKED_FILE, orders);
+}
+
+export async function getParked(claimNo: number): Promise<ParkedOrder | undefined> {
+  return (await readParked()).find((o) => o.claimNo === claimNo);
+}
+
+/** Unpaid orders, newest first, optionally matching a search (rule in lib/parked-search.ts). */
+export async function listOpenParked(search = ""): Promise<ParkedOrder[]> {
+  return (await readParked())
+    .filter((o) => o.status === "open" && matchesParkedSearch(o, search))
+    .sort((a, b) => b.claimNo - a.claimNo);
+}
+
+export type ParkDraft = Totals & {
+  customer: ParkedCustomer;
+  lines: SaleLine[];
+  discountRule: Discount | null;
+  branchId: number;
+  branchName: string;
+  parkedBy?: StaffRef;
+  /** The customer linked at the Register, if any */
+  linkedCustomer?: CustomerRef;
+  /** Parked as Walk-in */
+  walkIn?: boolean;
+};
+
+export type ParkResult =
+  | { ok: true; order: ParkedOrder }
+  | { ok: false; error: "not-found" | "not-open" };
+
+/**
+ * Parks an order. Without `claimNo` it is a new order with the next claim
+ * number; with one, that open order is replaced by the new items (prices
+ * as they are now). Paid or cancelled orders can't be changed.
+ */
+export function parkOrder(draft: ParkDraft, now: string, claimNo?: number): Promise<ParkResult> {
+  return runExclusive<ParkResult>(async () => {
+    const orders = await readParked();
+
+    if (claimNo === undefined) {
+      const next = (orders.length ? orders[orders.length - 1].claimNo : 0) + 1;
+      const order: ParkedOrder = { ...draft, claimNo: next, status: "open", parkedAt: now, updatedAt: now };
+      await writeParked([...orders, order]);
+      return { ok: true, order };
+    }
+
+    const index = orders.findIndex((o) => o.claimNo === claimNo);
+    if (index === -1) return { ok: false, error: "not-found" };
+    if (orders[index].status !== "open") return { ok: false, error: "not-open" };
+    // linkedCustomer is set from the draft even when empty, so removing the
+    // customer before parking again really removes the link
+    const order: ParkedOrder = {
+      ...orders[index],
+      ...draft,
+      linkedCustomer: draft.linkedCustomer,
+      walkIn: draft.walkIn,
+      updatedAt: now,
+    };
+    const next = orders.slice();
+    next[index] = order;
+    await writeParked(next);
+    return { ok: true, order };
+  });
+}
+
+export function cancelParked(claimNo: number, cancelled: ParkedCancel): Promise<ParkResult> {
+  return runExclusive<ParkResult>(async () => {
+    const orders = await readParked();
+    const index = orders.findIndex((o) => o.claimNo === claimNo);
+    if (index === -1) return { ok: false, error: "not-found" };
+    if (orders[index].status !== "open") return { ok: false, error: "not-open" };
+    const order: ParkedOrder = { ...orders[index], status: "cancelled", cancelled, updatedAt: cancelled.at };
+    const next = orders.slice();
+    next[index] = order;
+    await writeParked(next);
+    return { ok: true, order };
+  });
+}

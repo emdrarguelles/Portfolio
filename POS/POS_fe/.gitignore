@@ -5,5 +5,6 @@ next-env.d.ts
 *.tsbuildinfo
 .env*.local
 
-# Saved sales from the Register (real data)
-data/
+# Saved sales from the Register (real data). Leading "/" = only POS_fe/data/,
+# not lib/data/ (the store code, which must be committed).
+/data/
