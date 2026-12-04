@@ -11,6 +11,7 @@ import type { ClockDirection } from "@/lib/timeclock";
 import { clockAction } from "../actions";
 import type { StaffCardData } from "./StaffGrid";
 import styles from "./staff.module.css";
+import { PIN_BOX_MAX } from "@/lib/staff-rules";
 
 type ClockButtonsProps = {
   card: StaffCardData;
@@ -69,7 +70,7 @@ export default function ClockButtons({ card, direction, onCancel, onDone }: Cloc
         className={styles.pin}
         inputMode="numeric"
         autoComplete="off"
-        maxLength={4}
+        maxLength={PIN_BOX_MAX}
         aria-label={`${card.name}'s PIN`}
         autoFocus
         value={pin}
@@ -87,7 +88,7 @@ export default function ClockButtons({ card, direction, onCancel, onDone }: Cloc
         <button type="button" className={styles.buttonSecondary} onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className={styles.buttonPrimary} disabled={pending || pin.length !== 4}>
+        <button type="submit" className={styles.buttonPrimary} disabled={pending || pin === ""}>
           {pending ? "Checking…" : direction === "in" ? "Clock in" : "Clock out"}
         </button>
       </div>

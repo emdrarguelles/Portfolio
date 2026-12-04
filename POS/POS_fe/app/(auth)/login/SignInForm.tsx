@@ -1,11 +1,11 @@
 "use client";
-// SignInForm (client): username + 4-digit PIN. On success you go to your
+// SignInForm (client): username + PIN (the screen never says how long a PIN is). On success you go to your
 // home: managers → Dashboard, cashiers → Staff. Checked on the server
 // (signInAction → checkUsernamePin); a wrong username and a wrong PIN get
 // the same message, and 5 wrong PINs lock that person for 5 minutes.
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { USERNAME_MAX } from "@/lib/staff-rules";
+import { USERNAME_MAX, PIN_BOX_MAX } from "@/lib/staff-rules";
 import { signInAction } from "./actions";
 import styles from "./login.module.css";
 
@@ -34,7 +34,7 @@ export default function SignInForm() {
       }}
     >
       <h1 className={styles.title}>Sign in</h1>
-      <p className={styles.hint}>Enter your username and 4-digit PIN.</p>
+      <p className={styles.hint}>Enter your username and PIN.</p>
       <label>
         <span className={styles.label}>Username</span>
         <input
@@ -60,7 +60,7 @@ export default function SignInForm() {
           className={`${styles.input} ${styles.pin}`}
           inputMode="numeric"
           autoComplete="off"
-          maxLength={4}
+          maxLength={PIN_BOX_MAX}
           value={pin}
           onChange={(e) => {
             setPin(e.target.value.replace(/\D/g, ""));
@@ -77,7 +77,7 @@ export default function SignInForm() {
         <button
           type="submit"
           className={styles.primary}
-          disabled={pending || username.trim() === "" || pin.length !== 4}
+          disabled={pending || username.trim() === "" || pin === ""}
         >
           {pending ? "Checking…" : "Sign in"}
         </button>

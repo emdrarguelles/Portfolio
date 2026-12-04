@@ -1,6 +1,6 @@
 "use client";
 // SwitchPanel (client): hand the till to the next person, in the Register's
-// right panel. Tap your name, type your 4-digit PIN.
+// right panel. Tap your name, type your PIN.
 //
 // The current person stays signed in until the PIN is right
 // (switchCashierAction checks it on the server, then swaps the sessions).
@@ -8,7 +8,7 @@
 // PINs lock that person for 5 minutes.
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ROLE_LABEL, type StaffMember } from "@/lib/staff-rules";
+import { ROLE_LABEL, type StaffMember, PIN_BOX_MAX } from "@/lib/staff-rules";
 import { switchCashierAction } from "@/app/(auth)/login/actions";
 import styles from "../register.module.css";
 
@@ -73,13 +73,13 @@ export default function SwitchPanel({ staff, onCancel, onDone }: SwitchPanelProp
               });
             }}
           >
-            <p className={styles.panelNote}>Enter your 4-digit PIN.</p>
+            <p className={styles.panelNote}>Enter your PIN.</p>
             <input
               type="password"
               className={styles.signInPin}
               inputMode="numeric"
               autoComplete="off"
-              maxLength={4}
+              maxLength={PIN_BOX_MAX}
               aria-label="PIN"
               autoFocus
               value={pin}
@@ -105,7 +105,7 @@ export default function SwitchPanel({ staff, onCancel, onDone }: SwitchPanelProp
               >
                 Not me
               </button>
-              <button type="submit" className={styles.buttonPrimary} disabled={pending || pin.length !== 4}>
+              <button type="submit" className={styles.buttonPrimary} disabled={pending || pin === ""}>
                 {pending ? "Checking…" : "Take over"}
               </button>
             </div>

@@ -132,3 +132,12 @@ export function suggestUsername(name: string, taken: ReadonlySet<string>): strin
     if (!taken.has(candidate)) return candidate;
   }
 }
+
+/**
+ * The most a PIN box takes where someone types their PIN (sign in, Switch,
+ * Change user, clock in / out, approvals). More than the 4 a PIN really
+ * has, so the box never gives the length away; the server checks it.
+ * (Where a PIN is chosen, Settings and the first Super Admin, the boxes
+ * still say and stop at 4.)
+ */
+export const PIN_BOX_MAX = 8;

@@ -12,7 +12,7 @@
 // server (lib/approvals.ts) inside the Server Action that onConfirm calls,
 // so nothing here can be skipped by someone poking at the browser.
 import { useRef, useState, useTransition } from "react";
-import type { StaffRef } from "@/lib/staff-rules";
+import { PIN_BOX_MAX, type StaffRef } from "@/lib/staff-rules";
 import styles from "./ManagerActionButton.module.css";
 
 export type ManagerActionResult = { ok: true } | { ok: false; error: string };
@@ -161,7 +161,7 @@ export default function ManagerActionButton({
               className={styles.pin}
               inputMode="numeric"
               autoComplete="off"
-              maxLength={4}
+              maxLength={PIN_BOX_MAX}
               value={pin}
               onChange={(e) => {
                 setPin(e.target.value.replace(/\D/g, ""));
