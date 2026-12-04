@@ -1,11 +1,12 @@
 "use server";
 // Server Actions for Settings (Password & PIN Codes, Users, Business
-// Details, Receipts, Branches).
+// Details, Receipts, Branches, and Reset demo data on the demo site).
 // Super Admin only: each action checks that whoever sent it is a signed-in
 // Super Admin.
 //
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { ADMIN_ONLY_ERROR, staffForAction } from "@/lib/auth";
 import { pickHomeBranch } from "@/lib/branches";
 import { readBranches, saveBranches, setTabletBranch } from "@/lib/data/branches";
@@ -13,6 +14,7 @@ import { saveGrants } from "@/lib/data/permissions";
 import { saveBusinessDetails } from "@/lib/data/company";
 import { saveReceiptSettings } from "@/lib/data/receipt-settings";
 import { deleteSessionsFor } from "@/lib/data/sessions";
+import { isDemo, resetDemo } from "@/lib/data/demo";
 import { addStaff, getStaff, resetPin, updateStaff } from "@/lib/data/staff";
 import { isRole, type Role } from "@/lib/staff-rules";
 
@@ -146,4 +148,18 @@ export async function saveGrantsAction(grants: unknown): Promise<SettingsResult>
   const result = await saveGrants(grants, { id: admin.id, name: admin.name });
   if (result.ok) revalidatePath("/", "layout");
   return result;
+}
+
+/**
+ * Demo site only (DEMO_MODE=1): deletes everything and puts the starting
+ * demo data back (lib/data/demo.ts). Everyone is signed out, so it ends on
+ * the sign-in page. Returns only when something went wrong.
+ */
+export async function resetDemoAction(): Promise<SettingsResult> {
+  if (!(await staffForAction("admin"))) return { ok: false, error: ADMIN_ONLY_ERROR };
+  if (!isDemo()) return { ok: false, error: "This is not the demo site." };
+  const result = await resetDemo();
+  if (!result.ok) return result;
+  revalidatePath("/", "layout");
+  redirect("/login");
 }

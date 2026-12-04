@@ -8,7 +8,9 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export const DATA_DIR = path.join(process.cwd(), "data");
+// DATA_DIR on the server overrides it (the demo on Railway keeps its data on
+// a volume, e.g. /data); otherwise POS_fe/data/ as always.
+export const DATA_DIR = process.env.DATA_DIR?.trim() || path.join(process.cwd(), "data");
 
 export function dataFile(name: string): string {
   return path.join(DATA_DIR, name);

@@ -1,6 +1,8 @@
 // Root layout (server). Every page in the app is rendered inside this.
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import DemoBanner from "@/components/demo/DemoBanner";
+import { isDemoEnv } from "@/lib/demo";
 import "./globals.css";
 
 // Brand fonts, from reference/Fonts (both under the SIL Open Font License,
@@ -33,7 +35,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${outfit.variable} ${ptSerif.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Demo site only (DEMO_MODE=1 on the server) */}
+        {isDemoEnv(process.env) && <DemoBanner />}
+      </body>
     </html>
   );
 }

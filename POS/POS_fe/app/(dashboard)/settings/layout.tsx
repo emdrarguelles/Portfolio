@@ -3,6 +3,7 @@
 // reads or changes data checks again.
 import PageTitle from "@/components/header/PageTitle";
 import { requireAdmin } from "@/lib/auth";
+import { isDemoEnv } from "@/lib/demo";
 import SettingsNav from "./_components/SettingsNav";
 import styles from "./_components/settings.module.css";
 
@@ -16,7 +17,7 @@ export default async function SettingsLayout({
     <>
       <PageTitle title="Settings" />
       <div className={styles.layout}>
-        <SettingsNav />
+        <SettingsNav demo={isDemoEnv(process.env)} />
         <div>{children}</div>
       </div>
     </>

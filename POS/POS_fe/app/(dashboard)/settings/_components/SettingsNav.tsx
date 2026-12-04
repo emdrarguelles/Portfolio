@@ -32,11 +32,14 @@ const GROUPS = [
   },
 ];
 
-export default function SettingsNav() {
+/** The demo site only (DEMO_MODE=1) */
+const DEMO_GROUP = { title: "Demo", links: [{ label: "Reset demo data", href: "/settings/demo" }] };
+
+export default function SettingsNav({ demo = false }: { demo?: boolean }) {
   const pathname = usePathname();
   return (
     <nav className={styles.nav} aria-label="Settings sections">
-      {GROUPS.map((group) => (
+      {(demo ? [...GROUPS, DEMO_GROUP] : GROUPS).map((group) => (
         <div key={group.title}>
           <p className={styles.group}>{group.title}</p>
           <ul className={styles.links}>
