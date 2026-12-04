@@ -7,15 +7,21 @@
 // message under a row with a problem, and an optional actions cell per row.
 // The page that uses it keeps the data, the edits, search, pages and saving.
 //
-// - Column widths: drag the right edge of a header. Kept until the page
-//   reloads (developer's choice, 2026-12-03). When the table first shows,
-//   any column too narrow for its header's full label ("Ord…") is widened
-//   so every header reads in full; dragging narrower afterwards still works.
+// - Column widths fit the box (2026-12-04, like DataTable): the row-number
+//   and actions columns keep their px widths; the other columns share the
+//   rest in proportion to their `width` (`fitColumns` in lib/table-fit.ts).
+//   A column shrinks to FIT_FLOOR of its width at most, and never below its
+//   header's full label ("Ord…" never shows). Only when those smallest widths
+//   don't fit does the box scroll sideways.
+// - Drag the right edge of a header to change a column: from then on every
+//   column keeps a px width (the table may scroll). Kept until the page
+//   reloads (developer's choice, 2026-12-03).
 // - Text too long for its column ends in "…". The arrow at the start of a
 //   row opens a panel under it with every field in full (still editable
 //   there, in bigger boxes), like Transactions' expanded row.
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight } from "lucide-react";
+import { fitColumns } from "@/lib/table-fit";
 import styles from "./SheetTable.module.css";
 
 export type SortDir = "asc" | "desc";
@@ -68,35 +74,106 @@ const MIN_WIDTH = 60;
 const MAX_WIDTH = 800;
 const NUMBER_WIDTH = 64;
 const ACTIONS_WIDTH = 96; // fits the 76px row buttons with a little room each side
+/** Columns shrink to this share of their widths before the box scrolls sideways */
+const FIT_FLOOR = 0.7;
+/** Header padding left + right (10 + 14, .sortButton / .headerPlain), plus 2 px to spare */
+const HEADER_PADDING = 26;
+/** Sort arrow (14) + gap (4) */
+const SORT_ICON = 18;
+
+let measureCanvas: HTMLCanvasElement | null = null;
+
+/** Width in px of `text` on one line, in the font of `el` */
+function textWidth(text: string, el: HTMLElement): number {
+  measureCanvas ??= document.createElement("canvas");
+  const ctx = measureCanvas.getContext("2d");
+  if (!ctx) return 0;
+  const css = getComputedStyle(el);
+  ctx.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+  return ctx.measureText(text).width;
+}
 
 export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowActions, actionsLabel, empty }: SheetTableProps) {
   const [widths, setWidths] = useState<Record<string, number>>(() =>
     Object.fromEntries(columns.map((c) => [c.key, c.width ?? DEFAULT_WIDTH])),
   );
+  /** false = columns share the box (fit); true = px widths after a drag */
+  const [manual, setManual] = useState(false);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const drag = useRef<{ key: string; startX: number; startWidth: number } | null>(null);
-  // Header label elements, measured once to make sure no label is cut off
+  // Header label elements, measured so no label is cut off
   const labelRefs = useRef<Record<string, HTMLSpanElement | null>>({});
-  const fitted = useRef(false);
+  const headerRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
+  /** Px each column needs for its full header label (measured after loading); null = not yet */
+  const [needs, setNeeds] = useState<Record<string, number> | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  /** The box's inner width in px (null until measured in the browser) */
+  const [box, setBox] = useState<number | null>(null);
 
-  // First draw: widen any column whose header label doesn't fit
   useLayoutEffect(() => {
-    if (fitted.current) return;
-    fitted.current = true;
-    const grow: Record<string, number> = {};
-    for (const col of columns) {
-      const el = labelRefs.current[col.key];
-      if (el && el.scrollWidth > el.clientWidth) grow[col.key] = el.scrollWidth - el.clientWidth + 4;
-    }
-    if (Object.keys(grow).length) {
-      setWidths((prev) =>
-        Object.fromEntries(Object.entries(prev).map(([k, w]) => [k, Math.min(MAX_WIDTH, w + (grow[k] ?? 0))])),
-      );
-    }
-  }, [columns]);
+    const el = wrapRef.current;
+    if (!el) return;
+    const read = () => setBox(el.clientWidth);
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  // Measure the header labels once the fonts are in (the fallback font would
+  // give the wrong width), and again if the labels change.
+  const labelKey = columns.map((c) => `${c.key}:${c.label}:${c.sortable !== false}`).join("|");
+  useLayoutEffect(() => {
+    let cancelled = false;
+    const measure = () => {
+      if (cancelled) return;
+      const next: Record<string, number> = {};
+      for (const c of columns) {
+        const el = labelRefs.current[c.key];
+        if (!el) continue;
+        const w = textWidth(c.label, el);
+        if (w > 0) next[c.key] = Math.ceil(w + HEADER_PADDING + (c.sortable !== false ? SORT_ICON : 0));
+      }
+      setNeeds(next);
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    return () => {
+      cancelled = true;
+    };
+    // labelKey stands for the columns' labels (a new columns array each render)
+  }, [labelKey]);
+
+  /** On the first resize: keep every column at the width it is drawn now */
+  function freeze(): Record<string, number> {
+    if (manual) return widths;
+    const drawn = Object.fromEntries(
+      columns.map((c) => [c.key, Math.round(headerRefs.current[c.key]?.getBoundingClientRect().width ?? widths[c.key] ?? DEFAULT_WIDTH)]),
+    );
+    setWidths(drawn);
+    setManual(true);
+    return drawn;
+  }
 
   const span = columns.length + 1 + (rowActions ? 1 : 0);
-  const tableWidth = NUMBER_WIDTH + columns.reduce((t, c) => t + (widths[c.key] ?? DEFAULT_WIDTH), 0) + (rowActions ? ACTIONS_WIDTH : 0);
+  const fixedWidth = NUMBER_WIDTH + (rowActions ? ACTIONS_WIDTH : 0);
+  const tableWidth = fixedWidth + columns.reduce((t, c) => t + (widths[c.key] ?? DEFAULT_WIDTH), 0);
+  // Fit: px per column for the room the fixed columns leave (null before the box is measured)
+  const fitted =
+    box === null || manual
+      ? null
+      : fitColumns(
+          columns.map((c) => widths[c.key] ?? DEFAULT_WIDTH),
+          columns.map((c) => needs?.[c.key] ?? 0),
+          FIT_FLOOR,
+          box - fixedWidth,
+        );
+  const fittedTotal = fixedWidth + (fitted?.reduce((t, w) => t + w, 0) ?? 0);
+  /** true = the smallest widths are wider than the box: px widths, the box scrolls */
+  const overflow = fitted !== null && fittedTotal > box! + 0.5;
+  /** A column's width: share of the table when it fits the box (no rounding scrollbar), else px */
+  const colWidth = (px: number) => (fitted !== null && !overflow ? `${(px / fittedTotal) * 100}%` : px);
+  const columnPx = (i: number, key: string) => (fitted !== null ? fitted[i] : widths[key] ?? DEFAULT_WIDTH);
 
   const toggle = (key: string) =>
     setOpen((prev) => {
@@ -111,7 +188,8 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
     e.preventDefault();
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { key, startX: e.clientX, startWidth: widths[key] ?? DEFAULT_WIDTH };
+    const now = freeze();
+    drag.current = { key, startX: e.clientX, startWidth: now[key] ?? DEFAULT_WIDTH };
   }
   function moveDrag(e: React.PointerEvent<HTMLSpanElement>) {
     const d = drag.current;
@@ -127,18 +205,34 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
     const step = e.key === "ArrowRight" ? 20 : e.key === "ArrowLeft" ? -20 : 0;
     if (!step) return;
     e.preventDefault();
+    freeze();
     setWidths((prev) => ({ ...prev, [key]: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, (prev[key] ?? DEFAULT_WIDTH) + step)) }));
   }
 
   return (
-    <div className={styles.wrap}>
-      <table className={styles.table} style={{ width: tableWidth }}>
+    <div className={styles.wrap} ref={wrapRef}>
+      {/* Fit: 100% of the box, columns as shares of it; px and a sideways
+          scroll only when the smallest widths don't fit. After a drag: px
+          widths; minWidth 100% still fills a narrow table. Before the box is
+          measured (server draw): the set px widths. */}
+      <table
+        className={styles.table}
+        style={
+          manual
+            ? { width: tableWidth, minWidth: "100%" }
+            : fitted === null
+              ? { width: tableWidth }
+              : overflow
+                ? { width: Math.ceil(fittedTotal) }
+                : { width: "100%" }
+        }
+      >
         <colgroup>
-          <col style={{ width: NUMBER_WIDTH }} />
-          {columns.map((c) => (
-            <col key={c.key} style={{ width: widths[c.key] ?? DEFAULT_WIDTH }} />
+          <col style={{ width: colWidth(NUMBER_WIDTH) }} />
+          {columns.map((c, i) => (
+            <col key={c.key} style={{ width: colWidth(columnPx(i, c.key)) }} />
           ))}
-          {rowActions && <col style={{ width: ACTIONS_WIDTH }} />}
+          {rowActions && <col style={{ width: colWidth(ACTIONS_WIDTH) }} />}
         </colgroup>
         <thead>
           <tr>
@@ -149,6 +243,9 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
               return (
                 <th
                   key={col.key}
+                  ref={(el) => {
+                    headerRefs.current[col.key] = el;
+                  }}
                   style={{ textAlign: col.align ?? "left" }}
                   aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
                 >
