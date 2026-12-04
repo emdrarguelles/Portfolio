@@ -15,11 +15,12 @@ type EditableAmountProps = {
   amount: number;
   /** "Dec 1" when more than one day is shown */
   dayLabel: string | null;
-  /** false for a day that hasn't come yet */
-  canEdit: boolean;
+  /** The branch whose Starting Cash this is; null = can't change it here (a day not yet come, All branches, …) */
+  branchId: number | null;
 };
 
-export default function EditableAmount({ day, amount, dayLabel, canEdit }: EditableAmountProps) {
+export default function EditableAmount({ day, amount, dayLabel, branchId }: EditableAmountProps) {
+  const canEdit = branchId !== null;
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const [reason, setReason] = useState("");
@@ -63,7 +64,7 @@ export default function EditableAmount({ day, amount, dayLabel, canEdit }: Edita
           return;
         }
         startTransition(async () => {
-          const result = await setStartingCashAction(day, value, reason);
+          const result = await setStartingCashAction(day, value, reason, branchId);
           if (!result.ok) {
             setError(result.error);
             return;

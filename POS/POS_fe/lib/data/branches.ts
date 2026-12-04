@@ -5,6 +5,7 @@
 // the starting list (the two branches that used to be written in the code).
 import { cookies } from "next/headers";
 import {
+  NO_BRANCH_ERROR,
   branchesChanges,
   branchesFromFile,
   branchFromId,
@@ -12,6 +13,7 @@ import {
   shownBranches,
   type Branch,
 } from "@/lib/branches";
+import { pickBranchView, type BranchView } from "@/lib/branch-view";
 import type { StaffRef } from "@/lib/staff-rules";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
@@ -96,3 +98,39 @@ export async function setTabletBranch(rawId: unknown): Promise<Branch | null> {
   if (branch) (await cookies()).set(BRANCH_COOKIE, String(branch.id), cookieOptions);
   return branch;
 }
+
+// ---------- Which branch a page shows ----------
+
+export type BranchViewInfo = {
+  /** null = a cashier on a tablet with no branch (show the notice) */
+  view: BranchView | null;
+  branches: Branch[];
+  tabletBranchId: number | null;
+};
+
+/** For the Cash Drawer, Dashboard and Transactions: ?branch read with lib/branch-view.ts rules */
+export async function readBranchView(raw: unknown, isManager: boolean): Promise<BranchViewInfo> {
+  const [branches, tablet] = await Promise.all([readBranches(), readTabletBranch()]);
+  const tabletBranchId = tablet?.id ?? null;
+  return { view: pickBranchView(raw, isManager, branches, tabletBranchId), branches, tabletBranchId };
+}
+
+export type AddToResult = { ok: true; branch: Branch } | { ok: false; error: string };
+
+/**
+ * Cash Drawer: the branch a new entry or Starting Cash change goes to. The
+ * tablet must have a branch (cookie renewed). Cashiers: always the tablet's
+ * branch (the page sends it; a different id = the page is stale). Managers:
+ * the branch the page shows, if it is in the list and not hidden.
+ */
+export async function drawerBranchFor(rawId: unknown, isManager: boolean): Promise<AddToResult> {
+  const tablet = await branchForAction();
+  if (!tablet) return { ok: false, error: NO_BRANCH_ERROR };
+  if (!isManager) {
+    return rawId === tablet.id ? { ok: true, branch: tablet } : { ok: false, error: "This tablet's branch has changed. Reload the page and try again." };
+  }
+  if (rawId === "all") return { ok: false, error: "Pick one branch (not All branches) to add cash, expenses or Starting Cash." };
+  const branch = branchFromId(await readBranches(), rawId);
+  return branch ? { ok: true, branch } : { ok: false, error: "That branch is hidden or gone. Pick another branch and try again." };
+}
+

@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import StatCard, { type StatTone } from "@/components/ui/StatCard";
+import type { BranchView } from "@/lib/branch-view";
 import { getDashboardSummary } from "@/lib/data/dashboard";
 import { formatStat } from "@/lib/format";
 import type { StatId } from "@/lib/types";
@@ -36,8 +37,8 @@ const LOOK: Record<StatId, { icon: LucideIcon; tone: StatTone }> = {
   onlineOrdersCount: { icon: ShoppingBag, tone: "navy" },
 };
 
-export default async function StatsGrid({ from, to }: { from: string; to: string }) {
-  const { stats } = await getDashboardSummary(from, to);
+export default async function StatsGrid({ from, to, branch }: { from: string; to: string; branch: BranchView }) {
+  const { stats } = await getDashboardSummary(from, to, branch);
 
   return (
     <section className={styles.statsGrid} aria-label="Sales summary">

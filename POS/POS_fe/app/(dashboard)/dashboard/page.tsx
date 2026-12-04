@@ -1,6 +1,8 @@
 // /dashboard (server): reads the URL, then composes the screen.
 //
-// The URL drives everything: ?from=2026-12-01&to=2026-12-03&view=daily
+// The URL drives everything: ?from=2026-12-01&to=2026-12-03&view=daily&branch=1
+// (branch: one branch or "all"; lib/branch-view.ts; managers only page, so
+// the Branch picker always shows)
 // The Date Filter and the view tabs only change the URL; this page reads it
 // again and the parts below fetch for the new range.
 //
@@ -14,8 +16,11 @@
 // boundary, so the skeleton shows again until the new data is ready.
 import { Suspense } from "react";
 import PageTitle from "@/components/header/PageTitle";
+import BranchPicker from "@/components/filters/BranchPicker";
 import DateRangePicker from "@/components/filters/DateRangePicker";
 import { requireManager } from "@/lib/auth";
+import { branchViewOptions } from "@/lib/branch-view";
+import { readBranchView } from "@/lib/data/branches";
 import { getShopToday } from "@/lib/date";
 import { parseDashboardParams } from "./params";
 import StatsGrid from "./_components/StatsGrid";
@@ -35,29 +40,36 @@ type DashboardPageProps = {
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   await requireManager(); // managers only (the layout checks too)
   const today = getShopToday();
-  const { from, to, view } = parseDashboardParams(await searchParams, today);
-  const range = `${from}_${to}`;
+  const raw = await searchParams;
+  const { from, to, view } = parseDashboardParams(raw, today);
+  const shown = await readBranchView(raw.branch, true);
+  // Managers always get a branch or "all"
+  const branch = shown.view ?? "all";
+  const range = `${from}_${to}_${branch}`;
 
   return (
     <>
       <PageTitle title="Dashboard" />
 
       <Suspense key={`stats-${range}`} fallback={<StatsSkeleton />}>
-        <StatsGrid from={from} to={to} />
+        <StatsGrid from={from} to={to} branch={branch} />
       </Suspense>
 
       <div className={styles.greetingRow}>
         <Greeting />
-        <DateRangePicker from={from} to={to} max={today} />
+        <div className={styles.filters}>
+          <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />
+          <DateRangePicker from={from} to={to} max={today} />
+        </div>
       </div>
 
       <div className={styles.bottomRow}>
         {/* view is in this key too: switching Hourly/Daily/Monthly reloads only the chart */}
         <Suspense key={`sales-${range}-${view}`} fallback={<PanelSkeleton height={420} />}>
-          <SalesByDate from={from} to={to} view={view} />
+          <SalesByDate from={from} to={to} view={view} branch={branch} />
         </Suspense>
         <Suspense key={`payments-${range}`} fallback={<PanelSkeleton height={240} />}>
-          <PaymentTypes from={from} to={to} />
+          <PaymentTypes from={from} to={to} branch={branch} />
         </Suspense>
       </div>
     </>

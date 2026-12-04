@@ -1,5 +1,6 @@
 // Transactions layout (server): title + tabs, then the tab's page.
-// The tabs keep ?from and ?to, so switching tab keeps the chosen dates.
+// The tabs keep ?from, ?to and ?branch, so switching tab keeps the chosen
+// dates and branch.
 // (A layout can't read the URL itself; TabNav reads it in the browser.)
 import { Suspense } from "react";
 import PageTitle from "@/components/header/PageTitle";
@@ -23,7 +24,7 @@ export default function TransactionsLayout({
       {/* Fallback: the same tabs without the dates, for the moment before
           the browser has read the URL */}
       <Suspense fallback={<TabNav tabs={TABS} />}>
-        <TabNav tabs={TABS} keepParams={["from", "to"]} />
+        <TabNav tabs={TABS} keepParams={["from", "to", "branch"]} />
       </Suspense>
       {children}
     </>

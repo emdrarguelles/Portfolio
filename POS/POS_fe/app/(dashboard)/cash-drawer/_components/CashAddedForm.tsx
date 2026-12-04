@@ -7,14 +7,17 @@ import { amountProblem, REMARKS_MAX } from "@/lib/cash-drawer";
 import { addCashAction } from "../actions";
 import styles from "./cash-drawer.module.css";
 
-export default function CashAddedForm({ canAdd }: { canAdd: boolean }) {
+/** branchId = the branch the entry goes to; null = can't add here, `note` says why */
+export default function CashAddedForm({ branchId, note }: { branchId: number | null; note: string | null }) {
   const [amount, setAmount] = useState("");
   const [remarks, setRemarks] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
-  if (!canAdd) {
-    return <p className={styles.formNote}>New cash added counts on today. To add some, include today in the dates.</p>;
+  if (branchId === null) {
+    return (
+      <p className={styles.formNote}>{note ?? "New cash added counts on today. To add some, include today in the dates."}</p>
+    );
   }
 
   return (
@@ -28,7 +31,7 @@ export default function CashAddedForm({ canAdd }: { canAdd: boolean }) {
           return;
         }
         startTransition(async () => {
-          const result = await addCashAction(amount, remarks);
+          const result = await addCashAction(amount, remarks, branchId);
           setMessage(result.ok ? { ok: true, text: result.message } : { ok: false, text: result.error });
           if (result.ok) {
             setAmount("");

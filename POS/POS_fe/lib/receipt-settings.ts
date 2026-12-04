@@ -1,8 +1,9 @@
 // Receipt settings (shared rules, no file access): what Settings → Receipts
-// edits for the printed receipt and claim slip: the owner ("Owned and
-// Operated By" / name), the tax type line, the notice under the dashed line
-// (BIR wording) and the message at the bottom. The business name and
-// address come from Business Details (lib/company.ts); the logo is the
+// edits for the printed receipt and claim slip: the tax type line, the
+// notice under the dashed line (BIR wording) and the message at the bottom.
+// The names (trading name on top, "Owned and Operated By" + registered
+// name) and the address come from Business Details (lib/company.ts,
+// slipNames); the logo is the
 // fixed dark file. Store: lib/data/receipt-settings.ts (data/receipts.json).
 
 export type TaxType = "" | "nonvat" | "vat";
@@ -16,8 +17,6 @@ export const TAX_TYPE_TEXT: Record<TaxType, string> = {
 export const TAX_TYPES: TaxType[] = ["", "nonvat", "vat"];
 
 export type ReceiptSettings = {
-  /** "" = no owner lines */
-  ownerName: string;
   taxType: TaxType;
   /** Under the dashed line, one per line; "" = a blank line between parts; [] = none */
   notice: string[];
@@ -37,7 +36,6 @@ export const DEFAULT_NOTICE = [
 
 /** Before anything is saved */
 export const DEFAULT_RECEIPT_SETTINGS: ReceiptSettings = {
-  ownerName: "",
   taxType: "",
   notice: DEFAULT_NOTICE,
   message: ["Thank you!"],
@@ -45,13 +43,13 @@ export const DEFAULT_RECEIPT_SETTINGS: ReceiptSettings = {
 
 /** What a slip's top and bottom show, ready to draw */
 export type ReceiptHeader = {
-  /** From Business Details; "" = not filled in (no name line) */
+  /** Top line: the trading name, else the registered name (Business Details); "" = no name line */
   businessName: string;
   /** From Business Details, one per line; [] = none */
   address: string[];
   /** Branch id → its own address (Settings → Branches), printed instead of `address`; only branches that have one */
   branchAddresses: Record<number, string[]>;
-  /** Printed under "Owned and Operated By"; "" = neither line */
+  /** The registered name, under "Owned and Operated By" (only with a different trading name); "" = neither line */
   ownerName: string;
   /** "NON-VAT Registered", or "" */
   taxLine: string;
@@ -59,16 +57,27 @@ export type ReceiptHeader = {
   message: string[];
 };
 
+/**
+ * The slip's top names (Business Details): the trading name on top and the
+ * registered name under "Owned and Operated By"; with no trading name (or
+ * the same one), just the registered name.
+ */
+export function slipNames(business: { name: string; tradingName: string }): { businessName: string; ownerName: string } {
+  const trading = business.tradingName.trim();
+  const registered = business.name.trim();
+  if (!trading || trading.toLowerCase() === registered.toLowerCase()) return { businessName: registered, ownerName: "" };
+  return { businessName: trading, ownerName: registered };
+}
+
 export function receiptHeader(
-  business: { name: string; address: string[] },
+  business: { name: string; tradingName: string; address: string[] },
   s: ReceiptSettings,
   branches: readonly { id: number; address: string[] }[] = [],
 ): ReceiptHeader {
   return {
-    businessName: business.name,
+    ...slipNames(business),
     address: business.address,
     branchAddresses: Object.fromEntries(branches.filter((b) => b.address.length > 0).map((b) => [b.id, b.address])),
-    ownerName: s.ownerName,
     taxLine: s.taxType ? TAX_TYPE_TEXT[s.taxType] : "",
     notice: s.notice,
     message: s.message,
@@ -84,7 +93,6 @@ export function settingsFromFile(raw: unknown): ReceiptSettings {
   const r = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   const d = DEFAULT_RECEIPT_SETTINGS;
   return {
-    ownerName: typeof r.ownerName === "string" ? r.ownerName : d.ownerName,
     taxType: isTaxType(r.taxType) ? r.taxType : d.taxType,
     notice: isLines(r.notice) ? r.notice : d.notice,
     message: isLines(r.message) ? r.message : d.message,
@@ -93,7 +101,6 @@ export function settingsFromFile(raw: unknown): ReceiptSettings {
 
 // ---------- Checking the form ----------
 
-export const OWNER_NAME_MAX = 80;
 export const MESSAGE_LINES_MAX = 4;
 export const MESSAGE_LINE_MAX = 60;
 export const NOTICE_LINES_MAX = 8;
@@ -118,11 +125,9 @@ export const messageLines = (text: unknown) => boxLines(text).filter((l) => l !=
 
 type Checked = { ok: true; settings: ReceiptSettings } | { ok: false; error: string };
 
-/** `raw` = { ownerName, taxType, notice (the box's text), message (the box's text) } */
+/** `raw` = { taxType, notice (the box's text), message (the box's text) } */
 export function checkReceiptSettings(raw: unknown): Checked {
   const r = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
-  const ownerName = tidy(r.ownerName);
-  if (ownerName.length > OWNER_NAME_MAX) return { ok: false, error: `Keep the owner name under ${OWNER_NAME_MAX} characters.` };
   if (!isTaxType(r.taxType)) return { ok: false, error: "Pick the tax type (or Not shown)." };
 
   const notice = noticeLines(r.notice);
@@ -138,7 +143,7 @@ export function checkReceiptSettings(raw: unknown): Checked {
   }
   const long = message.findIndex((l) => l.length > MESSAGE_LINE_MAX);
   if (long !== -1) return { ok: false, error: `Message line ${long + 1}: keep it under ${MESSAGE_LINE_MAX} characters.` };
-  return { ok: true, settings: { ownerName, taxType: r.taxType, notice, message } };
+  return { ok: true, settings: { taxType: r.taxType, notice, message } };
 }
 
 // ---------- History lines ----------
@@ -149,7 +154,6 @@ const joined = (lines: string[]) => lines.filter((l) => l !== "").join(" / ");
 /** What changed, in words, for the Receipts history */
 export function receiptChanges(before: ReceiptSettings, after: ReceiptSettings): string[] {
   const out: string[] = [];
-  if (before.ownerName !== after.ownerName) out.push(`Owner name: ${shown(before.ownerName)} → ${shown(after.ownerName)}`);
   if (before.taxType !== after.taxType) out.push(`Tax type: ${TAX_TYPE_TEXT[before.taxType]} → ${TAX_TYPE_TEXT[after.taxType]}`);
   if (before.notice.join("\n") !== after.notice.join("\n")) {
     out.push(`Notice: ${shown(joined(before.notice))} → ${shown(joined(after.notice))}`);

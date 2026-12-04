@@ -58,6 +58,8 @@ export type StartingCashSet = {
   at: string;
   by: StaffRef;
   reason: string;
+  /** The branch whose drawer it is; missing = saved before each branch had its own drawer (counts for branch 1) */
+  branchId?: number;
 };
 
 export const AMOUNT_MAX = 1_000_000;
@@ -288,5 +290,36 @@ export function summarizeDrawer(
     nonCashSales: NON_CASH_METHODS.map((method) => ({ method, amount: roundMoney(sum[method]) })).filter((x) => x.amount !== 0),
     laterStartChanges,
     cashInDrawer: roundMoney(drawer),
+  };
+}
+
+/**
+ * "All branches": each branch's drawer added up (every branch's drawer is
+ * summarized on its own first, so each carries its own Starting Cash).
+ * Starting Cash changes on later days are added up per day.
+ */
+export function addDrawers(list: readonly DrawerSummary[]): DrawerSummary {
+  const total = (pick: (s: DrawerSummary) => number) => roundMoney(list.reduce((t, s) => t + pick(s), 0));
+  const nonCash = new Map<NonCashMethod, number>();
+  const later = new Map<string, number>();
+  for (const s of list) {
+    for (const x of s.nonCashSales) nonCash.set(x.method, (nonCash.get(x.method) ?? 0) + x.amount);
+    for (const c of s.laterStartChanges) later.set(c.day, (later.get(c.day) ?? 0) + c.change);
+  }
+  return {
+    startingCash: total((s) => s.startingCash),
+    startingCashSet: null,
+    cashAdded: total((s) => s.cashAdded),
+    cashSales: total((s) => s.cashSales),
+    cashRefunds: total((s) => s.cashRefunds),
+    cashExpenses: total((s) => s.cashExpenses),
+    nonCashExpenses: total((s) => s.nonCashExpenses),
+    nonCashSales: NON_CASH_METHODS.map((method) => ({ method, amount: roundMoney(nonCash.get(method) ?? 0) })).filter(
+      (x) => x.amount !== 0,
+    ),
+    laterStartChanges: [...later.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([day, change]) => ({ day, change: roundMoney(change) })),
+    cashInDrawer: total((s) => s.cashInDrawer),
   };
 }

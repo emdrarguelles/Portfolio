@@ -6,6 +6,7 @@
 //
 // (Until 2026-12-03 this file made up sample sales with fake delays.)
 import { cache } from "react";
+import { inBranchView, type BranchView } from "@/lib/branch-view";
 import { groupDashboardSales, summarizeDashboard, type DashboardSummary } from "@/lib/dashboard";
 import type { SalesPoint, SalesView } from "@/lib/types";
 import { getSalesInRange } from "./sales";
@@ -14,10 +15,11 @@ export type { DashboardSummary };
 
 // cache(): StatsGrid and PaymentTypes both ask for the summary. Within one
 // page request, the second call gets the first one's answer.
-export const getDashboardSummary = cache(async (from: string, to: string): Promise<DashboardSummary> => {
-  return summarizeDashboard(await getSalesInRange(from, to));
+// `branch` = the branch shown (lib/branch-view.ts), or "all".
+export const getDashboardSummary = cache(async (from: string, to: string, branch: BranchView): Promise<DashboardSummary> => {
+  return summarizeDashboard((await getSalesInRange(from, to)).filter(inBranchView(branch)));
 });
 
-export async function getSalesByDate(from: string, to: string, view: SalesView): Promise<SalesPoint[]> {
-  return groupDashboardSales(await getSalesInRange(from, to), { from, to }, view);
+export async function getSalesByDate(from: string, to: string, view: SalesView, branch: BranchView): Promise<SalesPoint[]> {
+  return groupDashboardSales((await getSalesInRange(from, to)).filter(inBranchView(branch)), { from, to }, view);
 }

@@ -498,3 +498,11 @@
   outline: 3px solid var(--brand-navy);
   outline-offset: 2px;
 }
+
+/* Branch picker (managers) + Date Filter, side by side */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}

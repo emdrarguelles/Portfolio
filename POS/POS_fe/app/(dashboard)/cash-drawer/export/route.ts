@@ -1,4 +1,4 @@
-// GET /cash-drawer/export?type=cash-added|expenses&from=…&to=…[&tab=all|cash|nonCash]
+// GET /cash-drawer/export?type=cash-added|expenses&branch=<id>|all&from=…&to=…[&tab=all|cash|nonCash]
 //
 // CSV download of the Cash Drawer lists, managers only (like the
 // Transactions CSV). It uses the same function as the page
@@ -7,6 +7,7 @@
 import type { NextRequest } from "next/server";
 import { staffForAction } from "@/lib/auth";
 import { PAID_WITH_LABEL, type DrawerEntry } from "@/lib/cash-drawer";
+import { readBranchView } from "@/lib/data/branches";
 import { getDrawerView } from "@/lib/data/cash-drawer";
 import { formatDateTime } from "@/lib/date";
 import { parseDateRange } from "@/lib/date-range";
@@ -31,7 +32,11 @@ export async function GET(request: NextRequest) {
   const { from, to } = parseDateRange(raw);
   const tab = raw.tab === "cash" || raw.tab === "nonCash" ? raw.tab : "all";
 
-  const { entries } = await getDrawerView(from, to);
+  // Same branch as the page; "all" adds a Branch column
+  const shown = await readBranchView(raw.branch, true);
+  const branch = shown.view ?? "all";
+  const all = branch === "all";
+  const { entries } = await getDrawerView(from, to, branch, shown.branches);
   const status = (e: DrawerEntry) => (e.deleted ? "Deleted" : "Counted");
   const deletedInfo = (e: DrawerEntry) =>
     e.deleted ? `${formatDateTime(e.deleted.at)} by ${e.deleted.by.name}: ${e.deleted.reason}` : "";
@@ -39,13 +44,22 @@ export async function GET(request: NextRequest) {
   const csv =
     type === "cash-added"
       ? toCsv([
-          ["Date and time", "Amount", "Remarks", "Added by", "Status", "Deleted", "Last change"],
+          ["Date and time", "Amount", "Remarks", "Added by", "Status", "Deleted", "Last change", ...(all ? ["Branch"] : [])],
           ...entries
             .filter((e) => e.kind === "cashAdded")
-            .map((e) => [formatDateTime(e.at), e.amount, e.name, e.addedBy.name, status(e), deletedInfo(e), lastChange(e)]),
+            .map((e) => [
+              formatDateTime(e.at),
+              e.amount,
+              e.name,
+              e.addedBy.name,
+              status(e),
+              deletedInfo(e),
+              lastChange(e),
+              ...(all ? [e.branchName] : []),
+            ]),
         ])
       : toCsv([
-          ["Date and time", "Expense", "Amount", "Paid with", "Added by", "Status", "Deleted", "Last change"],
+          ["Date and time", "Expense", "Amount", "Paid with", "Added by", "Status", "Deleted", "Last change", ...(all ? ["Branch"] : [])],
           ...entries
             .filter((e) => e.kind === "expense" && (tab === "all" || e.paidWith === tab))
             .map((e) => [
@@ -57,10 +71,12 @@ export async function GET(request: NextRequest) {
               status(e),
               deletedInfo(e),
               lastChange(e),
+              ...(all ? [e.branchName] : []),
             ]),
         ]);
 
-  const filename = `cash-drawer-${type}${type === "expenses" && tab !== "all" ? `-${tab}` : ""}-${from}_to_${to}.csv`;
+  const where = all ? "all-branches" : `branch-${branch}`;
+  const filename = `cash-drawer-${type}${type === "expenses" && tab !== "all" ? `-${tab}` : ""}-${where}-${from}_to_${to}.csv`;
   // A byte-order mark at the start tells Excel the file is UTF-8
   return new Response(`﻿${csv}`, {
     headers: {

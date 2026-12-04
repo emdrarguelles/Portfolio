@@ -8,8 +8,7 @@ import { revalidatePath } from "next/cache";
 import { approveByManager } from "@/lib/approvals";
 import { SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
 import type { EntryKind } from "@/lib/cash-drawer";
-import { NO_BRANCH_ERROR } from "@/lib/branches";
-import { branchForAction } from "@/lib/data/branches";
+import { drawerBranchFor } from "@/lib/data/branches";
 import { addEntry, deleteEntry, editEntry, setStartingCash } from "@/lib/data/cash-drawer";
 import { formatPeso } from "@/lib/format";
 
@@ -22,21 +21,23 @@ const done = (message: string): DrawerActionResult => {
 
 const KIND_LABEL: Record<EntryKind, string> = { cashAdded: "Cash added", expense: "Expense" };
 
-export async function addCashAction(amount: unknown, remarks: unknown): Promise<DrawerActionResult> {
+// branchId = the branch the page shows (drawerBranchFor checks it: cashiers
+// only this tablet's branch, managers any shown branch, never "all")
+export async function addCashAction(amount: unknown, remarks: unknown, branchId: unknown): Promise<DrawerActionResult> {
   const me = await staffForAction();
   if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
-  const branch = await branchForAction();
-  if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
-  const result = await addEntry("cashAdded", { amount, name: remarks, paidWith: "cash" }, { id: me.id, name: me.name }, branch);
+  const to = await drawerBranchFor(branchId, me.role === "manager");
+  if (!to.ok) return to;
+  const result = await addEntry("cashAdded", { amount, name: remarks, paidWith: "cash" }, { id: me.id, name: me.name }, to.branch);
   return result.ok ? done(`Cash added: ${formatPeso(result.entry.amount)}.`) : result;
 }
 
-export async function addExpenseAction(name: unknown, amount: unknown, paidWith: unknown): Promise<DrawerActionResult> {
+export async function addExpenseAction(name: unknown, amount: unknown, paidWith: unknown, branchId: unknown): Promise<DrawerActionResult> {
   const me = await staffForAction();
   if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
-  const branch = await branchForAction();
-  if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
-  const result = await addEntry("expense", { amount, name, paidWith }, { id: me.id, name: me.name }, branch);
+  const to = await drawerBranchFor(branchId, me.role === "manager");
+  if (!to.ok) return to;
+  const result = await addEntry("expense", { amount, name, paidWith }, { id: me.id, name: me.name }, to.branch);
   return result.ok ? done(`Expense added: ${result.entry.name}, ${formatPeso(result.entry.amount)}.`) : result;
 }
 
@@ -62,9 +63,11 @@ export async function deleteEntryAction(id: unknown, reason: unknown, managerId:
   return result.ok ? done(`${KIND_LABEL[result.entry.kind]} was deleted. It stays in the list, marked Deleted.`) : result;
 }
 
-export async function setStartingCashAction(day: unknown, amount: unknown, reason: unknown): Promise<DrawerActionResult> {
+export async function setStartingCashAction(day: unknown, amount: unknown, reason: unknown, branchId: unknown): Promise<DrawerActionResult> {
   const me = await staffForAction();
   if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
-  const result = await setStartingCash(day, amount, reason, { id: me.id, name: me.name });
+  const to = await drawerBranchFor(branchId, me.role === "manager");
+  if (!to.ok) return to;
+  const result = await setStartingCash(day, amount, reason, { id: me.id, name: me.name }, to.branch.id);
   return result.ok ? done(`Starting Cash changed to ${formatPeso(result.set.amount)}.`) : result;
 }

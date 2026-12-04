@@ -2,6 +2,7 @@
 // They add up to the Total Net Sales card, because both come from the same
 // summary (refunded sales are left out of both).
 import { Banknote, CreditCard, Smartphone, type LucideIcon } from "lucide-react";
+import type { BranchView } from "@/lib/branch-view";
 import { getDashboardSummary } from "@/lib/data/dashboard";
 import { formatRangeLabel } from "@/lib/date";
 import { formatPeso } from "@/lib/format";
@@ -15,8 +16,8 @@ const ICONS: Record<PaymentMethod, LucideIcon> = {
   Card: CreditCard,
 };
 
-export default async function PaymentTypes({ from, to }: { from: string; to: string }) {
-  const { payments } = await getDashboardSummary(from, to);
+export default async function PaymentTypes({ from, to, branch }: { from: string; to: string; branch: BranchView }) {
+  const { payments } = await getDashboardSummary(from, to, branch);
 
   return (
     <section className={styles.panel} aria-labelledby="payment-types-title">

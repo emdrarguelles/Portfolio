@@ -20,10 +20,12 @@ type TransactionsTableProps = {
   managers: StaffRef[];
   /** Managers: tick Walk-in sales and make them a customer */
   canLink: boolean;
+  /** All branches: a Branch column at the end */
+  showBranch?: boolean;
 };
 
-export default function TransactionsTable({ rows, filters, staffNames, managers, canLink }: TransactionsTableProps) {
-
+export default function TransactionsTable({ rows, filters, staffNames, managers, canLink, showBranch = false }: TransactionsTableProps) {
+  const columns = COLUMN_COUNT + (showBranch ? 1 : 0);
   const searching = !!(filters.receipt || filters.method || filters.staff || filters.item || filters.notes);
 
   return (
@@ -40,6 +42,7 @@ export default function TransactionsTable({ rows, filters, staffNames, managers,
           <col style={{ width: 150 }} />
           <col style={{ width: 160 }} />
           <col style={{ width: 110 }} />
+          {showBranch && <col style={{ width: 170 }} />}
         </colgroup>
         <thead>
           <tr>
@@ -52,9 +55,11 @@ export default function TransactionsTable({ rows, filters, staffNames, managers,
             <th>Method</th>
             <th>Staff</th>
             <th>Status</th>
+            {showBranch && <th>Branch</th>}
           </tr>
           <ColumnSearchRow
             staffNames={staffNames}
+            extraColumn={showBranch}
             values={{
               receipt: filters.receipt,
               method: filters.method,
@@ -67,14 +72,16 @@ export default function TransactionsTable({ rows, filters, staffNames, managers,
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={COLUMN_COUNT} className={styles.empty}>
+              <td colSpan={columns} className={styles.empty}>
                 {searching
                   ? "No sales match these searches in this date range."
                   : "No sales in this date range."}
               </td>
             </tr>
           ) : (
-            rows.map((sale) => <TransactionRow key={sale.receiptNo} sale={sale} managers={managers} canLink={canLink} />)
+            rows.map((sale) => (
+              <TransactionRow key={sale.receiptNo} sale={sale} managers={managers} canLink={canLink} showBranch={showBranch} />
+            ))
           )}
         </tbody>
       </table>

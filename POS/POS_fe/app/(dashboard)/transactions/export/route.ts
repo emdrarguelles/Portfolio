@@ -1,4 +1,4 @@
-// GET /transactions/export?tab=details|hourly|daily|monthly&from=…&to=…[&receipt…]
+// GET /transactions/export?tab=details|hourly|daily|monthly&branch=<id>|all&from=…&to=…[&receipt…]
 //
 // A Route Handler: returns a file instead of a page. It uses the same
 // functions as the Transactions pages (lib/transactions.ts), so the
@@ -7,6 +7,8 @@
 // ("export" is a fixed folder name, so Next.js picks it before [period].)
 import type { NextRequest } from "next/server";
 import { staffForAction } from "@/lib/auth";
+import { inBranchView } from "@/lib/branch-view";
+import { readBranchView } from "@/lib/data/branches";
 import { getSalesInRange } from "@/lib/data/sales";
 import { filterSales, parseTransactionParams, salesToCsv, summarizeSales, summaryToCsv } from "@/lib/transactions";
 import type { SalesView } from "@/lib/types";
@@ -27,13 +29,15 @@ export async function GET(request: NextRequest) {
   }
 
   const filters = parseTransactionParams(raw);
-  const inRange = await getSalesInRange(filters.from, filters.to);
+  // Same branch as the page (?branch=<id>|all; managers only here)
+  const branch = (await readBranchView(raw.branch, true)).view ?? "all";
+  const inRange = (await getSalesInRange(filters.from, filters.to)).filter(inBranchView(branch));
   const csv =
     tab === "details"
-      ? salesToCsv(filterSales(inRange, filters))
+      ? salesToCsv(filterSales(inRange, filters), branch === "all")
       : summaryToCsv(summarizeSales(inRange, tab as SalesView), tab as SalesView);
 
-  const filename = `transactions-${tab}-${filters.from}_to_${filters.to}.csv`;
+  const filename = `transactions-${tab}-${branch === "all" ? "all-branches" : `branch-${branch}`}-${filters.from}_to_${filters.to}.csv`;
   // "﻿" at the start tells Excel the file is UTF-8 (so names like
   // "Señora" don't come out garbled).
   return new Response(`﻿${csv}`, {

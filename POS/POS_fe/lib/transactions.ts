@@ -209,11 +209,12 @@ function paymentPartsText(sale: Sale): string {
     .join("; ");
 }
 
-/** Details tab: one row per sale. */
-export function salesToCsv(sales: Sale[]): string {
+/** Details tab: one row per sale. `withBranch` (All branches): a Branch column at the end. */
+export function salesToCsv(sales: Sale[], withBranch = false): string {
   return toCsv([
     ["Receipt No", "Date", "Time", "Lines", "Subtotal", "Discount", "Total", "Method", "Payment Parts",
-      "Cash Received", "Change", "Cashier", "Staff", "Status", "Refund Reason", "Refund Approved By"],
+      "Cash Received", "Change", "Cashier", "Staff", "Status", "Refund Reason", "Refund Approved By",
+      ...(withBranch ? ["Branch"] : [])],
     ...sales.map((s) => [
       s.receiptNo,
       getShopToday(new Date(s.createdAt)),
@@ -231,6 +232,7 @@ export function salesToCsv(sales: Sale[]): string {
       s.refund ? "Refunded" : "Paid",
       s.refund?.reason ?? "",
       s.refund?.approvedBy?.name ?? "",
+      ...(withBranch ? [s.branchName] : []),
     ]),
   ]);
 }

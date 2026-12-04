@@ -20,7 +20,16 @@ const TYPING_DELAY_MS = 400;
 
 // staffNames: everyone, including deactivated staff, so their past sales
 // can still be found.
-export default function ColumnSearchRow({ values, staffNames }: { values: SearchValues; staffNames: string[] }) {
+export default function ColumnSearchRow({
+  values,
+  staffNames,
+  extraColumn = false,
+}: {
+  values: SearchValues;
+  staffNames: string[];
+  /** All branches: an empty cell under the Branch heading */
+  extraColumn?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -119,6 +128,7 @@ export default function ColumnSearchRow({ values, staffNames }: { values: Search
         </select>
       </th>
       <th />
+      {extraColumn && <th />}
     </tr>
   );
 }

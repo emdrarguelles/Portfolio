@@ -8,6 +8,7 @@
 // entries are kept, marked, and no longer counted. Nothing is ever removed.
 import { randomBytes } from "node:crypto";
 import {
+  addDrawers,
   amountProblem,
   checkEntry,
   entryChanges,
@@ -27,6 +28,7 @@ import { getShopToday, isValidDateString } from "@/lib/date";
 import type { StaffRef } from "@/lib/staff-rules";
 import { readSales, type Sale } from "./sales";
 import type { Branch } from "@/lib/branches";
+import { branchIdsFor, inBranchView, type BranchView } from "@/lib/branch-view";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
 type DrawerFile = { entries: DrawerEntry[]; startingCash: StartingCashSet[] };
@@ -52,11 +54,36 @@ export type DrawerView = {
   entries: DrawerEntry[];
 };
 
-export async function getDrawerView(from: string, to: string): Promise<DrawerView> {
+/** One branch's drawer: its entries, cash sales and Starting Cash changes only */
+function branchDrawer(file: DrawerFile, sales: Sale[], branchId: number, from: string, to: string): DrawerSummary {
+  const mine = inBranchView(branchId);
+  return summarizeDrawer(
+    file.entries.filter(mine),
+    sales.filter(mine).map(toDrawerSale),
+    file.startingCash.filter(mine),
+    from,
+    to,
+  );
+}
+
+/**
+ * The drawer for `from`–`to`: one branch (`view` = its id), or every
+ * branch's drawer added up ("all"; `branches` = the branch list, so a
+ * branch with nothing yet still counts).
+ */
+export async function getDrawerView(
+  from: string,
+  to: string,
+  view: BranchView,
+  branches: readonly Branch[] = [],
+): Promise<DrawerView> {
   const [file, sales] = await Promise.all([readDrawer(), readSales()]);
-  const summary = summarizeDrawer(file.entries, sales.map(toDrawerSale), file.startingCash, from, to);
+  const ids = branchIdsFor(view, branches, [...file.entries, ...sales, ...file.startingCash]);
+  const summary =
+    view === "all" ? addDrawers(ids.map((id) => branchDrawer(file, sales, id, from, to))) : branchDrawer(file, sales, view, from, to);
   // Newest first; entries saved at the same moment: the one saved later first
   const entries = file.entries
+    .filter(inBranchView(view))
     .map((e, order) => ({ e, order }))
     .filter(({ e }) => {
       const day = getShopToday(new Date(e.at));
@@ -157,12 +184,14 @@ export function deleteEntry(id: unknown, rawReason: unknown, approvedBy: StaffRe
 
 export type StartingCashResult = { ok: true; set: StartingCashSet } | { ok: false; error: string };
 
-/** Anyone signed in may change a day's Starting Cash, with a reason; it's recorded. */
+/** Anyone signed in may change a day's Starting Cash of one branch's drawer, with a reason; it's recorded. */
 export function setStartingCash(
   day: unknown,
   rawAmount: unknown,
   rawReason: unknown,
   by: StaffRef,
+  /** The branch whose drawer it is (checked by the Server Action) */
+  branchId: number,
   now: Date = new Date(),
 ): Promise<StartingCashResult> {
   return runExclusive<StartingCashResult>(async () => {
@@ -175,18 +204,19 @@ export function setStartingCash(
     if (reasonIssue) return { ok: false, error: reasonIssue };
 
     const [file, sales] = await Promise.all([readDrawer(), readSales()]);
-    const drawerSales = sales.map(toDrawerSale);
-    const current = summarizeDrawer(file.entries, drawerSales, file.startingCash, day, day).startingCash;
+    const current = branchDrawer(file, sales, branchId, day, day).startingCash;
     const amount = parseAmount(rawAmount)!;
     if (amount === current) return { ok: false, error: "That's already the Starting Cash." };
 
-    const set: StartingCashSet = { day, amount, previous: current, at: now.toISOString(), by, reason };
+    const set: StartingCashSet = { day, amount, previous: current, at: now.toISOString(), by, reason, branchId };
     await writeJson(DRAWER_FILE, { ...file, startingCash: [...file.startingCash, set] });
     return { ok: true, set };
   });
 }
 
-/** The Starting Cash changes for one day, oldest first (for its history). */
-export async function startingCashHistory(day: string): Promise<StartingCashSet[]> {
-  return (await readDrawer()).startingCash.filter((s) => s.day === day).sort((a, b) => a.at.localeCompare(b.at));
+/** The Starting Cash changes for one day of the shown branch (or every branch), oldest first (for its history). */
+export async function startingCashHistory(day: string, view: BranchView): Promise<StartingCashSet[]> {
+  return (await readDrawer()).startingCash
+    .filter((s) => s.day === day && inBranchView(view)(s))
+    .sort((a, b) => a.at.localeCompare(b.at));
 }

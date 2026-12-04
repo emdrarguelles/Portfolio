@@ -8,15 +8,16 @@ import { checkEntry, NAME_MAX, type PaidWith } from "@/lib/cash-drawer";
 import { addExpenseAction } from "../actions";
 import styles from "./cash-drawer.module.css";
 
-export default function ExpenseForm({ canAdd }: { canAdd: boolean }) {
+/** branchId = the branch the expense goes to; null = can't add here, `note` says why */
+export default function ExpenseForm({ branchId, note }: { branchId: number | null; note: string | null }) {
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [paidWith, setPaidWith] = useState<PaidWith>("cash");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
-  if (!canAdd) {
-    return <p className={styles.formNote}>New expenses count on today. To add one, include today in the dates.</p>;
+  if (branchId === null) {
+    return <p className={styles.formNote}>{note ?? "New expenses count on today. To add one, include today in the dates."}</p>;
   }
 
   return (
@@ -30,7 +31,7 @@ export default function ExpenseForm({ canAdd }: { canAdd: boolean }) {
           return;
         }
         startTransition(async () => {
-          const result = await addExpenseAction(name, amount, paidWith);
+          const result = await addExpenseAction(name, amount, paidWith, branchId);
           setMessage(result.ok ? { ok: true, text: result.message } : { ok: false, text: result.error });
           if (result.ok) {
             setName("");

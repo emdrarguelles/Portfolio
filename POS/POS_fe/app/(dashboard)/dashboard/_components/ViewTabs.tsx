@@ -4,6 +4,7 @@
 // lives in the URL (?view=daily), each tab can be a plain <Link> instead,
 // so it needs no browser JavaScript and works as a Server Component.
 import Link from "next/link";
+import type { BranchView } from "@/lib/branch-view";
 import type { SalesView } from "@/lib/types";
 import styles from "./dashboard.module.css";
 
@@ -17,14 +18,16 @@ type ViewTabsProps = {
   from: string;
   to: string;
   view: SalesView;
+  /** Kept in the links, so switching the grouping keeps the branch */
+  branch: BranchView;
 };
 
-export default function ViewTabs({ from, to, view }: ViewTabsProps) {
+export default function ViewTabs({ from, to, view, branch }: ViewTabsProps) {
   return (
     <nav className={styles.viewTabs} aria-label="Group sales by">
       {TABS.map((tab) => {
         const active = tab.view === view;
-        const href = `/dashboard?${new URLSearchParams({ from, to, view: tab.view })}`;
+        const href = `/dashboard?${new URLSearchParams({ from, to, view: tab.view, branch: String(branch) })}`;
         return (
           <Link
             key={tab.view}

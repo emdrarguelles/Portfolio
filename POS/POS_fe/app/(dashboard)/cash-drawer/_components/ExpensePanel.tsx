@@ -15,7 +15,9 @@ type ExpensePanelProps = {
   tab: ExpenseTab;
   /** "from=…&to=…" */
   range: string;
-  canAdd: boolean;
+  /** Where new expenses go; null = the form is replaced by `addNote` (or the dates note) */
+  addTo: number | null;
+  addNote: string | null;
   /** null = not a manager */
   downloadHref: string | null;
   managers: StaffRef[];
@@ -27,7 +29,7 @@ const EMPTY: Record<ExpenseTab, string> = {
   nonCash: "No Non-Cash expenses on these dates.",
 };
 
-export default function ExpensePanel({ rows, tab, range, canAdd, downloadHref, managers }: ExpensePanelProps) {
+export default function ExpensePanel({ rows, tab, range, addTo, addNote, downloadHref, managers }: ExpensePanelProps) {
   return (
     <section id="expenses" className={styles.panel} aria-labelledby="expenses-title">
       <div className={`${styles.panelHeader} ${styles.headerSky}`}>
@@ -37,7 +39,7 @@ export default function ExpensePanel({ rows, tab, range, canAdd, downloadHref, m
         <ExpenseFilterTabs tab={tab} range={range} />
       </div>
       <div className={styles.panelBody}>
-        <ExpenseForm canAdd={canAdd} />
+        <ExpenseForm branchId={addTo} note={addNote} />
         {downloadHref && (
           <a className={styles.download} href={downloadHref} download>
             <Download size={16} aria-hidden="true" /> Download {tab === "all" ? "All" : tab === "cash" ? "Cash" : "Non-Cash"}{" "}

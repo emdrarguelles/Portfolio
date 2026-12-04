@@ -1,7 +1,13 @@
 // /transactions — Details tab (server): one row per sale for the chosen
 // dates, with search boxes and pages. Everything comes from the URL:
-//   ?from=2026-12-01&to=2026-12-01&receipt=12&method=Cash&staff=Ana&item=press&page=2&size=25
+//   ?from=2026-12-01&to=2026-12-01&receipt=12&method=Cash&staff=Ana&item=press&page=2&size=25&branch=1
+// branch: managers pick one branch or "all" (Branch column then);
+// cashiers always see this tablet's branch (lib/branch-view.ts).
+import BranchPicker from "@/components/filters/BranchPicker";
 import DateRangePicker from "@/components/filters/DateRangePicker";
+import NoBranchNotice from "@/components/branch/NoBranchNotice";
+import { branchViewOptions, inBranchView } from "@/lib/branch-view";
+import { readBranchView } from "@/lib/data/branches";
 import { requireStaff } from "@/lib/auth";
 import { getSalesInRange } from "@/lib/data/sales";
 import { readReceiptHeader } from "@/lib/data/receipt-settings";
@@ -24,8 +30,13 @@ export default async function TransactionsPage({ searchParams }: PageProps) {
   // Cashiers and managers; only managers get the CSV download
   const me = await requireStaff();
   const today = getShopToday();
-  const filters = parseTransactionParams(await searchParams, today);
-  const matches = filterSales(await getSalesInRange(filters.from, filters.to), filters);
+  const raw = await searchParams;
+  const filters = parseTransactionParams(raw, today);
+  const isManager = me.role === "manager";
+  const shown = await readBranchView(raw.branch, isManager);
+  if (shown.view === null) return <NoBranchNotice isManager={false} what="Transactions" />;
+  const branch = shown.view;
+  const matches = filterSales((await getSalesInRange(filters.from, filters.to)).filter(inBranchView(branch)), filters);
   const page = paginate(matches, filters.page, filters.size);
   const [staff, receiptHeader] = await Promise.all([listStaff(), readReceiptHeader()]);
   const managers = staff.filter((s) => s.active && s.role === "manager").map(({ id, name }) => ({ id, name }));
@@ -33,8 +44,11 @@ export default async function TransactionsPage({ searchParams }: PageProps) {
   return (
     <>
       <div className={styles.toolbar}>
-        <DateRangePicker from={filters.from} to={filters.to} max={today} />
-        {me.role === "manager" && <DownloadButton tab="details" filters={filters} />}
+        <div className={styles.filters}>
+          {isManager && <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />}
+          <DateRangePicker from={filters.from} to={filters.to} max={today} />
+        </div>
+        {isManager && <DownloadButton tab="details" branch={String(branch)} filters={filters} />}
       </div>
       {/* Receipts opened from a row use the current receipt header */}
       <ReceiptHeaderProvider header={receiptHeader}>
@@ -43,7 +57,8 @@ export default async function TransactionsPage({ searchParams }: PageProps) {
           filters={filters}
           staffNames={staff.map((s) => s.name)}
           managers={managers}
-          canLink={me.role === "manager"}
+          canLink={isManager}
+          showBranch={branch === "all"}
         />
       </ReceiptHeaderProvider>
       <TableControls page={page.page} pageCount={page.pageCount} total={page.total} size={filters.size} />

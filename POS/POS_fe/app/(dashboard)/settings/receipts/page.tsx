@@ -1,7 +1,7 @@
 // /settings/receipts (server): what receipts and claim slips print besides
-// the sale itself: owner, tax type line, notice, receipt message. Managers
-// only (the layout checks; this checks too). The business name comes from
-// Business Details; the logo is fixed for now. Rules:
+// the sale itself: tax type line, notice, receipt message. Managers only
+// (the layout checks; this checks too). The names (trading + registered)
+// and address come from Business Details; the logo is fixed for now. Rules:
 // lib/receipt-settings.ts; saved in data/receipts.json
 // (lib/data/receipt-settings.ts). Title and side nav: settings/layout.tsx.
 import { requireManager } from "@/lib/auth";
@@ -21,6 +21,12 @@ export default async function ReceiptsPage() {
     .reverse()
     .map((e) => `${formatDateTime(e.at)}, ${e.by.name}: ${e.changes.join("; ")}`);
   return (
-    <ReceiptSettingsForm settings={settings} businessName={details.name} address={details.address} history={lines} />
+    <ReceiptSettingsForm
+      settings={settings}
+      businessName={details.name}
+      tradingName={details.tradingName}
+      address={details.address}
+      history={lines}
+    />
   );
 }

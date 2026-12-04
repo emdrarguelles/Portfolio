@@ -14,7 +14,8 @@ type SummaryCardsProps = {
   startDay: string;
   /** "Dec 1" when more than one day is shown, else null */
   startDayLabel: string | null;
-  canSetStart: boolean;
+  /** The branch whose Starting Cash can be changed here; null = none */
+  startBranchId: number | null;
   /** "from=…&to=…" */
   range: string;
 };
@@ -27,14 +28,14 @@ function JumpPencil({ href, label }: { href: string; label: string }) {
   );
 }
 
-export default function SummaryCards({ summary, startDay, startDayLabel, canSetStart, range }: SummaryCardsProps) {
+export default function SummaryCards({ summary, startDay, startDayLabel, startBranchId, range }: SummaryCardsProps) {
   return (
     <div className={styles.cards}>
       <EditableAmount
         day={startDay}
         amount={summary.startingCash}
         dayLabel={startDayLabel}
-        canEdit={canSetStart}
+        branchId={startBranchId}
       />
 
       <div className={`${styles.card} ${styles.toneRoyal}`}>

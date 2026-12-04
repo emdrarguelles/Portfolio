@@ -8,7 +8,7 @@ import { createContext, useContext } from "react";
 import { DEFAULT_RECEIPT_SETTINGS, receiptHeader, type ReceiptHeader } from "@/lib/receipt-settings";
 
 const ReceiptHeaderContext = createContext<ReceiptHeader>(
-  receiptHeader({ name: "", address: [] }, DEFAULT_RECEIPT_SETTINGS),
+  receiptHeader({ name: "", tradingName: "", address: [] }, DEFAULT_RECEIPT_SETTINGS),
 );
 
 export default function ReceiptHeaderProvider({ header, children }: { header: ReceiptHeader; children: React.ReactNode }) {

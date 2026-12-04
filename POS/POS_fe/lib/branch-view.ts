@@ -1,0 +1,70 @@
+// Which branch a page shows (shared rules, no file access): the Cash
+// Drawer, Dashboard and Transactions show one branch, or "all" (managers
+// only). The choice is in the page address as ?branch=<id>|all.
+// - Cashiers: always this tablet's branch (null = none: the page shows the
+//   "no branch yet" notice instead of figures).
+// - Managers: ?branch if it names a branch (hidden ones too, for their old
+//   records) or "all"; otherwise this tablet's branch; with none, "all".
+// Records saved before branches existed all carry a branchId (1 then).
+import type { Branch } from "./branches";
+
+export type BranchView = number | "all";
+
+/** Records saved without a branch (Starting Cash before 2026-12-04) belong to the first branch */
+export const OLDEST_BRANCH_ID = 1;
+
+export const ALL_BRANCHES_LABEL = "All branches";
+
+export function pickBranchView(
+  raw: unknown,
+  isManager: boolean,
+  branches: readonly Branch[],
+  tabletBranchId: number | null,
+): BranchView | null {
+  if (!isManager) return tabletBranchId;
+  const text = Array.isArray(raw) ? raw[0] : raw;
+  if (text === "all") return "all";
+  if (typeof text === "string" && /^\d+$/.test(text)) {
+    const id = Number(text);
+    if (branches.some((b) => b.id === id)) return id;
+  }
+  return tabletBranchId ?? "all";
+}
+
+/** Keeps the records of the shown branch (all of them for "all") */
+export const inBranchView =
+  (view: BranchView) =>
+  (record: { branchId?: number }): boolean =>
+    view === "all" || (record.branchId ?? OLDEST_BRANCH_ID) === view;
+
+/** "RLC Tower 1", "Old Branch (hidden)", "All branches" */
+export function branchViewLabel(view: BranchView, branches: readonly Branch[]): string {
+  if (view === "all") return ALL_BRANCHES_LABEL;
+  const b = branches.find((x) => x.id === view);
+  return b ? `${b.name}${b.hidden ? " (hidden)" : ""}` : `Branch ${view}`;
+}
+
+/** The picker's choices: this tablet's branch first, the other shown ones, hidden ones, then All branches */
+export function branchViewOptions(
+  branches: readonly Branch[],
+  tabletBranchId: number | null,
+): { value: string; label: string }[] {
+  const tablet = branches.find((b) => b.id === tabletBranchId);
+  const rest = branches.filter((b) => b.id !== tabletBranchId);
+  const ordered = [...(tablet ? [tablet] : []), ...rest.filter((b) => !b.hidden), ...rest.filter((b) => b.hidden)];
+  return [
+    ...ordered.map((b) => ({
+      value: String(b.id),
+      label: `${b.name}${b.id === tabletBranchId ? " (this tablet)" : ""}${b.hidden ? " (hidden)" : ""}`,
+    })),
+    { value: "all", label: ALL_BRANCHES_LABEL },
+  ];
+}
+
+/** The ids "all" adds up: every branch in the list plus any id found in the records */
+export function branchIdsFor(view: BranchView, branches: readonly Branch[], records: readonly { branchId?: number }[]): number[] {
+  if (view !== "all") return [view];
+  const ids = new Set(branches.map((b) => b.id));
+  for (const r of records) ids.add(r.branchId ?? OLDEST_BRANCH_ID);
+  return [...ids].sort((a, b) => a - b);
+}

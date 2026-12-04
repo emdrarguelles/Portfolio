@@ -8,13 +8,15 @@ import styles from "./cash-drawer.module.css";
 
 type CashAddedPanelProps = {
   rows: EntryRow[];
-  canAdd: boolean;
+  /** Where new cash added goes; null = the form is replaced by `addNote` (or the dates note) */
+  addTo: number | null;
+  addNote: string | null;
   /** null = not a manager */
   downloadHref: string | null;
   managers: StaffRef[];
 };
 
-export default function CashAddedPanel({ rows, canAdd, downloadHref, managers }: CashAddedPanelProps) {
+export default function CashAddedPanel({ rows, addTo, addNote, downloadHref, managers }: CashAddedPanelProps) {
   return (
     <section id="cash-added" className={styles.panel} aria-labelledby="cash-added-title">
       <div className={`${styles.panelHeader} ${styles.headerRoyal}`}>
@@ -23,7 +25,7 @@ export default function CashAddedPanel({ rows, canAdd, downloadHref, managers }:
         </h2>
       </div>
       <div className={styles.panelBody}>
-        <CashAddedForm canAdd={canAdd} />
+        <CashAddedForm branchId={addTo} note={addNote} />
         {downloadHref && (
           <a className={styles.download} href={downloadHref} download>
             <Download size={16} aria-hidden="true" /> Download Cash Added

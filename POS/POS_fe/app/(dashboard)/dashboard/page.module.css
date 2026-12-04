@@ -21,3 +21,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Branch picker + Date Filter, side by side (wrap on narrow screens) */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}

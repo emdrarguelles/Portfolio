@@ -2,12 +2,16 @@
 // managers. Layout: From/To dates, a big Cash In
 // Drawer card, five small cards, then Cash Added and Expense panels.
 //   ?from=…&to=… (default today)   ?tab=all|cash|nonCash (expense list)
+//   ?branch=<id>|all (managers; lib/branch-view.ts): each branch has its own
+//   drawer; "all" adds them up, look only. Cashiers: this tablet's branch.
 // Rules and adding up: lib/cash-drawer.ts. Data: lib/data/cash-drawer.ts.
 import PageTitle from "@/components/header/PageTitle";
+import BranchPicker from "@/components/filters/BranchPicker";
 import DateRangePicker from "@/components/filters/DateRangePicker";
 import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { requireStaff } from "@/lib/auth";
-import { readTabletBranch } from "@/lib/data/branches";
+import { branchViewLabel, branchViewOptions, OLDEST_BRANCH_ID } from "@/lib/branch-view";
+import { readBranchView } from "@/lib/data/branches";
 import { ENTRY_FIELD_LABEL, PAID_WITH_LABEL, type DrawerEntry, type EntryChange } from "@/lib/cash-drawer";
 import { getDrawerView, startingCashHistory } from "@/lib/data/cash-drawer";
 import { listActiveStaff } from "@/lib/data/staff";
@@ -57,25 +61,50 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
   const rawTab = firstParam(raw.tab);
   const tab: ExpenseTab = rawTab === "cash" || rawTab === "nonCash" ? rawTab : "all";
 
-  const [{ summary, entries }, startHistory, staff, branch] = await Promise.all([
-    getDrawerView(from, to),
-    startingCashHistory(from),
+  const isManager = me.role === "manager";
+  const shown = await readBranchView(raw.branch, isManager);
+  if (shown.view === null) {
+    // A cashier on a tablet with no branch: nothing to show yet
+    return (
+      <>
+        <PageTitle title="Cash Drawer" />
+        <NoBranchNotice isManager={false} what="The Cash Drawer and adding cash and expenses" />
+      </>
+    );
+  }
+  const branch = shown.view;
+  const tabletBranchId = shown.tabletBranchId;
+  const viewed = branch === "all" ? undefined : shown.branches.find((b) => b.id === branch);
+
+  const [{ summary, entries }, startHistory, staff] = await Promise.all([
+    getDrawerView(from, to, branch, shown.branches),
+    startingCashHistory(from, branch),
     listActiveStaff(),
-    readTabletBranch(),
   ]);
   const managers = staff.filter((s) => s.role === "manager").map(({ id, name }) => ({ id, name }));
   const rows = entries.map(toRow);
-  const isManager = me.role === "manager";
+
+  // Where new cash, expenses and Starting Cash changes go (the branch shown), or why not here
+  let addTo: number | null = null;
+  let addNote: string | null = null;
+  if (tabletBranchId === null) addNote = "Pick this tablet's branch first (Settings → Branches).";
+  else if (branch === "all") addNote = "Pick one branch to add cash or expenses.";
+  else if (viewed?.hidden) addNote = `${viewed.name} is hidden. Show it again in Settings → Branches to add to its drawer.`;
+  else addTo = branch;
   // New entries always count on today, so the forms only make sense when today is shown
-  // (and only on a tablet with a branch: entries are saved under it)
-  const canAdd = from <= today && today <= to && branch !== null;
-  const range = `from=${from}&to=${to}`;
+  const formsTo = from <= today && today <= to ? addTo : null;
+  const startBranchId = from <= today ? addTo : null;
+  const range = `from=${from}&to=${to}&branch=${branch}`;
+  const branchName = (id: number | undefined) => branchViewLabel(id ?? OLDEST_BRANCH_ID, shown.branches);
 
   // Plain-language notes under the big card (only when they apply)
   const notes: string[] = [
+    ...(branch === "all"
+      ? ["All branches: every branch's drawer added up, each with its own Starting Cash. Look only; pick one branch to add or change anything."]
+      : []),
     ...startHistory.map(
       (s) =>
-        `Starting Cash for ${formatShortDay(s.day)} was changed from ${formatPeso(s.previous)} to ${formatPeso(s.amount)} by ${s.by.name} (${formatDateTime(s.at)}). Reason: ${s.reason}`,
+        `${branch === "all" ? `${branchName(s.branchId)}: ` : ""}Starting Cash for ${formatShortDay(s.day)} was changed from ${formatPeso(s.previous)} to ${formatPeso(s.amount)} by ${s.by.name} (${formatDateTime(s.at)}). Reason: ${s.reason}`,
     ),
     ...summary.laterStartChanges.map(
       (c) =>
@@ -86,8 +115,9 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
   return (
     <>
       <PageTitle title="Cash Drawer" />
-      {!branch && <NoBranchNotice isManager={isManager} what="Adding cash and expenses" />}
+      {tabletBranchId === null && <NoBranchNotice isManager={isManager} what="Adding cash and expenses" />}
       <div className={styles.toolbar}>
+        {isManager && <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, tabletBranchId)} />}
         <DateRangePicker from={from} to={to} max={today} />
       </div>
 
@@ -101,14 +131,15 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
         summary={summary}
         startDay={from}
         startDayLabel={from === to ? null : formatShortDay(from)}
-        canSetStart={from <= today}
+        startBranchId={startBranchId}
         range={range}
       />
 
       <div className={styles.panels}>
         <CashAddedPanel
           rows={rows.filter((r) => r.kind === "cashAdded")}
-          canAdd={canAdd}
+          addTo={formsTo}
+          addNote={addNote}
           downloadHref={isManager ? `/cash-drawer/export?type=cash-added&${range}` : null}
           managers={managers}
         />
@@ -116,7 +147,8 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
           rows={rows.filter((r) => r.kind === "expense" && (tab === "all" || r.paidWith === tab))}
           tab={tab}
           range={range}
-          canAdd={canAdd}
+          addTo={formsTo}
+          addNote={addNote}
           downloadHref={isManager ? `/cash-drawer/export?type=expenses&tab=${tab}&${range}` : null}
           managers={managers}
         />

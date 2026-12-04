@@ -34,9 +34,11 @@ type TransactionRowProps = {
   managers: StaffRef[];
   /** Managers: Make customer / Unlink on Walk-in sales */
   canLink: boolean;
+  /** All branches: the sale's branch in a last column */
+  showBranch?: boolean;
 };
 
-export default function TransactionRow({ sale, managers, canLink }: TransactionRowProps) {
+export default function TransactionRow({ sale, managers, canLink, showBranch = false }: TransactionRowProps) {
   const [open, setOpen] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
   const [making, setMaking] = useState(false);
@@ -85,11 +87,12 @@ export default function TransactionRow({ sale, managers, canLink }: TransactionR
             {refunded ? "Refunded" : "Paid"}
           </span>
         </td>
+        {showBranch && <td className={styles.ellipsis}>{sale.branchName}</td>}
       </tr>
 
       {open && (
         <tr>
-          <td colSpan={COLUMN_COUNT} className={styles.detailCell}>
+          <td colSpan={COLUMN_COUNT + (showBranch ? 1 : 0)} className={styles.detailCell}>
             {/* Customer first, before the order breakdown */}
             <div className={styles.detailCustomer}>
               {sale.customer ? (

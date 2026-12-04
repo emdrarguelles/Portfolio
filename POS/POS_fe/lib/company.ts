@@ -18,6 +18,8 @@ export type Company = {
 
 /** Everything the Business Details page edits ("" = not filled in) */
 export type BusinessDetails = Company & {
+  /** The name the shop trades under (logo, signs), e.g. The Laundry Butler; "" = trades under the registered name. Receipts only. */
+  tradingName: string;
   email: string;
   phone: string;
   contactPerson: string;
@@ -43,6 +45,7 @@ export function detailsFromFile(raw: unknown): BusinessDetails {
   const signatories = strings(c.signatories);
   return {
     name: str(c.name),
+    tradingName: str(c.tradingName),
     tin: str(c.tin),
     address: strings(c.address),
     signatories: [signatories[0] ?? "", signatories[1] ?? ""],
@@ -54,7 +57,7 @@ export function detailsFromFile(raw: unknown): BusinessDetails {
 
 // ---------- Checking the form ----------
 
-export const BUSINESS_MAX = { name: 80, tin: 20, addressLine: 80, signatory: 60, email: 100, phone: 20, contactPerson: 60 } as const;
+export const BUSINESS_MAX = { name: 80, tradingName: 80, tin: 20, addressLine: 80, signatory: 60, email: 100, phone: 20, contactPerson: 60 } as const;
 export const ADDRESS_LINES_MAX = 4;
 
 const tidy = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
@@ -76,16 +79,21 @@ export const addressLines = (text: unknown) =>
 type Checked = { ok: true; details: BusinessDetails } | { ok: false; error: string };
 
 /**
- * Checks the Business Details form. `raw` = { name, tin, address (the
+ * Checks the Business Details form. `raw` = { name (registered), tradingName, tin, address (the
  * box's text), signatory1, signatory2, email, phone, contactPerson }.
  */
 export function checkBusinessDetails(raw: unknown): Checked {
   const r = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   const max = BUSINESS_MAX;
 
+  const tradingName = tidy(r.tradingName);
+  if (tradingName.length > max.tradingName) {
+    return { ok: false, error: `Keep the trading name under ${max.tradingName} characters.` };
+  }
+
   const name = tidy(r.name);
-  if (name.length < 2) return { ok: false, error: "Type the business name." };
-  if (name.length > max.name) return { ok: false, error: `Keep the business name under ${max.name} characters.` };
+  if (name.length < 2) return { ok: false, error: "Type the registered business name (as registered with BIR / DTI / SEC)." };
+  if (name.length > max.name) return { ok: false, error: `Keep the registered business name under ${max.name} characters.` };
 
   const tinTyped = tidy(r.tin);
   const tinDigits = tinTyped.replace(/\D/g, "").length;
@@ -126,7 +134,7 @@ export function checkBusinessDetails(raw: unknown): Checked {
     return { ok: false, error: `Keep the contact person under ${max.contactPerson} characters.` };
   }
 
-  return { ok: true, details: { name, tin, address, signatories, email, phone, contactPerson } };
+  return { ok: true, details: { name, tradingName, tin, address, signatories, email, phone, contactPerson } };
 }
 
 // ---------- History lines ----------
@@ -140,7 +148,8 @@ export function businessChanges(before: BusinessDetails | null, after: BusinessD
   const one = (label: string, from: string, to: string) => {
     if (from !== to) out.push(`${label}: ${shown(from)} → ${shown(to)}`);
   };
-  one("Business name", b.name, after.name);
+  one("Trading name", b.tradingName, after.tradingName);
+  one("Registered business name", b.name, after.name);
   one("TIN", b.tin, after.tin);
   one("Address", b.address.join(" / "), after.address.join(" / "));
   one("Signatory 1", b.signatories[0] ?? "", after.signatories[0]);

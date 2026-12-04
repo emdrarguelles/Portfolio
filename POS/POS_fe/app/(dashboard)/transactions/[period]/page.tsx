@@ -4,7 +4,11 @@
 // Hourly adds the same hour across every day in the range, like the
 // Dashboard chart. Refunded sales are left out of every total.
 import { notFound } from "next/navigation";
+import BranchPicker from "@/components/filters/BranchPicker";
 import DateRangePicker from "@/components/filters/DateRangePicker";
+import NoBranchNotice from "@/components/branch/NoBranchNotice";
+import { branchViewOptions, inBranchView } from "@/lib/branch-view";
+import { readBranchView } from "@/lib/data/branches";
 import { requireStaff } from "@/lib/auth";
 import { getSalesInRange } from "@/lib/data/sales";
 import { getShopToday } from "@/lib/date";
@@ -35,14 +39,23 @@ export default async function PeriodPage({ params, searchParams }: PageProps) {
   const view = period as SalesView;
 
   const today = getShopToday();
-  const { from, to } = parseTransactionParams(await searchParams, today);
-  const summary = summarizeSales(await getSalesInRange(from, to), view);
+  const raw = await searchParams;
+  const { from, to } = parseTransactionParams(raw, today);
+  const isManager = me.role === "manager";
+  // One branch, or "all" (managers); cashiers: this tablet's branch
+  const shown = await readBranchView(raw.branch, isManager);
+  if (shown.view === null) return <NoBranchNotice isManager={false} what="Transactions" />;
+  const branch = shown.view;
+  const summary = summarizeSales((await getSalesInRange(from, to)).filter(inBranchView(branch)), view);
 
   return (
     <>
       <div className={styles.toolbar}>
-        <DateRangePicker from={from} to={to} max={today} />
-        {me.role === "manager" && <DownloadButton tab={view} filters={{ from, to }} />}
+        <div className={styles.filters}>
+          {isManager && <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />}
+          <DateRangePicker from={from} to={to} max={today} />
+        </div>
+        {isManager && <DownloadButton tab={view} branch={String(branch)} filters={{ from, to }} />}
       </div>
       <SummaryTable view={view} rows={summary.rows} total={summary.total} />
     </>
