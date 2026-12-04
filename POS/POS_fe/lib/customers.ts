@@ -88,7 +88,7 @@ const tidy = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, "
 export const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
 
 // Simple on purpose: something@something.something, no spaces
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Checks a new customer's fields; returns clean values or the first problem. */
 export function checkCustomer(input: CustomerInput): { ok: true; fields: CustomerFields } | { ok: false; error: string } {

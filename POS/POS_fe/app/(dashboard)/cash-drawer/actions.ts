@@ -8,6 +8,8 @@ import { revalidatePath } from "next/cache";
 import { approveByManager } from "@/lib/approvals";
 import { SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
 import type { EntryKind } from "@/lib/cash-drawer";
+import { NO_BRANCH_ERROR } from "@/lib/branches";
+import { branchForAction } from "@/lib/data/branches";
 import { addEntry, deleteEntry, editEntry, setStartingCash } from "@/lib/data/cash-drawer";
 import { formatPeso } from "@/lib/format";
 
@@ -23,14 +25,18 @@ const KIND_LABEL: Record<EntryKind, string> = { cashAdded: "Cash added", expense
 export async function addCashAction(amount: unknown, remarks: unknown): Promise<DrawerActionResult> {
   const me = await staffForAction();
   if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
-  const result = await addEntry("cashAdded", { amount, name: remarks, paidWith: "cash" }, { id: me.id, name: me.name });
+  const branch = await branchForAction();
+  if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
+  const result = await addEntry("cashAdded", { amount, name: remarks, paidWith: "cash" }, { id: me.id, name: me.name }, branch);
   return result.ok ? done(`Cash added: ${formatPeso(result.entry.amount)}.`) : result;
 }
 
 export async function addExpenseAction(name: unknown, amount: unknown, paidWith: unknown): Promise<DrawerActionResult> {
   const me = await staffForAction();
   if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
-  const result = await addEntry("expense", { amount, name, paidWith }, { id: me.id, name: me.name });
+  const branch = await branchForAction();
+  if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
+  const result = await addEntry("expense", { amount, name, paidWith }, { id: me.id, name: me.name }, branch);
   return result.ok ? done(`Expense added: ${result.entry.name}, ${formatPeso(result.entry.amount)}.`) : result;
 }
 

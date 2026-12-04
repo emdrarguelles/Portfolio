@@ -11,6 +11,7 @@ const GROUPS = [
     title: "General",
     links: [
       { label: "Business Details", href: "/settings/business-details" },
+      { label: "Branches", href: "/settings/branches" },
       { label: "Subscription", href: "/settings/subscription" },
     ],
   },

@@ -264,3 +264,187 @@
   flex: 1;
   min-width: 120px;
 }
+
+/* ----- Business Details ----- */
+
+.detailsForm {
+  display: grid;
+  gap: 14px;
+  max-width: 560px;
+}
+
+.formGroup {
+  margin: 4px 0 -4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-navy);
+}
+
+.field {
+  display: block;
+}
+
+.fieldPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .fieldPair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fieldHint {
+  margin: -8px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.4;
+  background: var(--white);
+  resize: vertical;
+}
+
+.textarea:focus-visible,
+.linkButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.history {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ----- Receipts ----- */
+
+.receiptLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .receiptLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.logoBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.readOnly {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.warning {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff6e0;
+  color: #7a4b00;
+  font-size: 14px;
+}
+
+.inlineLink {
+  color: var(--link);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.previewGap {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ----- Branches ----- */
+
+.cardHint {
+  margin: 6px 0 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.branchPick {
+  display: flex;
+  gap: 8px;
+  max-width: 460px;
+}
+
+.branchList {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.branchRow {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(200px, 1.4fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  .branchRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.branchRowEnd {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 20px;
+}
+
+.checkLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.checkLabel input {
+  width: 18px;
+  height: 18px;
+}
+
+.branchActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+

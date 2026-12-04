@@ -1,11 +1,6 @@
 // Shared data shapes. These describe data only (no icons, no colours), so
 // in Phase 3 the same shapes can come back from lib/data/*.ts unchanged.
 
-export type Branch = {
-  id: number;
-  name: string;
-};
-
 /** How a stat's value is shown: "peso" = ₱6,734.00, "count" = 115 */
 export type StatFormat = "peso" | "count";
 

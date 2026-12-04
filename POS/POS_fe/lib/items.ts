@@ -13,6 +13,11 @@
 // - Register steps (the Register's tabs; called "headers" on screen) are saved too: added, renamed,
 //   reordered and hidden on the Items page (never deleted, up to 8). A
 //   hidden step takes its items off the Register (sellableCatalog).
+// - A step can be "one item per order" (developer, 2026-12-04: Drop-Off OR
+//   Self-Service, never both, never more than 1): its items are sold at
+//   quantity 1 only, and an order holds at most one of them
+//   (sellableCatalog stamps `onePerOrder` on those items; lib/cart.ts
+//   checks it).
 import { readMoney } from "./pay-info";
 
 export type Unit = "kilo" | "load" | "each";
@@ -39,19 +44,41 @@ export type CatalogItem = {
   needsStaff: boolean;
   options: CatalogOption[];
   hidden?: boolean;
+  /** Set by sellableCatalog (never saved): its step is "one item per order" */
+  onePerOrder?: boolean;
 };
 
 /** A Register tab. Saved in tab order. */
-export type RegisterStep = { id: StepId; label: string; hidden?: boolean };
+export type RegisterStep = {
+  id: StepId;
+  label: string;
+  hidden?: boolean;
+  /** Its items: quantity 1 only, and one of them per order (e.g. Drop-Off OR Self-Service) */
+  onePerOrder?: boolean;
+};
+
+/** The step that starts as "one item per order": Options (Drop-Off / Self-Service) */
+export const ONE_PER_ORDER_START_STEP: StepId = 2;
 
 /** The starting steps, before any are saved */
 export const SEED_STEPS: RegisterStep[] = [
-  { id: 1, label: "Services" },
-  { id: 2, label: "Options" },
-  { id: 3, label: "Add-ons" },
-  { id: 4, label: "Delivery" },
-  { id: 5, label: "Payment" },
+  { id: 1, label: "Services", onePerOrder: false },
+  { id: 2, label: "Options", onePerOrder: true },
+  { id: 3, label: "Add-ons", onePerOrder: false },
+  { id: 4, label: "Delivery", onePerOrder: false },
+  { id: 5, label: "Payment", onePerOrder: false },
 ];
+
+/**
+ * Steps saved before "one item per order" existed have no setting: Options
+ * (ONE_PER_ORDER_START_STEP) starts on, the others off. Saved settings are
+ * kept as they are.
+ */
+export function withStepDefaults(steps: readonly RegisterStep[]): RegisterStep[] {
+  return steps.map((s) =>
+    typeof s.onePerOrder === "boolean" ? s : { ...s, onePerOrder: s.id === ONE_PER_ORDER_START_STEP },
+  );
+}
 
 export const UNITS: Unit[] = ["load", "kilo", "each"];
 
@@ -76,7 +103,13 @@ export function findOption(item: CatalogItem, optionId: string): CatalogOption |
  */
 export function sellableCatalog(catalog: readonly CatalogItem[], steps: readonly RegisterStep[]): CatalogItem[] {
   const shown = new Set(steps.filter((s) => !s.hidden).map((s) => s.id));
-  return catalog.map((item) => (shown.has(item.step) || item.hidden ? item : { ...item, hidden: true }));
+  const single = new Set(withStepDefaults(steps).filter((s) => s.onePerOrder).map((s) => s.id));
+  return catalog.map((item) => {
+    const sold = shown.has(item.step) || item.hidden ? item : { ...item, hidden: true };
+    // Set from the header every time (never from the saved item)
+    const { onePerOrder: _saved, ...rest } = sold;
+    return single.has(item.step) ? { ...rest, onePerOrder: true } : rest;
+  });
 }
 
 /** The Register's tabs: shown steps, in order */
@@ -243,7 +276,7 @@ export const STEP_LABEL_MIN = 2;
 export const STEP_LABEL_MAX = 20;
 
 /** One row of the steps editor, in tab order. `id` null = a new step. */
-export type StepDraft = { id: StepId | null; label: string; hidden: boolean };
+export type StepDraft = { id: StepId | null; label: string; hidden: boolean; onePerOrder: boolean };
 
 type StepsChecked = { ok: true; steps: RegisterStep[] } | { ok: false; error: string };
 
@@ -266,7 +299,9 @@ export function checkStepsDraft(raw: unknown, before: readonly RegisterStep[]): 
     if (steps.some((s) => s.label.toLowerCase() === label.toLowerCase())) {
       return { ok: false, error: `Two headers are called "${label}". Give each a different name.` };
     }
-    if (typeof r.hidden !== "boolean") return { ok: false, error: "Reload the page and try again." };
+    if (typeof r.hidden !== "boolean" || typeof r.onePerOrder !== "boolean") {
+      return { ok: false, error: "Reload the page and try again." };
+    }
     let id: number;
     if (r.id === null || r.id === undefined) {
       if (r.hidden) return { ok: false, error: `${label}: a new header can't start hidden; remove it instead.` };
@@ -277,7 +312,7 @@ export function checkStepsDraft(raw: unknown, before: readonly RegisterStep[]): 
       }
       id = r.id;
     }
-    steps.push({ id, label, ...(r.hidden ? { hidden: true } : {}) });
+    steps.push({ id, label, ...(r.hidden ? { hidden: true } : {}), onePerOrder: r.onePerOrder });
   }
   if (before.some((b) => !steps.some((s) => s.id === b.id))) return { ok: false, error: "Reload the page and try again." };
   if (!steps.some((s) => !s.hidden)) return { ok: false, error: "Keep at least one header shown on the Register." };
@@ -296,6 +331,9 @@ export function stepsChanges(before: readonly RegisterStep[], after: readonly Re
     if (old.label !== s.label) out.push(`${old.label} renamed to ${s.label}`);
     if (!old.hidden && s.hidden) out.push(`${s.label} hidden from the Register`);
     if (old.hidden && !s.hidden) out.push(`${s.label} shown on the Register again`);
+    if (Boolean(old.onePerOrder) !== Boolean(s.onePerOrder)) {
+      out.push(`${s.label}: one item per order ${s.onePerOrder ? "on" : "off"}`);
+    }
   }
   // Order of the steps that were already there
   const oldOrder = before.map((b) => b.id);

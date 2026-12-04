@@ -395,7 +395,7 @@
 
 .stepRow {
   display: grid;
-  grid-template-columns: 40px 24px minmax(160px, 280px) 80px auto auto;
+  grid-template-columns: 40px 24px minmax(160px, 280px) 80px auto auto auto;
   gap: 10px;
   align-items: center;
   padding: 4px 6px;

@@ -9,6 +9,7 @@
 import { ArrowLeft, ChevronLeft, Plus } from "lucide-react";
 import ClaimSlipView from "@/components/receipts/ClaimSlipView";
 import PrintButton from "@/components/receipts/PrintButton";
+import { useReceiptHeader } from "@/components/receipts/ReceiptHeaderProvider";
 import ReceiptView from "@/components/receipts/ReceiptView";
 import receiptStyles from "@/components/receipts/receipt.module.css";
 import { formatClaimNo } from "@/lib/format";
@@ -23,6 +24,7 @@ type SlipPanelProps = {
 
 export default function SlipPanel({ slip, back, onShowItems }: SlipPanelProps) {
   const { show } = useRegisterView();
+  const header = useReceiptHeader();
   const title =
     slip.kind === "receipt" ? `Receipt No. ${slip.sale.receiptNo}` : `Claim slip ${formatClaimNo(slip.order.claimNo)}`;
 
@@ -51,7 +53,7 @@ export default function SlipPanel({ slip, back, onShowItems }: SlipPanelProps) {
             </button>
           )}
         </div>
-        {slip.kind === "receipt" ? <ReceiptView sale={slip.sale} /> : <ClaimSlipView order={slip.order} />}
+        {slip.kind === "receipt" ? <ReceiptView sale={slip.sale} header={header} /> : <ClaimSlipView order={slip.order} header={header} />}
       </div>
     </>
   );

@@ -7,6 +7,8 @@
 import { revalidatePath } from "next/cache";
 import { MANAGERS_ONLY_ERROR, SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
 import { formatTime } from "@/lib/date";
+import { NO_BRANCH_ERROR } from "@/lib/branches";
+import { branchForAction } from "@/lib/data/branches";
 import { addShift, clockInOut, correctShift, removeShift } from "@/lib/data/timeclock";
 
 export type StaffActionResult = { ok: true; message: string } | { ok: false; error: string };
@@ -19,7 +21,9 @@ function refresh() {
 
 export async function clockAction(staffId: unknown, direction: unknown, pin: unknown): Promise<StaffActionResult> {
   if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
-  const result = await clockInOut(staffId, direction, pin);
+  const branch = await branchForAction();
+  if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
+  const result = await clockInOut(staffId, direction, pin, branch);
   if (!result.ok) return result;
   refresh();
   return {
@@ -50,7 +54,9 @@ export async function addShiftAction(
 ): Promise<StaffActionResult> {
   const manager = await staffForAction("manager");
   if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
-  const result = await addShift(staffId, clockIn, clockOut, reason, { id: manager.id, name: manager.name });
+  const branch = await branchForAction();
+  if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
+  const result = await addShift(staffId, clockIn, clockOut, reason, { id: manager.id, name: manager.name }, branch);
   if (!result.ok) return result;
   refresh();
   return { ok: true, message: `A time record was added for ${result.shift.staff.name}.` };

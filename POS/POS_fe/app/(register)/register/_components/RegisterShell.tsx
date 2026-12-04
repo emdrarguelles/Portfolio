@@ -10,7 +10,7 @@
 import { useMemo, useState } from "react";
 import type { CatalogItem } from "@/lib/items";
 import type { ParkedOrder } from "@/lib/data/parked";
-import type { CartLine } from "@/lib/cart";
+import { lineToReplace, type CartLine } from "@/lib/cart";
 import type { StaffMember, StaffRef } from "@/lib/staff-rules";
 import { newLineId, useCart } from "./CartProvider";
 import { RegisterViewContext, type PanelView } from "./RegisterView";
@@ -43,7 +43,7 @@ export default function RegisterShell({
   staffNames,
   managers,
 }: RegisterShellProps) {
-  const { dispatch } = useCart();
+  const { dispatch, catalog, state } = useCart();
   const [panel, setPanel] = useState<"catalog" | "summary">("catalog");
   const [picker, setPicker] = useState<Picker>(null);
   const [view, setView] = useState<PanelView>({ name: "order" });
@@ -54,22 +54,17 @@ export default function RegisterShell({
 
   // A tile was tapped. If a slip or Saved Park is showing, tapping an item
   // starts the next order, so the right panel goes back to the Order.
-  // Nothing to choose (one option, no staff)? Add it straight away.
-  // Otherwise open the picker.
+  // Nothing to choose (one option, no staff)? Add it straight away (or, for
+  // a "one item per order" header, put it in place of the one already
+  // there). Otherwise open the picker.
   function pickItem(item: CatalogItem) {
     if (view.name !== "order") setView({ name: "order" });
     const [only] = item.options;
     if (item.options.length === 1 && !item.needsStaff) {
-      dispatch({
-        type: "addLine",
-        line: {
-          lineId: newLineId(),
-          itemId: item.id,
-          optionId: only.id,
-          qty: 1,
-          staff: null,
-        },
-      });
+      const line = { itemId: item.id, optionId: only.id, qty: 1, staff: null };
+      const target = lineToReplace(state.lines, item.id, catalog);
+      if (target) dispatch({ type: "updateLine", lineId: target.lineId, changes: line });
+      else dispatch({ type: "addLine", line: { lineId: newLineId(), ...line } });
       return;
     }
     setPicker({ item });

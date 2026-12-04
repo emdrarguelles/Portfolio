@@ -5,7 +5,9 @@
 // Rules and adding up: lib/cash-drawer.ts. Data: lib/data/cash-drawer.ts.
 import PageTitle from "@/components/header/PageTitle";
 import DateRangePicker from "@/components/filters/DateRangePicker";
+import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { requireStaff } from "@/lib/auth";
+import { readTabletBranch } from "@/lib/data/branches";
 import { ENTRY_FIELD_LABEL, PAID_WITH_LABEL, type DrawerEntry, type EntryChange } from "@/lib/cash-drawer";
 import { getDrawerView, startingCashHistory } from "@/lib/data/cash-drawer";
 import { listActiveStaff } from "@/lib/data/staff";
@@ -55,16 +57,18 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
   const rawTab = firstParam(raw.tab);
   const tab: ExpenseTab = rawTab === "cash" || rawTab === "nonCash" ? rawTab : "all";
 
-  const [{ summary, entries }, startHistory, staff] = await Promise.all([
+  const [{ summary, entries }, startHistory, staff, branch] = await Promise.all([
     getDrawerView(from, to),
     startingCashHistory(from),
     listActiveStaff(),
+    readTabletBranch(),
   ]);
   const managers = staff.filter((s) => s.role === "manager").map(({ id, name }) => ({ id, name }));
   const rows = entries.map(toRow);
   const isManager = me.role === "manager";
   // New entries always count on today, so the forms only make sense when today is shown
-  const canAdd = from <= today && today <= to;
+  // (and only on a tablet with a branch: entries are saved under it)
+  const canAdd = from <= today && today <= to && branch !== null;
   const range = `from=${from}&to=${to}`;
 
   // Plain-language notes under the big card (only when they apply)
@@ -82,6 +86,7 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
   return (
     <>
       <PageTitle title="Cash Drawer" />
+      {!branch && <NoBranchNotice isManager={isManager} what="Adding cash and expenses" />}
       <div className={styles.toolbar}>
         <DateRangePicker from={from} to={to} max={today} />
       </div>

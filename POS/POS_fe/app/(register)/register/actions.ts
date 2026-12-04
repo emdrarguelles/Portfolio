@@ -22,7 +22,8 @@ import { revalidatePath } from "next/cache";
 import { buildCustomer, buildOrder, buildSale, CUSTOMER_REQUIRED, toPositiveInt } from "@/lib/cart";
 import { cancelParked, parkOrder, type ParkedOrder } from "@/lib/data/parked";
 import { getSale, payParkedOrder, saveSale, type Sale } from "@/lib/data/sales";
-import { getCurrentBranch } from "@/lib/data/settings";
+import { branchForAction } from "@/lib/data/branches";
+import { NO_BRANCH_ERROR } from "@/lib/branches";
 import { approveByManager } from "@/lib/approvals";
 import { SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
 import { listActiveStaff } from "@/lib/data/staff";
@@ -71,8 +72,9 @@ export async function checkout(input: unknown): Promise<CheckoutResult> {
   if (!checked.ok) return checked;
   const who = await orderWho(input);
   if (!who.ok) return who;
+  const branch = await branchForAction();
+  if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
 
-  const branch = getCurrentBranch();
   const draft = {
     ...checked.sale,
     createdAt: new Date().toISOString(), // paid today = counts today
@@ -117,7 +119,8 @@ export async function parkOrderAction(input: unknown): Promise<ParkActionResult>
   const claimNo = rawClaim === undefined || rawClaim === null ? undefined : toPositiveInt(rawClaim);
   if (claimNo === null) return { ok: false, error: "That claim number isn't valid." };
 
-  const branch = getCurrentBranch();
+  const branch = await branchForAction();
+  if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
   try {
     const result = await parkOrder(
       {

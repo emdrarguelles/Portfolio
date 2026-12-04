@@ -36,7 +36,7 @@ export function CompanyHeader({ company }: { company: Company | null }) {
         </div>
       ) : (
         <p className={`${styles.error} no-print`}>
-          Company details are missing. Add the name, TIN, address and signatories to data/company.json.
+          Company details are missing. Add them under Settings → Business Details.
         </p>
       )}
     </header>

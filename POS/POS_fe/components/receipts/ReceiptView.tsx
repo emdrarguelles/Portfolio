@@ -1,149 +1,97 @@
-// ReceiptView: the slip for one saved sale. No hooks or server-only code, so
-// it works inside both server and client components. "print-area" = the
-// only part printed (see globals.css).
-import Image from "next/image";
-import { cashPart, formatQty, salePayments } from "@/lib/cart";
+// ReceiptView: the slip for one saved sale, laid out like the shop's printed
+// slips (developer's example, 2026-12-04): shared top (SlipTop), "***
+// RECEIPT ***", time / receipt no. / cashier / customer / notes, the lines,
+// SUBTOTAL / DISCOUNT / TOTAL and the payment rows, then the notice and
+// message (SlipBottom). No hooks or server-only code, so it works inside
+// both server and client components. "print-area" = the only part printed
+// (see globals.css). `header` = Settings → Receipts + Business Details.
+import { cashPart, salePayments } from "@/lib/cart";
 import type { Sale } from "@/lib/data/sales";
-import { formatDateTime } from "@/lib/date";
-import { formatClaimNo, formatPeso } from "@/lib/format";
+import { formatClaimNo } from "@/lib/format";
+import type { ReceiptHeader } from "@/lib/receipt-settings";
+import { slipDateTime, slipMoney } from "@/lib/slip";
 import { saleNotes } from "@/lib/transactions";
+import { SlipBottom, SlipRow, SlipTitle, SlipTop } from "./SlipBrand";
+import SlipLines from "./SlipLines";
 import styles from "./receipt.module.css";
 
-export default function ReceiptView({ sale }: { sale: Sale }) {
+export default function ReceiptView({ sale, header }: { sale: Sale; header: ReceiptHeader }) {
+  const notes = saleNotes(sale);
   return (
     <article className={`${styles.slip} print-area`} aria-label={`Receipt number ${sale.receiptNo}`}>
-      <header className={styles.header}>
-        <Image src="/logo.jpg" alt="" width={56} height={56} className={styles.logo} />
-        <p className={styles.shop}>The Laundry Butler</p>
-        <p className={styles.muted}>{sale.branchName}</p>
-        <p className={styles.muted}>
-          Receipt No. {sale.receiptNo} · {formatDateTime(sale.createdAt)}
-        </p>
-        {sale.cashier && <p className={styles.muted}>Cashier: {sale.cashier.name}</p>}
+      <SlipTop header={header} branchId={sale.branchId} branchName={sale.branchName} />
+      <SlipTitle>RECEIPT</SlipTitle>
+      {sale.refund && (
+        <div className={styles.mark}>
+          <p>REFUNDED, {slipDateTime(sale.refund.at)}</p>
+          {sale.refund.approvedBy && <p>By: {sale.refund.approvedBy.name}</p>}
+          <p>Reason: {sale.refund.reason}</p>
+        </div>
+      )}
+
+      <div className={styles.info}>
+        <p>{slipDateTime(sale.createdAt)}</p>
+        <p>Receipt No: {sale.receiptNo}</p>
+        {sale.cashier && <p>Cashier: {sale.cashier.name}</p>}
         {sale.customer ? (
-          <p className={styles.muted}>
+          <p>
             Customer: {sale.customer.name}
             {sale.walkIn && " (first sold to Walk-in)"}
           </p>
         ) : (
-          sale.walkIn && <p className={styles.muted}>Customer: Walk-in</p>
+          sale.walkIn && <p>Customer: Walk-in</p>
         )}
-        {saleNotes(sale) && <p className={styles.muted}>Notes: {saleNotes(sale)}</p>}
+        {notes && <p>Notes: {notes}</p>}
         {sale.parked && (
-          <p className={styles.muted}>
-            Claim {formatClaimNo(sale.parked.claimNo)} · {sale.parked.name} · parked{" "}
-            {formatDateTime(sale.parked.parkedAt)}
+          <p>
+            Claim: {formatClaimNo(sale.parked.claimNo)}, {sale.parked.name}, parked {slipDateTime(sale.parked.parkedAt)}
           </p>
         )}
-        {sale.refund && (
-          <p className={styles.refunded}>
-            REFUNDED · {formatDateTime(sale.refund.at)}
-            {sale.refund.approvedBy && ` · by ${sale.refund.approvedBy.name}`}
-            <br />
-            <span className={styles.refundReason}>{sale.refund.reason}</span>
-          </p>
+      </div>
+
+      <SlipLines lines={sale.lines} />
+
+      <div className={styles.totals}>
+        <SlipRow label="SUBTOTAL" value={slipMoney(sale.subtotal)} />
+        {sale.discount > 0 && (
+          <SlipRow
+            label={`DISCOUNT${sale.discountRule?.kind === "percent" ? ` (${sale.discountRule.value}%)` : ""}`}
+            value={slipMoney(-sale.discount)}
+          />
         )}
-      </header>
-
-      <ul className={styles.lines}>
-        {sale.lines.map((line, i) => (
-          <li key={i} className={styles.line}>
-            <span>
-              {line.name}
-              {line.optionLabel !== "Regular" && ` · ${line.optionLabel}`}
-              <br />
-              <span className={styles.muted}>
-                {formatQty(line.qty, line.unit)} × {formatPeso(line.unitPrice)}
-                {line.staff && ` · ${line.staff}`}
-              </span>
-            </span>
-            <span>{formatPeso(line.total)}</span>
-          </li>
-        ))}
-      </ul>
-
-      <div className={styles.row}>
-        <span>Subtotal</span>
-        <span>{formatPeso(sale.subtotal)}</span>
+        <SlipRow label="TOTAL" value={slipMoney(sale.total)} strong />
       </div>
-      {sale.discount > 0 && (
-        <div className={styles.row}>
-          <span>
-            Discount
-            {sale.discountRule?.kind === "percent" && ` (${sale.discountRule.value}%)`}
-          </span>
-          <span>−{formatPeso(sale.discount)}</span>
-        </div>
-      )}
-      <div className={`${styles.row} ${styles.grand}`}>
-        <span>Total</span>
-        <span>{formatPeso(sale.total)}</span>
-      </div>
-      {sale.method === "Split" ? (
-        // Split: each part with its amount and detail, then cash received and
-        // change for the Cash part
-        <>
-          {salePayments(sale).map((part) => (
-            <div key={part.method}>
-              <div className={styles.row}>
-                <span>Paid by {part.method}</span>
-                <span>{formatPeso(part.amount)}</span>
-              </div>
-              {part.paymentRef && (
-                <div className={styles.row}>
-                  <span>{part.method} ref. no.</span>
-                  <span>{part.paymentRef}</span>
-                </div>
-              )}
-              {part.cardLast4 && (
-                <div className={styles.row}>
-                  <span>Card ending</span>
-                  <span>{part.cardLast4}</span>
-                </div>
-              )}
-            </div>
-          ))}
-          {cashPart(sale) > 0 && (
-            <>
-              <div className={styles.row}>
-                <span>Cash received</span>
-                <span>{formatPeso(sale.cashReceived)}</span>
-              </div>
-              <div className={styles.row}>
-                <span>Change</span>
-                <span>{formatPeso(sale.change)}</span>
-              </div>
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <div className={styles.row}>
-            <span>Paid by {sale.method}</span>
-            <span>{formatPeso(sale.cashReceived)}</span>
-          </div>
-          {sale.method === "Cash" && (
-            <div className={styles.row}>
-              <span>Change</span>
-              <span>{formatPeso(sale.change)}</span>
-            </div>
-          )}
-          {sale.paymentRef && (
-            <div className={styles.row}>
-              <span>{sale.method} ref. no.</span>
-              <span>{sale.paymentRef}</span>
-            </div>
-          )}
-          {sale.cardLast4 && (
-            <div className={styles.row}>
-              <span>Card ending</span>
-              <span>{sale.cardLast4}</span>
-            </div>
-          )}
-        </>
-      )}
 
-      <p className={styles.thanks}>Thank you!</p>
+      <div className={styles.totals}>
+        {sale.method === "Split" ? (
+          // Split: each part with its amount and detail, then cash received
+          // and change for the Cash part
+          <>
+            {salePayments(sale).map((part) => (
+              <div key={part.method}>
+                <SlipRow label={`PAID BY ${part.method.toUpperCase()}`} value={slipMoney(part.amount)} />
+                {part.paymentRef && <SlipRow label={`${part.method.toUpperCase()} REF. NO.`} value={part.paymentRef} />}
+                {part.cardLast4 && <SlipRow label="CARD ENDING" value={part.cardLast4} />}
+              </div>
+            ))}
+            {cashPart(sale) > 0 && (
+              <>
+                <SlipRow label="CASH RECEIVED" value={slipMoney(sale.cashReceived)} />
+                <SlipRow label="CHANGE" value={slipMoney(sale.change)} />
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <SlipRow label={`PAID BY ${sale.method.toUpperCase()}`} value={slipMoney(sale.cashReceived)} />
+            {sale.method === "Cash" && <SlipRow label="CHANGE" value={slipMoney(sale.change)} />}
+            {sale.paymentRef && <SlipRow label={`${sale.method.toUpperCase()} REF. NO.`} value={sale.paymentRef} />}
+            {sale.cardLast4 && <SlipRow label="CARD ENDING" value={sale.cardLast4} />}
+          </>
+        )}
+      </div>
+
+      <SlipBottom header={header} />
     </article>
   );
 }

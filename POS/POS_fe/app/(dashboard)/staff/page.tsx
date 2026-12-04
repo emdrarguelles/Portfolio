@@ -5,7 +5,9 @@
 // looking only. Cashiers land here after signing in. Managers also get a
 // date range (?from=…&to=…, default today) with Download CSV (staff hours,
 // /staff/export) at the top. The title and tabs come from staff/layout.tsx.
+import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { requireStaff } from "@/lib/auth";
+import { readTabletBranch } from "@/lib/data/branches";
 import { parseDateRange, type RawSearchParams } from "@/lib/date-range";
 import { listClockStatus, listDayWork } from "@/lib/data/timeclock";
 import { formatShortDateTime, getShopToday } from "@/lib/date";
@@ -26,6 +28,8 @@ export default async function StaffPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const { day, end } = pickStripDays(params.day, params.end, today);
   const isToday = day === today;
+  // No branch on this tablet: cards look-only until one is picked
+  const branch = await readTabletBranch();
   // Managers' download dates; kept when a day is picked on the strip
   const range = me.role === "manager" ? parseDateRange(params, today) : null;
 
@@ -67,7 +71,8 @@ export default async function StaffPage({ searchParams }: PageProps) {
       <FreshOnShow />
       {range && <DownloadHours {...range} today={today} />}
       <WeekDayTabs day={day} end={end} today={today} keep={range ?? undefined} />
-      <StaffGrid cards={cards} readOnly={!isToday} />
+      {!branch && <NoBranchNotice isManager={me.role === "manager"} what="Clocking in and out" />}
+      <StaffGrid cards={cards} readOnly={!isToday || !branch} />
     </>
   );
 }

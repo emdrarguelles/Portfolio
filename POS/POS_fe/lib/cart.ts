@@ -94,6 +94,8 @@ export function lineProblem(line: LineInput, catalog: readonly CatalogItem[], st
   const option = findOption(item, line.optionId);
   if (!option) return `Pick an option for ${item.name}.`;
   if (option.hidden) return `${item.name}: ${option.label} is no longer on the menu. Tap the line to pick another option.`;
+  // "One item per order" header (e.g. Drop-Off / Self-Service): always 1
+  if (item.onePerOrder && line.qty !== 1) return `${item.name}: only 1 per order.`;
 
   const { min, max } = QTY_LIMITS[option.unit];
   if (!Number.isFinite(line.qty) || line.qty < min || line.qty > max) {
@@ -127,6 +129,37 @@ export function priceLine(line: LineInput, catalog: readonly CatalogItem[]): Sal
     staff: item.needsStaff ? line.staff : null,
     total: roundMoney(option.price * line.qty),
   };
+}
+
+// ---------- One item per order ----------
+
+/**
+ * The line to replace when `itemId` is added: an order holds at most one
+ * item from a "one item per order" header, so adding Self-Service replaces
+ * a Drop-Off already there. undefined = just add it.
+ */
+export function lineToReplace<L extends LineInput>(lines: readonly L[], itemId: string, catalog: readonly CatalogItem[]): L | undefined {
+  const item = findItem(catalog, itemId);
+  if (!item?.onePerOrder) return undefined;
+  return lines.find((l) => {
+    const other = findItem(catalog, l.itemId);
+    return other?.onePerOrder === true && other.step === item.step;
+  });
+}
+
+/** "Pick only one of Drop-Off or Self-Service." when an order holds two from one such header; else null */
+export function onePerOrderProblem(lines: readonly LineInput[], catalog: readonly CatalogItem[]): string | null {
+  const seen = new Set<number>();
+  for (const line of lines) {
+    const item = findItem(catalog, line.itemId);
+    if (!item?.onePerOrder) continue;
+    if (seen.has(item.step)) {
+      const names = catalog.filter((i) => i.step === item.step && !i.hidden).map((i) => i.name);
+      return `Pick only one of ${names.join(" or ")}. Remove the other from the order.`;
+    }
+    seen.add(item.step);
+  }
+  return null;
 }
 
 // ---------- Whole order ----------
@@ -377,6 +410,8 @@ export function buildOrder(input: unknown, catalog: readonly CatalogItem[], staf
     if (problem) return { ok: false, error: problem };
     lines.push(priceLine(line, catalog) as SaleLine);
   }
+  const single = onePerOrderProblem(lines, catalog);
+  if (single) return { ok: false, error: single };
 
   let discountRule: Discount | null = null;
   if (input.discount !== null && input.discount !== undefined) {

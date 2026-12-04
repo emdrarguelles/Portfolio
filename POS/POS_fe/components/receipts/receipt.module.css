@@ -36,104 +36,147 @@
   color: var(--brand-navy);
 }
 
+/*
+  The slip itself, like the shop's printed slips (developer's example,
+  2026-12-04): black monospace text on white (receipts print black only),
+  narrow like the paper. Top centred, details and lines left, amounts
+  right-aligned. Fonts already on Windows and tablets; nothing installed.
+*/
 .slip {
-  width: min(360px, 100%);
+  width: min(320px, 100%);
   margin: 0 auto;
-  padding: 20px;
+  padding: 18px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--white);
-  font-size: 14px;
+  background: #fff;
+  color: #000;
+  font-family: Consolas, "Cascadia Mono", "Roboto Mono", "Courier New", ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.35;
   box-shadow: 0 2px 8px rgba(124, 120, 119, 0.2);
 }
 
-.header {
+.slip p {
+  margin: 0;
+}
+
+.top {
   text-align: center;
-  margin-bottom: 12px;
 }
 
 .logo {
-  margin: 0 auto 6px;
+  display: block;
+  margin: 0 auto 12px;
 }
 
-.shop {
-  margin: 0;
-  font-family: var(--font-title);
-  font-size: 18px;
-  color: var(--brand-navy);
+/* Business name / owner / tax, then address / branch: each a group with a gap */
+.block + .block {
+  margin-top: 12px;
 }
 
-.muted {
-  margin: 2px 0 0;
-  color: var(--text-muted);
-  font-size: 13px;
+/* .slip .title: beats the ".slip p" margin reset */
+.slip .title {
+  margin: 14px 0 12px;
+  text-align: center;
+  letter-spacing: 0.5px;
 }
 
-/* Shown on a refunded sale's receipt; bordered so it still shows in black-and-white print */
-.refunded {
-  margin: 10px 0 0;
-  padding: 6px;
-  border: 2px solid #a12020;
-  border-radius: 6px;
-  color: #a12020;
+/* REFUNDED / PAID / CANCELLED: a black box, so it shows in black-only print */
+.mark {
+  margin: 0 0 12px;
+  padding: 6px 8px;
+  border: 2px solid #000;
+  text-align: center;
   font-weight: 700;
-  letter-spacing: 1px;
+}
+
+.info {
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
 }
 
 .claimNo {
-  margin: 10px 0 2px;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  color: var(--brand-navy);
-}
-
-.paidMark {
-  margin: 10px 0 0;
-  padding: 6px;
-  border: 2px solid var(--brand-royal);
-  border-radius: 6px;
-  color: var(--brand-royal);
+  font-size: 16px;
   font-weight: 700;
-}
-
-.refundReason {
-  font-weight: 400;
-  letter-spacing: 0;
-  font-size: 13px;
 }
 
 .lines {
   list-style: none;
-  margin: 12px 0;
-  padding: 12px 0;
-  border-top: 1px dashed var(--brand-grey);
-  border-bottom: 1px dashed var(--brand-grey);
+  margin: 0 0 6px;
+  padding: 0;
 }
 
+/* "Wash @120x2 … 240.00" then "- Per Load, Ana" */
 .line {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
 }
 
-.row {
-  display: flex;
-  justify-content: space-between;
-  padding: 2px 0;
+.lineHead {
+  overflow-wrap: anywhere;
+}
+
+.lineHead + .amount {
+  align-self: end;
+}
+
+.lineDetail {
+  grid-column: 1 / -1;
+  padding-left: 4px;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  text-align: right;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.grand {
-  font-size: 18px;
+.totals {
+  margin-top: 8px;
+}
+
+/* SUBTOTAL 240.00: label right-aligned before the amount column */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  column-gap: 12px;
+  padding: 1px 0;
+}
+
+.rowLabel {
+  text-align: right;
+}
+
+.rowStrong {
+  margin-top: 10px;
   font-weight: 700;
 }
 
-.thanks {
-  margin: 16px 0 0;
+.bottom {
+  margin-top: 10px;
   text-align: center;
-  color: var(--text-muted);
+}
+
+.dash {
+  margin: 0 0 14px;
+  border: 0;
+  border-top: 1px dashed #000;
+}
+
+.notice,
+.message {
+  overflow-wrap: anywhere;
+}
+
+.message {
+  margin-top: 14px;
+}
+
+/* A blank line in the notice */
+.gap {
+  height: 1.35em;
 }
 
 @media print {

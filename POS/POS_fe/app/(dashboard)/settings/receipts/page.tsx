@@ -1,4 +1,26 @@
-// /settings/receipts (server). Stub; the title and tabs come from settings/layout.tsx.
-export default function ReceiptsPage() {
-  return <div className="stub">Receipts</div>;
+// /settings/receipts (server): what receipts and claim slips print besides
+// the sale itself: owner, tax type line, notice, receipt message. Managers
+// only (the layout checks; this checks too). The business name comes from
+// Business Details; the logo is fixed for now. Rules:
+// lib/receipt-settings.ts; saved in data/receipts.json
+// (lib/data/receipt-settings.ts). Title and side nav: settings/layout.tsx.
+import { requireManager } from "@/lib/auth";
+import { readBusinessDetails } from "@/lib/data/company";
+import { readReceiptSettings } from "@/lib/data/receipt-settings";
+import { formatDateTime } from "@/lib/date";
+import ReceiptSettingsForm from "../_components/ReceiptSettingsForm";
+
+export const metadata = { title: "Receipts" };
+
+export default async function ReceiptsPage() {
+  await requireManager();
+  const [{ settings, history }, { details }] = await Promise.all([readReceiptSettings(), readBusinessDetails()]);
+  // Newest first
+  const lines = history
+    .slice()
+    .reverse()
+    .map((e) => `${formatDateTime(e.at)}, ${e.by.name}: ${e.changes.join("; ")}`);
+  return (
+    <ReceiptSettingsForm settings={settings} businessName={details.name} address={details.address} history={lines} />
+  );
 }

@@ -6,19 +6,24 @@
 // The server reads what's saved: the catalog and the Register steps
 // (data/items.json, edited on the Items page; passed to the browser
 // through CartProvider), the last
-// receipt number, the unpaid parked orders, and the active staff (for
-// "Handled by", manager approvals and Switch).
+// receipt number, the unpaid parked orders, the active staff (for
+// "Handled by", manager approvals and Switch), and the receipt header
+// (Settings → Receipts + Business Details) for receipts and claim slips.
 //
 // await connection(): render on every visit, so nothing saved is stale.
 // Paying, parking, cancelling and switching re-run this page; the cart
 // stays as it is.
 import { connection } from "next/server";
+import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { requireStaff } from "@/lib/auth";
+import { readTabletBranch } from "@/lib/data/branches";
 import { listOpenParked } from "@/lib/data/parked";
 import { getLastReceiptNo } from "@/lib/data/sales";
 import { readItemsFile } from "@/lib/data/items";
 import { sellableCatalog, type CatalogItem } from "@/lib/items";
 import { listActiveStaff } from "@/lib/data/staff";
+import { readReceiptHeader } from "@/lib/data/receipt-settings";
+import ReceiptHeaderProvider from "@/components/receipts/ReceiptHeaderProvider";
 import CartProvider from "./_components/CartProvider";
 import RegisterShell from "./_components/RegisterShell";
 
@@ -27,11 +32,20 @@ export const metadata = { title: "Register" };
 export default async function RegisterPage() {
   await connection();
   const me = await requireStaff();
-  const [lastReceiptNo, openParked, staff, itemsFile] = await Promise.all([
+  // No branch on this tablet: no selling or parking until a manager picks one
+  if (!(await readTabletBranch())) {
+    return (
+      <div style={{ padding: 24 }}>
+        <NoBranchNotice isManager={me.role === "manager"} what="Selling and parking orders" />
+      </div>
+    );
+  }
+  const [lastReceiptNo, openParked, staff, itemsFile, receiptHeader] = await Promise.all([
     getLastReceiptNo(),
     listOpenParked(),
     listActiveStaff(),
     readItemsFile(),
+    readReceiptHeader(),
   ]);
   // Items under a hidden step count as hidden (neither shown nor sold)
   const catalog: CatalogItem[] = sellableCatalog(
@@ -41,6 +55,7 @@ export default async function RegisterPage() {
 
   return (
     <CartProvider catalog={catalog} steps={itemsFile.steps}>
+      <ReceiptHeaderProvider header={receiptHeader}>
       <RegisterShell
         cashier={me}
         switchStaff={staff.filter((s) => s.id !== me.id)}
@@ -49,6 +64,7 @@ export default async function RegisterPage() {
         staffNames={staff.map((s) => s.name)}
         managers={staff.filter((s) => s.role === "manager").map(({ id, name }) => ({ id, name }))}
       />
+      </ReceiptHeaderProvider>
     </CartProvider>
   );
 }

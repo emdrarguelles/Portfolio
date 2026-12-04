@@ -18,17 +18,22 @@
 //
 // Fit (developer, 2026-12-03): until someone drags a width, the columns
 // SHARE the box's width in proportion to their `width`, and long headings
-// wrap, so a 1920 × 1080 screen needs no sideways scroll. Below
-// FIT_FLOOR of the widths' total (small screens), the box scrolls sideways
-// instead of squashing. The box has no height limit: every row shows and
+// wrap, so a 1920 × 1080 screen needs no sideways scroll. Each column has
+// a smallest width: FIT_FLOOR of its width, or what the longest word of its
+// heading needs if that's more (developer, 2026-12-04: headings wrap
+// between words, never inside one; words measured in the browser, rule
+// `fitColumns` in lib/table-fit.ts). A column that would go under it stays
+// at it and the others share the rest; only when the smallest widths don't
+// fit does the box scroll sideways instead of squashing. The box has no height limit: every row shows and
 // the page scrolls, not the table. The first drag freezes the drawn
 // widths in pixels and changes only the dragged column from there.
 // - pinFirst:  the first column stays put when the table scrolls sideways
 // - onRowClick / isChosen: pick a row (e.g. Cut-off summary)
 // - panel:     something under a row (a form, history), full width
 // - footer:    a total row, cell by column key
-import { Fragment, useMemo, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { fitColumns, headingWords } from "@/lib/table-fit";
 import styles from "./DataTable.module.css";
 
 export type Align = "left" | "center" | "right";
@@ -78,6 +83,22 @@ const MIN_WIDTH = 60;
 const MAX_WIDTH = 800;
 /** Columns shrink to this share of their widths before the box scrolls sideways */
 const FIT_FLOOR = 0.7;
+/** Header padding left + right (.sortButton / .headerPlain), plus 2 px to spare */
+const HEADER_PADDING = 18;
+/** Sort arrow (14) + gap (4) */
+const SORT_ICON = 18;
+
+let measureCanvas: HTMLCanvasElement | null = null;
+
+/** Width in px of the widest word of `text`, in the font of `el` */
+function widestWord(text: string, el: HTMLElement): number {
+  measureCanvas ??= document.createElement("canvas");
+  const ctx = measureCanvas.getContext("2d");
+  if (!ctx) return 0;
+  const css = getComputedStyle(el);
+  ctx.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+  return Math.max(0, ...headingWords(text).map((w) => ctx.measureText(w).width));
+}
 
 const justify = (a: Align) => (a === "left" ? "flex-start" : a === "right" ? "flex-end" : "center");
 
@@ -105,6 +126,46 @@ export default function DataTable<R>({
   const [manual, setManual] = useState(false);
   const drag = useRef<{ key: string; startX: number; startWidth: number } | null>(null);
   const headerRefs = useRef<Record<string, HTMLTableCellElement | null>>({});
+  const textRefs = useRef<Record<string, HTMLSpanElement | null>>({});
+  /** Px each column needs for its longest heading word (measured after loading); null = not yet */
+  const [needs, setNeeds] = useState<Record<string, number> | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  /** The box's inner width in px (null until measured in the browser) */
+  const [box, setBox] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const read = () => setBox(el.clientWidth);
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  // Measure once the fonts are in (a heading measured in the fallback font
+  // would be the wrong width), and again if the headings change.
+  const headingKey = columns.map((c) => `${c.key}:${c.hideLabel ? "" : c.label}`).join("|");
+  useLayoutEffect(() => {
+    let cancelled = false;
+    const measure = () => {
+      if (cancelled) return;
+      const next: Record<string, number> = {};
+      for (const c of columns) {
+        const el = textRefs.current[c.key];
+        if (!el || c.hideLabel) continue;
+        const word = widestWord(c.label, el);
+        if (word > 0) next[c.key] = Math.ceil(word + HEADER_PADDING + (sortable && c.sortValue ? SORT_ICON : 0));
+      }
+      setNeeds(next);
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    return () => {
+      cancelled = true;
+    };
+    // headingKey stands for the columns' headings (a new columns array each render)
+  }, [headingKey, sortable]);
 
   /** On the first resize: keep every column at the width it is drawn now */
   function freeze(): Record<string, number> {
@@ -130,6 +191,21 @@ export default function DataTable<R>({
   }, [rows, sort, sortable, columns]);
 
   const tableWidth = columns.reduce((t, c) => t + (widths[c.key] ?? DEFAULT_WIDTH), 0);
+  // Fit: px per column for this box (before the box is measured: shares of the total)
+  const fitted =
+    box === null
+      ? null
+      : fitColumns(
+          columns.map((c) => widths[c.key] ?? DEFAULT_WIDTH),
+          columns.map((c) => needs?.[c.key] ?? 0),
+          FIT_FLOOR,
+          box,
+        );
+  const fittedTotal = fitted?.reduce((t, w) => t + w, 0) ?? 0;
+  /** true = the smallest widths are wider than the box: px widths, the box scrolls */
+  const overflow = fitted !== null && fittedTotal > box! + 0.5;
+  const colWidth = (i: number, w: number) =>
+    manual ? w : fitted === null ? `${(w / tableWidth) * 100}%` : overflow ? fitted[i] : `${(fitted[i] / fittedTotal) * 100}%`;
 
   function toggleSort(key: string) {
     setSort((prev) => (prev?.key === key ? { key, dir: prev.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
@@ -162,23 +238,26 @@ export default function DataTable<R>({
   const pin = (i: number) => (pinFirst && i === 0 ? styles.pinned : "");
 
   return (
-    <div className={styles.wrap}>
-      {/* Fit: 100% of the box, columns by share, never under FIT_FLOOR of the total.
-          After a drag: pixel widths; minWidth 100% still fills a narrow table. */}
+    <div className={styles.wrap} ref={wrapRef}>
+      {/* Fit: 100% of the box, columns from fitColumns (as shares, so no
+          rounding scrollbar); px and a sideways scroll only when the smallest
+          widths don't fit. After a drag: pixel widths; minWidth 100% still
+          fills a narrow table. */}
       <table
         className={styles.table}
         style={
           manual
             ? { width: tableWidth, minWidth: "100%" }
-            : { width: "100%", minWidth: Math.round(tableWidth * FIT_FLOOR) }
+            : overflow
+              ? { width: Math.ceil(fittedTotal) }
+              : { width: "100%", minWidth: fitted === null ? Math.round(tableWidth * FIT_FLOOR) : undefined }
         }
         aria-label={label}
       >
         <colgroup>
-          {columns.map((c) => {
-            const w = widths[c.key] ?? DEFAULT_WIDTH;
-            return <col key={c.key} style={{ width: manual ? w : `${(w / tableWidth) * 100}%` }} />;
-          })}
+          {columns.map((c, i) => (
+            <col key={c.key} style={{ width: colWidth(i, widths[c.key] ?? DEFAULT_WIDTH) }} />
+          ))}
         </colgroup>
         <thead>
           <tr>
@@ -187,7 +266,12 @@ export default function DataTable<R>({
               const canSort = sortable && !!col.sortValue;
               const sorted = sort?.key === col.key ? sort.dir : null;
               const text = (
-                <span className={`${styles.headerText} ${col.hideLabel ? "sr-only" : ""}`}>
+                <span
+                  ref={(el) => {
+                    textRefs.current[col.key] = el;
+                  }}
+                  className={`${styles.headerText} ${col.hideLabel ? "sr-only" : ""}`}
+                >
                   {col.label}
                 </span>
               );

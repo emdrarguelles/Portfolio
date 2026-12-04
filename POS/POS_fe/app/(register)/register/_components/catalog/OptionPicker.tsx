@@ -1,6 +1,9 @@
 "use client";
 // OptionPicker (client): the panel that opens when a tile (or a cart line)
 // is tapped. Pick the option, the quantity and the staff, then add or save.
+// An item under a "one item per order" header (e.g. Drop-Off / Self-Service)
+// has no quantity (always 1), and adding it replaces the other item from
+// that header already in the order (lineToReplace).
 //
 // It uses the browser's own <dialog> element: showModal() dims the page,
 // keeps keyboard focus inside, and Escape closes it, with no extra library.
@@ -8,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { CatalogItem } from "@/lib/items";
 import { formatPeso } from "@/lib/format";
-import { lineProblem, QTY_LIMITS, roundMoney, type CartLine } from "@/lib/cart";
+import { lineProblem, lineToReplace, QTY_LIMITS, roundMoney, type CartLine } from "@/lib/cart";
 import { newLineId, useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
 import styles from "../register.module.css";
@@ -23,7 +26,7 @@ type OptionPickerProps = {
 const UNIT_WORD = { kilo: "kg", load: "loads", each: "pcs" } as const;
 
 export default function OptionPicker({ item, line, onClose }: OptionPickerProps) {
-  const { dispatch, catalog } = useCart();
+  const { dispatch, catalog, state } = useCart();
   const { staffNames } = useRegisterView(); // active staff, from the server
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -39,7 +42,8 @@ export default function OptionPicker({ item, line, onClose }: OptionPickerProps)
 
   const option = item.options.find((o) => o.id === optionId) ?? item.options[0];
   const limits = QTY_LIMITS[option.unit];
-  const qty = Number(qtyText);
+  const single = item.onePerOrder === true;
+  const qty = single ? 1 : Number(qtyText);
   const lineTotal = Number.isFinite(qty) ? roundMoney(qty * option.price) : 0;
 
   function stepQty(direction: 1 | -1) {
@@ -56,8 +60,9 @@ export default function OptionPicker({ item, line, onClose }: OptionPickerProps)
       setError(problem);
       return;
     }
-    if (line) {
-      dispatch({ type: "updateLine", lineId: line.lineId, changes: draft });
+    const target = line ?? lineToReplace(state.lines, item.id, catalog);
+    if (target) {
+      dispatch({ type: "updateLine", lineId: target.lineId, changes: draft });
     } else {
       dispatch({ type: "addLine", line: { lineId: newLineId(), ...draft } });
     }
@@ -104,6 +109,7 @@ export default function OptionPicker({ item, line, onClose }: OptionPickerProps)
           </div>
         )}
 
+        {!single && (
         <div>
           <label className={styles.fieldLabel} htmlFor="picker-qty">
             Quantity ({UNIT_WORD[option.unit]})
@@ -128,6 +134,7 @@ export default function OptionPicker({ item, line, onClose }: OptionPickerProps)
             <span className={styles.qtyUnit}>× {formatPeso(option.price)}</span>
           </div>
         </div>
+        )}
 
         {item.needsStaff && (
           <div>

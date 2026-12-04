@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import type { Sale } from "@/lib/data/sales";
 import PrintButton from "./PrintButton";
+import { useReceiptHeader } from "./ReceiptHeaderProvider";
 import ReceiptView from "./ReceiptView";
 import receiptStyles from "./receipt.module.css";
 import styles from "./ReceiptDrawer.module.css";
@@ -21,6 +22,7 @@ type ReceiptDrawerProps = {
 
 export default function ReceiptDrawer({ sale, onClose }: ReceiptDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const header = useReceiptHeader();
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -59,7 +61,7 @@ export default function ReceiptDrawer({ sale, onClose }: ReceiptDrawerProps) {
               Close
             </button>
           </div>
-          <ReceiptView sale={sale} />
+          <ReceiptView sale={sale} header={header} />
         </div>
       </div>
     </dialog>

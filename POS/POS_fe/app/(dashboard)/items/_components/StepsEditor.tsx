@@ -5,7 +5,9 @@
 // closes it, Cancel closes it and drops unsaved changes. Add a header (it
 // starts at the end), type over a name, drag one by its handle (mouse or finger; built with pointer
 // events, so it works on the tablet, no library) or use ↑ / ↓, tick
-// Hidden to take a tab and its items off the Register. Nothing saves until
+// Hidden to take a tab and its items off the Register, tick "One item per
+// order" so the Register sells one item of that tab, once (no − / +; picking
+// another replaces it; e.g. Drop-Off or Self-Service). Nothing saves until
 // Save; the whole list is saved at once. Steps are never deleted; a new,
 // unsaved one can be removed. The server checks again (checkStepsDraft).
 import { useRef, useState, useTransition } from "react";
@@ -17,7 +19,7 @@ import styles from "./items.module.css";
 type Row = StepDraft & { key: string };
 
 const toRows = (steps: RegisterStep[]): Row[] =>
-  steps.map((s) => ({ key: `step-${s.id}`, id: s.id, label: s.label, hidden: Boolean(s.hidden) }));
+  steps.map((s) => ({ key: `step-${s.id}`, id: s.id, label: s.label, hidden: Boolean(s.hidden), onePerOrder: Boolean(s.onePerOrder) }));
 
 const sameRows = (a: Row[], b: Row[]) =>
   JSON.stringify(a.map(({ key: _k, ...r }) => r)) === JSON.stringify(b.map(({ key: _k, ...r }) => r));
@@ -83,7 +85,7 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
   function save() {
     setMessage(null);
     startTransition(async () => {
-      const result = await saveStepsAction(rows.map(({ id, label, hidden }) => ({ id, label, hidden })));
+      const result = await saveStepsAction(rows.map(({ id, label, hidden, onePerOrder }) => ({ id, label, hidden, onePerOrder })));
       if (result.ok) onSaved(result.message);
       else setMessage({ ok: false, text: result.error });
     });
@@ -94,7 +96,9 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
       <h2 className={styles.title}>Register header</h2>
       <p className={styles.hint}>
         The headers are the tabs along the top of the Register, in this order. Drag a header by its handle (or use ↑ ↓) to
-        move it, type over a name to rename it, and tick Hidden to take a header and all its items off the Register. Nothing
+        move it, type over a name to rename it, tick Hidden to take a header and all its items off the Register, and tick One item per order when an order can
+        have only one of that header&apos;s items, once (for example Drop-Off or Self-Service: no − or +, and picking the
+        other one swaps them). Nothing
         changes until you press Save header. Up to {STEPS_MAX} headers; headers are never deleted, only hidden.
       </p>
       {message && (
@@ -163,6 +167,15 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
                 Hidden
               </label>
             )}
+            <label className={styles.checkLabel}>
+              <input
+                type="checkbox"
+                disabled={pending}
+                checked={row.onePerOrder}
+                onChange={(e) => update(i, { onePerOrder: e.target.checked })}
+              />
+              One item per order
+            </label>
           </li>
         ))}
       </ol>
@@ -171,7 +184,7 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
           type="button"
           className={styles.linkButton}
           disabled={pending || rows.length >= STEPS_MAX}
-          onClick={() => setRows((r) => [...r, { key: `new-${nextKey++}`, id: null, label: "", hidden: false }])}
+          onClick={() => setRows((r) => [...r, { key: `new-${nextKey++}`, id: null, label: "", hidden: false, onePerOrder: false }])}
         >
           + Add header{rows.length >= STEPS_MAX ? ` (${STEPS_MAX} is the most)` : ""}
         </button>

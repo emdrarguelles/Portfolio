@@ -1,7 +1,7 @@
-// /settings (server): no page of its own; opens the first section that
-// works. (Change this to /settings/business-details once that's built.)
+// /settings (server): no page of its own; opens Business Details (first in
+// the side nav).
 import { redirect } from "next/navigation";
 
 export default function SettingsPage() {
-  redirect("/settings/password-pin");
+  redirect("/settings/business-details");
 }

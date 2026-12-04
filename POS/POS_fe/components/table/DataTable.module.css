@@ -75,7 +75,8 @@
   outline-offset: -3px;
 }
 
-/* Long headings wrap between words ("Suggested OT / (hours)") */
+/* Long headings wrap between words ("Suggested OT / (hours)"); the table
+   stays wide enough for each heading's longest word (DataTable.tsx) */
 .headerText {
   min-width: 0;
   overflow-wrap: break-word;
