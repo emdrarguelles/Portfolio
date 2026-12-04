@@ -12,7 +12,6 @@ const GROUPS = [
     links: [
       { label: "Business Details", href: "/settings/business-details" },
       { label: "Branches", href: "/settings/branches" },
-      { label: "Subscription", href: "/settings/subscription" },
     ],
   },
   {
@@ -20,7 +19,6 @@ const GROUPS = [
     links: [
       { label: "Receipts", href: "/settings/receipts" },
       { label: "Sales & Inventory", href: "/settings/sales-inventory" },
-      { label: "Online Store", href: "/settings/online-store" },
       { label: "Customer Display Screen", href: "/settings/customer-display" },
     ],
   },
