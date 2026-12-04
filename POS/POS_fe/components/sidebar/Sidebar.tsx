@@ -1,0 +1,34 @@
+// Sidebar (server): static shell — logo, nav, logout.
+// The interactive parts are small client components placed inside it.
+// `role` decides which links show (cashiers see fewer) and where the logo goes.
+import Link from "next/link";
+import Image from "next/image";
+import type { Role } from "@/lib/staff-rules";
+import { BACK_OFFICE_HOME } from "./nav-links";
+import SidebarNav from "./SidebarNav";
+import SidebarToggle from "./SidebarToggle";
+import LogoutButton from "./LogoutButton";
+import styles from "./sidebar.module.css";
+
+export default function Sidebar({ role }: { role: Role }) {
+  return (
+    <aside className={styles.sidebar}>
+      <Link href={BACK_OFFICE_HOME[role]} className={styles.logo} aria-label="The Laundry Butler, back office home">
+        {/* The logo is a JPG with a white background, so this whole area is
+            white too and the logo blends in without a visible box. */}
+        <Image src="/logo.jpg" alt="" width={64} height={64} priority />
+        <span className={styles.logoText}>The Laundry Butler</span>
+      </Link>
+
+      <SidebarToggle />
+
+      <nav className={styles.nav} aria-label="Main">
+        <SidebarNav role={role} />
+      </nav>
+
+      <div className={styles.footer}>
+        <LogoutButton />
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,441 @@
+/* Items page: sections per Register step, the item form under a row, and
+   buttons. Base look copied from Documents / Payroll (each area keeps its
+   own copy so they don't depend on each other). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.picker {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.arrow,
+.pickerLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--brand-navy);
+}
+
+.arrow {
+  flex: 0 0 48px;
+}
+
+.arrow:hover {
+  background: var(--surface);
+}
+
+.arrowOff,
+.arrowOff:hover {
+  background: var(--white);
+  color: var(--border);
+  cursor: default;
+}
+
+.arrow:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}
+
+.pickerLabel {
+  flex: 1;
+  flex-direction: column;
+  padding: 4px 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.current {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.warn {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff4e0;
+  color: #7a4b00;
+  font-size: 14px;
+}
+
+.warn a {
+  color: var(--link);
+  font-weight: 600;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 19px;
+  color: var(--brand-navy);
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tag {
+  background: rgba(124, 120, 119, 0.15);
+  color: var(--brand-grey);
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.input {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.buttonPrimary,
+.buttonSecondary {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.buttonPrimary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.buttonPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.buttonSecondary {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--brand-navy);
+}
+
+.input:focus-visible,
+.buttonPrimary:focus-visible,
+.buttonSecondary:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}
+
+.done,
+.errorBox {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.done {
+  background: rgba(105, 200, 239, 0.25);
+  color: var(--brand-navy);
+}
+
+.errorBox {
+  background: #fdecec;
+  color: #a12020;
+}
+
+.payForm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  align-items: end;
+  padding: 6px 0;
+}
+
+.rowButton {
+  min-width: 120px;
+}
+
+.payWide {
+  grid-column: span 2;
+}
+
+.payNote {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.payActions {
+  display: flex;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+.slipButtons {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.slipButton {
+  height: 30px;
+  min-width: 56px;
+  padding: 0 10px;
+  white-space: nowrap;
+  border: 1px solid var(--brand-royal);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--brand-royal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.slipButton:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.slipButton:disabled {
+  border-color: var(--border);
+  background: #f2f3f5;
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.slipButton:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  align-items: end;
+  padding: 6px 0;
+}
+
+.formWide {
+  grid-column: 1 / -1;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lineRow {
+  display: grid;
+  grid-template-columns: 180px 140px 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.lineAmount {
+  padding-bottom: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.linkButton {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.linkButton:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.linkButton:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}
+
+.sub {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.attention {
+  color: #a12020;
+  font-weight: 600;
+}
+
+/* "Document type" dropdown at the top of the page */
+.typePicker {
+  display: block;
+  max-width: 320px;
+}
+
+/* ----- Items form ----- */
+
+.optionRow {
+  display: grid;
+  grid-template-columns: minmax(160px, 2fr) 130px 130px auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.checkLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.checkLabel input {
+  width: 18px;
+  height: 18px;
+}
+
+.optionList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.optionList li + li {
+  margin-top: 2px;
+}
+
+.hiddenOption {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.history {
+  flex: 1 1 100%;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.linkCentered {
+  display: block;
+  margin: 2px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.linkCentered:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}
+
+/* ----- Register steps editor ----- */
+
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepRow {
+  display: grid;
+  grid-template-columns: 40px 24px minmax(160px, 280px) 80px auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+}
+
+.stepDragging {
+  border-color: var(--brand-royal);
+  box-shadow: 0 4px 14px rgba(17, 36, 72, 0.18);
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: grab;
+  /* Finger drags move the step instead of scrolling the page */
+  touch-action: none;
+}
+
+.stepDragging .dragHandle {
+  cursor: grabbing;
+}
+
+.dragHandle:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}
+
+.stepPos {
+  font-weight: 700;
+  color: var(--brand-navy);
+  text-align: center;
+}

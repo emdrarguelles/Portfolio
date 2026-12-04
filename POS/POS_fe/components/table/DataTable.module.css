@@ -1,0 +1,197 @@
+/* DataTable (DataTable.tsx): one look for every display table. Grid lines
+   on every cell; columns share the box's width (headings wrap), so a full
+   screen needs no scrollbar; only a small screen, or a column dragged very
+   wide, scrolls left–right inside the box. No height limit: every row
+   shows and the page scrolls. Widths come from <colgroup>
+   (table-layout: fixed), so a header and its cells always share one width
+   and one alignment. */
+
+.wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.table th:last-child,
+.table td:last-child {
+  border-right: 0;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ----- Header ----- */
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  background: #f4f6fa; /* solid: rows scrolling under it don't show through */
+  color: var(--brand-navy);
+  font-weight: 600;
+  line-height: 1.25;
+  background-clip: padding-box;
+}
+
+.sortButton,
+.headerPlain {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+}
+
+.sortButton {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sortButton:focus-visible {
+  outline: 3px solid var(--brand-royal);
+  outline-offset: -3px;
+}
+
+/* Long headings wrap between words ("Suggested OT / (hours)") */
+.headerText {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.sortIdle {
+  flex-shrink: 0;
+  opacity: 0.35;
+}
+
+/* Drag handle on a header's right edge */
+.resizer {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  z-index: 3;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* The last column's handle stays inside the table: sticking out 4px made
+   the box think it was wider and show a sideways scrollbar at full screen
+   when nothing needed scrolling. */
+.table th:last-child .resizer {
+  right: 0;
+}
+
+.resizer::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  left: 3px;
+  width: 2px;
+  height: 50%;
+  border-radius: 1px;
+  background: transparent;
+}
+
+.resizer:hover::after,
+.resizer:focus-visible::after {
+  background: var(--brand-royal);
+}
+
+.resizer:focus-visible {
+  outline: none;
+}
+
+/* ----- Body ----- */
+
+.table td {
+  padding: 8px;
+  color: var(--text);
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover td {
+  background: var(--surface);
+}
+
+.chosen td,
+.chosen:hover td {
+  background: rgba(105, 200, 239, 0.15);
+}
+
+/* Something under a row (a form, history): full width, tinted */
+.panelRow td {
+  padding: 10px 12px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.table tfoot td {
+  position: sticky;
+  bottom: 0;
+  border-top: 2px solid var(--border);
+  border-bottom: 0;
+  background: #f4f6fa;
+  color: var(--brand-navy);
+  font-weight: 700;
+}
+
+.empty {
+  padding: 24px !important;
+  color: var(--text-muted);
+  text-align: center !important;
+}
+
+/* ----- First column pinned on sideways scroll ----- */
+
+.pinned {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--white);
+  box-shadow: 1px 0 0 var(--border); /* its right line stays visible */
+}
+
+.table th.pinned {
+  z-index: 4; /* the corner: above both the header and the pinned cells */
+  background: #f4f6fa;
+}
+
+.table tfoot td.pinned {
+  z-index: 3;
+  background: #f4f6fa;
+}
+
+.clickable:hover td.pinned {
+  background: var(--surface);
+}
+
+.chosen td.pinned {
+  background: #e3f3fb; /* the chosen tint, solid so nothing shows through */
+}

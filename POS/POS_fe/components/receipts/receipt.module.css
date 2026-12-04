@@ -1,0 +1,147 @@
+/*
+  Receipt and claim slip: narrow like a till slip on screen, plain black on
+  white in print. Shown in the Register's right panel and in the
+  Transactions receipt overlay.
+*/
+
+/* Print / New sale / Close buttons above a slip */
+.slipActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.primary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.secondary {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--brand-navy);
+}
+
+.slip {
+  width: min(360px, 100%);
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(124, 120, 119, 0.2);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.logo {
+  margin: 0 auto 6px;
+}
+
+.shop {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 18px;
+  color: var(--brand-navy);
+}
+
+.muted {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Shown on a refunded sale's receipt; bordered so it still shows in black-and-white print */
+.refunded {
+  margin: 10px 0 0;
+  padding: 6px;
+  border: 2px solid #a12020;
+  border-radius: 6px;
+  color: #a12020;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.claimNo {
+  margin: 10px 0 2px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--brand-navy);
+}
+
+.paidMark {
+  margin: 10px 0 0;
+  padding: 6px;
+  border: 2px solid var(--brand-royal);
+  border-radius: 6px;
+  color: var(--brand-royal);
+  font-weight: 700;
+}
+
+.refundReason {
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+
+.lines {
+  list-style: none;
+  margin: 12px 0;
+  padding: 12px 0;
+  border-top: 1px dashed var(--brand-grey);
+  border-bottom: 1px dashed var(--brand-grey);
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.grand {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.thanks {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media print {
+  .slip {
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    color: #000;
+  }
+}

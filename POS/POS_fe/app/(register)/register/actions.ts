@@ -1,0 +1,208 @@
+"use server";
+// Server Actions for /register.
+//
+// The browser calls these like normal async functions; Next.js turns each
+// call into a request behind the scenes. Because anyone could send that
+// request, every input is checked and re-priced on the server
+// (lib/cart.ts) against the saved catalog (readSellableCatalog: hidden items, options
+// and steps can't be sold) before anything
+// is saved.
+//
+// They return the saved sale or parked order, so the Register can show the
+// receipt or claim slip in its right panel without loading another page.
+// revalidatePath("/register") refreshes what the page read from the server
+// (last receipt number, Saved Park list); the cart and panel stay as they are.
+//
+// Every action first checks who is signed in (staffForAction), and records
+// them: the cashier on sales and parked orders, the approving manager on
+// cancels. "Handled by" is checked against the active staff list.
+//
+// (A "use server" file may only export async functions; types are fine.)
+import { revalidatePath } from "next/cache";
+import { buildCustomer, buildOrder, buildSale, CUSTOMER_REQUIRED, toPositiveInt } from "@/lib/cart";
+import { cancelParked, parkOrder, type ParkedOrder } from "@/lib/data/parked";
+import { getSale, payParkedOrder, saveSale, type Sale } from "@/lib/data/sales";
+import { getCurrentBranch } from "@/lib/data/settings";
+import { approveByManager } from "@/lib/approvals";
+import { SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
+import { listActiveStaff } from "@/lib/data/staff";
+import { readSellableCatalog } from "@/lib/data/items";
+import { addCustomer, getCustomer, searchCustomers } from "@/lib/data/customers";
+import { customerRef, type Customer, type CustomerRef, type CustomerWithStats } from "@/lib/customers";
+import { formatClaimNo } from "@/lib/format";
+
+const activeStaffNames = async () => (await listActiveStaff()).map((s) => s.name);
+
+const CUSTOMER_GONE = "That customer was not found. Pick them again with the Customer button, or remove them.";
+
+type OrderWho = { ok: true; customer?: CustomerRef; walkIn?: true } | { ok: false; error: string };
+
+/**
+ * Who the order is for: REQUIRED on every sale and parked order. Either a
+ * saved customer (only the id comes from the browser; name and phone are
+ * read from the saved customer) or Walk-in (`walkIn: true`).
+ */
+async function orderWho(input: unknown): Promise<OrderWho> {
+  const raw = input as { customerId?: unknown; walkIn?: unknown };
+  const id = raw.customerId;
+  if (id !== undefined && id !== null && id !== "") {
+    const customer = await getCustomer(id);
+    if (!customer) return { ok: false, error: CUSTOMER_GONE };
+    return { ok: true, customer: customerRef(customer) };
+  }
+  if (raw.walkIn === true) return { ok: true, walkIn: true };
+  return { ok: false, error: CUSTOMER_REQUIRED };
+}
+
+export type CheckoutResult = { ok: true; sale: Sale } | { ok: false; error: string };
+export type ParkActionResult = { ok: true; order: ParkedOrder } | { ok: false; error: string };
+export type CancelParkedResult = { ok: true } | { ok: false; error: string };
+export type ReceiptLookupResult = { ok: true; sale: Sale } | { ok: false; error: string };
+
+const NOT_OPEN = (claimNo: number) =>
+  `${formatClaimNo(claimNo)} is already paid or cancelled. Open Saved Park to see the open orders.`;
+const NOT_FOUND = (claimNo: number) => `${formatClaimNo(claimNo)} was not found.`;
+
+/** Cash / GCash / Maya / Card. With `claimNo` it pays that parked order. */
+export async function checkout(input: unknown): Promise<CheckoutResult> {
+  const cashier = await staffForAction();
+  if (!cashier) return { ok: false, error: SIGNED_OUT_ERROR };
+  const checked = buildSale(input, await readSellableCatalog(), await activeStaffNames());
+  if (!checked.ok) return checked;
+  const who = await orderWho(input);
+  if (!who.ok) return who;
+
+  const branch = getCurrentBranch();
+  const draft = {
+    ...checked.sale,
+    createdAt: new Date().toISOString(), // paid today = counts today
+    branchId: branch.id,
+    branchName: branch.name,
+    cashier: { id: cashier.id, name: cashier.name },
+    ...(who.customer ? { customer: who.customer } : { walkIn: true }),
+  };
+  const rawClaim = (input as { claimNo?: unknown }).claimNo;
+
+  try {
+    let sale: Sale;
+    if (rawClaim === undefined || rawClaim === null) {
+      sale = await saveSale(draft);
+    } else {
+      const claimNo = toPositiveInt(rawClaim);
+      if (!claimNo) return { ok: false, error: "That claim number isn't valid." };
+      const result = await payParkedOrder(claimNo, draft);
+      if (!result.ok) return { ok: false, error: result.error === "not-open" ? NOT_OPEN(claimNo) : NOT_FOUND(claimNo) };
+      sale = result.sale;
+    }
+    revalidatePath("/register");
+    return { ok: true, sale };
+  } catch (error) {
+    console.error("checkout: could not save the sale", error);
+    return { ok: false, error: "The sale could not be saved. Nothing was charged; please try again." };
+  }
+}
+
+/** Saves the order unpaid. With `claimNo` it updates that open parked order. */
+export async function parkOrderAction(input: unknown): Promise<ParkActionResult> {
+  const cashier = await staffForAction();
+  if (!cashier) return { ok: false, error: SIGNED_OUT_ERROR };
+  const order = buildOrder(input, await readSellableCatalog(), await activeStaffNames());
+  if (!order.ok) return order;
+  const customer = buildCustomer((input as { customer?: unknown }).customer);
+  if (!customer.ok) return customer;
+  const who = await orderWho(input);
+  if (!who.ok) return who;
+
+  const rawClaim = (input as { claimNo?: unknown }).claimNo;
+  const claimNo = rawClaim === undefined || rawClaim === null ? undefined : toPositiveInt(rawClaim);
+  if (claimNo === null) return { ok: false, error: "That claim number isn't valid." };
+
+  const branch = getCurrentBranch();
+  try {
+    const result = await parkOrder(
+      {
+        ...order.order,
+        customer: customer.customer,
+        branchId: branch.id,
+        branchName: branch.name,
+        parkedBy: { id: cashier.id, name: cashier.name },
+        linkedCustomer: who.customer,
+        walkIn: who.walkIn,
+      },
+      new Date().toISOString(),
+      claimNo,
+    );
+    if (!result.ok) {
+      const no = claimNo as number;
+      return { ok: false, error: result.error === "not-open" ? NOT_OPEN(no) : NOT_FOUND(no) };
+    }
+    revalidatePath("/register");
+    return { ok: true, order: result.order };
+  } catch (error) {
+    console.error("parkOrderAction: could not save the parked order", error);
+    return { ok: false, error: "The order could not be parked. Please try again." };
+  }
+}
+
+/** Cancels an unpaid parked order. A manager approves it with their own name and PIN. */
+export async function cancelParkedAction(
+  claimNo: unknown,
+  reason: unknown,
+  managerId: unknown,
+  pin: unknown,
+): Promise<CancelParkedResult> {
+  if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
+  const no = toPositiveInt(claimNo);
+  if (!no) return { ok: false, error: "That claim number isn't valid." };
+  const why = typeof reason === "string" ? reason.trim() : "";
+  if (why.length < 3) return { ok: false, error: "Write a short reason for cancelling." };
+  if (why.length > 200) return { ok: false, error: "Keep the reason under 200 characters." };
+
+  // Checked after the reason, so a typo in the reason doesn't use up a PIN try
+  const approval = await approveByManager(managerId, pin);
+  if (!approval.ok) return approval;
+
+  try {
+    const result = await cancelParked(no, {
+      at: new Date().toISOString(),
+      reason: why,
+      approvedBy: approval.approvedBy,
+    });
+    if (!result.ok) return { ok: false, error: result.error === "not-open" ? NOT_OPEN(no) : NOT_FOUND(no) };
+  } catch (error) {
+    console.error("cancelParkedAction: could not save", error);
+    return { ok: false, error: "The cancel could not be saved. Please try again." };
+  }
+  revalidatePath("/register"); // refreshes the Saved Park list
+  return { ok: true };
+}
+
+/** Finds a saved receipt to show again (Print tab → reprint). Read-only. */
+export async function getReceiptAction(receiptNo: unknown): Promise<ReceiptLookupResult> {
+  if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
+  const no = toPositiveInt(receiptNo);
+  if (!no) return { ok: false, error: "Enter a receipt number, like 12." };
+  const sale = await getSale(no);
+  return sale ? { ok: true, sale } : { ok: false, error: `Receipt No. ${no} was not found.` };
+}
+
+export type CustomerSearchResult = { ok: true; customers: CustomerWithStats[] } | { ok: false; error: string };
+export type AddCustomerActionResult = { ok: true; customer: Customer } | { ok: false; error: string };
+
+/** Customer button: search by name or phone (empty = most recently added). Read-only. */
+export async function searchCustomersAction(query: unknown): Promise<CustomerSearchResult> {
+  if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
+  const q = typeof query === "string" ? query.slice(0, 60) : "";
+  return { ok: true, customers: await searchCustomers(q) };
+}
+
+/** Customer button → New customer. Cashiers and managers can add. */
+export async function addCustomerAction(input: unknown): Promise<AddCustomerActionResult> {
+  const me = await staffForAction();
+  if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
+  const raw = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
+  return addCustomer(
+    { name: raw.name, phone: raw.phone, location: raw.location, email: raw.email, notes: raw.notes },
+    { id: me.id, name: me.name },
+  );
+}

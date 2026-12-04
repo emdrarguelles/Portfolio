@@ -1,0 +1,72 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 124px;
+  padding: 16px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* Soft circle in the corner, like the reference screenshot */
+.card::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: auto;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.value {
+  margin: 12px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.label {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.note {
+  position: relative; /* above the corner circle */
+  margin: 2px 0 0;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* Tones. All three pass the 4.5:1 contrast check for normal text. */
+.royal {
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.navy {
+  background: var(--brand-navy);
+  color: var(--white);
+}
+
+.sky {
+  background: var(--brand-sky);
+  color: var(--brand-navy);
+}
+
+.sky .icon {
+  background: rgba(17, 36, 72, 0.1);
+}

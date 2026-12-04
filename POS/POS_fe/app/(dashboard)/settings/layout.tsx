@@ -1,0 +1,24 @@
+// Settings layout (server): title, side nav, then the chosen section.
+// Managers only (cashiers are sent to the Register); each section that
+// reads or changes data checks again.
+import PageTitle from "@/components/header/PageTitle";
+import { requireManager } from "@/lib/auth";
+import SettingsNav from "./_components/SettingsNav";
+import styles from "./_components/settings.module.css";
+
+export default async function SettingsLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  await requireManager();
+  return (
+    <>
+      <PageTitle title="Settings" />
+      <div className={styles.layout}>
+        <SettingsNav />
+        <div>{children}</div>
+      </div>
+    </>
+  );
+}

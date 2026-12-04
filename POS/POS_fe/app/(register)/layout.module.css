@@ -1,0 +1,92 @@
+.screen {
+  min-height: 100vh;
+  background: var(--page-bg);
+}
+
+/* Same bar as the Dashboard's: white, 80px, brand-grey shadow underneath */
+.topBar {
+  position: relative;
+  z-index: 5; /* keeps the shadow above the Register below it */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  padding: 0 16px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--topbar-shadow);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Who is signed in */
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand-navy);
+}
+
+.whoName {
+  display: block;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.whoRole {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.backOffice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--brand-royal);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.backOffice:hover {
+  background: var(--brand-navy);
+}
+
+.backOffice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Logo block: same order as the sidebar's (logo, then name), placed on the right */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand-black);
+}
+
+.logo img {
+  flex-shrink: 0;
+}
+
+.logoText {
+  font-family: var(--font-title);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+/* Small phones: logo only, so Back office keeps its room */
+@media (max-width: 420px) {
+  .logoText {
+    display: none;
+  }
+}

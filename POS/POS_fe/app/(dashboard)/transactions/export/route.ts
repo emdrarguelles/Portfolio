@@ -1,0 +1,46 @@
+// GET /transactions/export?tab=details|hourly|daily|monthly&from=…&to=…[&receipt…]
+//
+// A Route Handler: returns a file instead of a page. It uses the same
+// functions as the Transactions pages (lib/transactions.ts), so the
+// download always matches what the table shows, across all pages.
+//
+// ("export" is a fixed folder name, so Next.js picks it before [period].)
+import type { NextRequest } from "next/server";
+import { staffForAction } from "@/lib/auth";
+import { getSalesInRange } from "@/lib/data/sales";
+import { filterSales, parseTransactionParams, salesToCsv, summarizeSales, summaryToCsv } from "@/lib/transactions";
+import type { SalesView } from "@/lib/types";
+
+const TABS = ["details", "hourly", "daily", "monthly"] as const;
+type Tab = (typeof TABS)[number];
+
+export async function GET(request: NextRequest) {
+  // Managers only. A route has no layout around it, so it checks for itself.
+  if (!(await staffForAction("manager"))) {
+    return new Response("Sign in as a manager to download transactions.", { status: 403 });
+  }
+
+  const raw = Object.fromEntries(request.nextUrl.searchParams);
+  const tab = raw.tab as Tab;
+  if (!TABS.includes(tab)) {
+    return new Response("Unknown tab. Use details, hourly, daily or monthly.", { status: 400 });
+  }
+
+  const filters = parseTransactionParams(raw);
+  const inRange = await getSalesInRange(filters.from, filters.to);
+  const csv =
+    tab === "details"
+      ? salesToCsv(filterSales(inRange, filters))
+      : summaryToCsv(summarizeSales(inRange, tab as SalesView), tab as SalesView);
+
+  const filename = `transactions-${tab}-${filters.from}_to_${filters.to}.csv`;
+  // "﻿" at the start tells Excel the file is UTF-8 (so names like
+  // "Señora" don't come out garbled).
+  return new Response(`﻿${csv}`, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}

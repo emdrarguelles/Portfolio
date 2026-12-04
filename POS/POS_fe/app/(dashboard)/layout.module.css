@@ -1,0 +1,33 @@
+.shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Same height, colour and shadow as the sidebar's logo area */
+.header {
+  position: relative;
+  z-index: 5; /* keeps the shadow above the page content */
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: var(--topbar-height);
+  padding: 0 24px;
+  flex-shrink: 0;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--topbar-shadow);
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 24px 40px;
+}

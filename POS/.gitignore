@@ -1,0 +1,24 @@
+# Laundry POS — keep private files out of any repo this folder lives in.
+# (POS_fe/.gitignore covers the app too; these repeat the important ones so
+# they stay out even if that file changes.)
+
+# Real payslips, sample exports, brand kit, screenshots
+reference/
+
+# Real sales, customers, staff, salaries, payslips, company details
+POS_fe/data/
+
+# Secrets (the example file is fine to share)
+.env*
+!.env.example
+
+# Working notes for the developer and Claude (hand-over log, working rules):
+# kept on this machine only
+/Progress.md
+/CLAUDE.md
+
+# Build output and installs
+POS_fe/.next/
+POS_fe/out/
+node_modules/
+*.tsbuildinfo

@@ -1,0 +1,46 @@
+/*
+  Register layout.
+  Tablet / desktop (900px and up): catalog on the left, order on the right.
+  Phone: one panel at a time. RegisterShell sets data-panel on .shell, and
+  the rules at the bottom hide the other panel.
+*/
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  height: calc(100vh - var(--topbar-height)); /* the bar with Back office and the logo */
+  overflow: hidden;
+}
+
+.catalog,
+.summary {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.summary {
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  /* The order list shrinks first (register.module.css .cartList); if the
+     screen is still too short, this column scrolls, with the pay area
+     pinned to the bottom (.payArea), so the charge buttons never go off
+     screen. */
+  overflow-y: auto;
+}
+
+@media (max-width: 899px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .shell[data-panel="catalog"] .summary,
+  .shell[data-panel="summary"] .catalog {
+    display: none;
+  }
+
+  .summary {
+    border-left: 0;
+  }
+}

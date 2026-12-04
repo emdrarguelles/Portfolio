@@ -1,0 +1,308 @@
+/* Shared printed documents (components/documents): the dialog around a
+   document (DocumentDialog) and the payslip sheet (PayslipSheet), laid out
+   like the developer's sample payslips — lined boxes, logo left, company
+   right, EARNINGS | DEDUCTIONS. Used by Payroll → Cut-off payslips and
+   Documents (13th Month, Final Pay). Prints on its own (the global
+   "print-area" rule), in black on white. */
+
+.dialog {
+  width: min(860px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(17, 36, 72, 0.25);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgba(17, 36, 72, 0.45);
+}
+
+.bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.barNote {
+  margin-right: auto;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.buttonPrimary,
+.buttonSecondary {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.buttonPrimary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.buttonSecondary {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--brand-navy);
+}
+
+.buttonPrimary:focus-visible,
+.buttonSecondary:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}
+
+.notFinal,
+.done,
+.error {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.notFinal {
+  background: #fff4e0;
+  color: #7a4b00;
+}
+
+.done {
+  background: #e3f4e8;
+  color: #1e7b3c;
+}
+
+.error {
+  background: #fdecec;
+  color: #a12020;
+}
+
+/* ----- The sheet ----- */
+
+.sheet {
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #000;
+}
+
+.logo {
+  width: 150px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.company {
+  text-align: center;
+}
+
+.company p {
+  margin: 0;
+}
+
+.companyName {
+  margin-bottom: 8px !important;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.address {
+  margin-top: 4px !important;
+}
+
+.address span {
+  display: block;
+}
+
+.period {
+  margin: 0;
+  padding: 4px 8px;
+  border-bottom: 1px solid #000;
+  text-align: center;
+}
+
+.period strong {
+  margin-left: 12px;
+  font-weight: 600;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #000;
+}
+
+.info dl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  margin: 0;
+  padding: 2px 4px;
+}
+
+.info dl + dl {
+  grid-template-columns: 1fr auto;
+  border-left: 1px solid #000;
+}
+
+.info dt,
+.info dd {
+  margin: 0;
+}
+
+.right {
+  text-align: right;
+}
+
+.lines {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.lines th {
+  padding: 2px 4px;
+  border-bottom: 1px solid #000;
+  font-weight: 700;
+  text-align: center;
+}
+
+.lines th + th,
+.lines .dedLabel {
+  border-left: 1px solid #000;
+}
+
+.lines td {
+  padding: 1px 4px;
+  vertical-align: middle;
+}
+
+.lines td:nth-child(1) {
+  width: 28%;
+}
+
+.lines td:nth-child(2) {
+  width: 22%;
+}
+
+.earnAmount {
+  font-variant-numeric: tabular-nums;
+}
+
+.lines td.right {
+  font-variant-numeric: tabular-nums;
+}
+
+.indent {
+  padding-left: 100px;
+}
+
+.lines tfoot td {
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+  font-weight: 700;
+}
+
+.amountInput {
+  width: 120px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  text-align: right;
+}
+
+.amountInput:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 1px;
+}
+
+.signs {
+  padding: 12px 4px 24px;
+}
+
+.signs p {
+  margin: 0;
+}
+
+.signRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 28px 0 32px;
+}
+
+.signBlock {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-self: center;
+}
+
+.signName {
+  min-width: 200px;
+  padding: 0 8px;
+  border-bottom: 1px solid #000;
+  text-align: center;
+}
+
+.ackTitle {
+  margin-bottom: 12px !important;
+}
+
+.ackText {
+  font-style: italic;
+}
+
+.ackRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin: 18px 0 0 110px;
+}
+
+.dateLine {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.blank {
+  display: inline-block;
+  width: 90px;
+  border-bottom: 1px solid #000;
+}
+
+@media print {
+  .dialog {
+    width: 100%;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .dialog::backdrop {
+    background: none;
+  }
+
+  .sheet {
+    width: 100%;
+  }
+}

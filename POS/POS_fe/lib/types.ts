@@ -1,0 +1,53 @@
+// Shared data shapes. These describe data only (no icons, no colours), so
+// in Phase 3 the same shapes can come back from lib/data/*.ts unchanged.
+
+export type Branch = {
+  id: number;
+  name: string;
+};
+
+/** How a stat's value is shown: "peso" = ₱6,734.00, "count" = 115 */
+export type StatFormat = "peso" | "count";
+
+export type StatId =
+  | "netSales"
+  | "discounts"
+  | "transactions"
+  | "costOfGoods"
+  | "items"
+  | "profit"
+  | "refunds"
+  | "onlineOrdersTotal"
+  | "onlineOrdersCount";
+
+export type Stat = {
+  id: StatId;
+  label: string;
+  value: number;
+  format: StatFormat;
+  /** A short line under the label, only when the number needs explaining */
+  note?: string;
+};
+
+export type PaymentMethod = "Cash" | "GCash" | "Maya" | "Card";
+
+export type PaymentTotal = {
+  method: PaymentMethod;
+  amount: number;
+};
+
+/** How the Sales by Date chart groups sales */
+export type SalesView = "hourly" | "daily" | "monthly";
+
+/** One point on the Sales by Date chart, e.g. { label: "2pm", sales: 1250 } */
+export type SalesPoint = {
+  label: string;
+  sales: number;
+};
+
+export type DateRange = {
+  /** "YYYY-MM-DD", Manila calendar date */
+  from: string;
+  /** "YYYY-MM-DD", inclusive */
+  to: string;
+};

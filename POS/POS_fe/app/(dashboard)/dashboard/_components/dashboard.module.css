@@ -1,0 +1,145 @@
+/* Styles for the dashboard's _components (StatsGrid, Greeting, PaymentTypes) */
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.greeting {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 24px;
+  color: var(--brand-navy);
+}
+
+.panel {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.panelTitle {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 18px;
+  color: var(--brand-navy);
+}
+
+.panelSubtitle {
+  margin: 2px 0 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.panelHeader .panelSubtitle {
+  margin-bottom: 0;
+}
+
+.empty {
+  margin: 0;
+  padding: 48px 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ----- Hourly / Daily / Monthly ----- */
+
+.viewTabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.viewTab {
+  padding: 6px 14px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.viewTab:hover {
+  color: var(--link);
+}
+
+.viewTabActive {
+  border-bottom-color: var(--accent);
+  color: var(--brand-navy);
+  font-weight: 600;
+}
+
+/* ----- Loading placeholders ----- */
+
+.skeleton {
+  border-radius: var(--radius);
+  background: rgba(124, 120, 119, 0.15);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeletonCard {
+  min-height: 124px;
+}
+
+.skeletonPanel {
+  width: 100%;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.paymentList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.paymentRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.paymentRow:last-child {
+  border-bottom: 0;
+}
+
+.paymentIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--brand-royal);
+}
+
+.paymentMethod {
+  flex: 1;
+}
+
+.paymentAmount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

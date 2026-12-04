@@ -1,0 +1,337 @@
+/* Staff → Schedules: usual week, changed days, holidays */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.title {
+  margin: 0 0 4px;
+  font-family: var(--font-title);
+  font-size: 19px;
+  color: var(--brand-navy);
+}
+
+.hint {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.done,
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.done {
+  background: rgba(105, 200, 239, 0.25);
+  color: var(--brand-navy);
+}
+
+.error {
+  background: #fdecec;
+  color: #a12020;
+}
+
+/* Usual week table */
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.table thead th {
+  background: #f4f6fa;
+  color: var(--brand-navy);
+  font-weight: 600;
+}
+
+.name {
+  min-width: 150px;
+  text-align: left !important;
+  color: var(--brand-navy);
+}
+
+.saved {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.rowChanged td,
+.rowChanged th {
+  background: rgba(105, 200, 239, 0.15);
+}
+
+.dayCell {
+  min-width: 104px;
+}
+
+.time {
+  width: 100%;
+  max-width: 120px;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.time:disabled {
+  opacity: 0.4;
+}
+
+.rest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Forms */
+.formRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.grow {
+  flex: 1 1 200px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.input {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  font: inherit;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+
+.choice legend {
+  float: left;
+  width: 100%;
+}
+
+.choice .time {
+  width: 120px;
+}
+
+.buttonPrimary,
+.buttonDanger {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.buttonPrimary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.buttonPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.buttonDanger {
+  height: 30px;
+  border: 1px solid #a12020;
+  background: var(--white);
+  color: #a12020;
+  font-size: 13px;
+}
+
+.buttonPrimary:focus-visible,
+.buttonDanger:focus-visible,
+.input:focus-visible,
+.time:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 1px;
+}
+
+/* Lists */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  color: var(--brand-navy);
+}
+
+.past {
+  opacity: 0.6;
+}
+
+.tagRegular,
+.tagSpecial {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Regular holiday: purple, same as Payroll → Cut-off */
+.tagRegular {
+  background: #f0e8fb;
+  color: #6b3fa0;
+}
+
+.tagSpecial {
+  background: rgba(105, 200, 239, 0.3);
+  color: var(--brand-navy);
+}
+
+/* Paste holidays */
+.pasteRow {
+  margin-bottom: 14px;
+}
+
+.paste {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--brand-royal);
+  border-radius: 10px;
+  background: #f8fafd;
+}
+
+.pasteBox {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.buttonSecondary {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--brand-royal);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.buttonSecondary:focus-visible,
+.pasteBox:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 1px;
+}
+
+.left {
+  text-align: left !important;
+}
+
+.needsPick {
+  border-color: #c77700;
+  background: #fff4e5;
+}
+
+.pickNote {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a4b00;
+}
+
+/* "Read a screenshot…" is a label wrapping a hidden file input */
+label.buttonSecondary {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+label.buttonSecondary[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+label.buttonSecondary:focus-within {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 1px;
+}
+
+.reading {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(105, 200, 239, 0.25);
+  color: var(--brand-navy);
+  font-size: 14px;
+  font-weight: 600;
+}

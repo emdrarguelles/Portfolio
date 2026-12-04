@@ -1,0 +1,291 @@
+/* Spreadsheet-style table (SheetTable.tsx): grid lines on every cell so each
+   column's edge is clear, the header stays in view while the rows scroll,
+   and wide tables scroll left–right inside the box. Column widths are set
+   by <colgroup> (table-layout: fixed), so dragging a header edge changes
+   exactly that column. */
+
+.wrap {
+  max-height: 65vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+/* Grid lines: right + bottom on every cell (the box gives the outer edge) */
+.table th,
+.table td {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.table th:last-child,
+.table td:last-child {
+  border-right: 0;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  /* Solid (the app's --surface tint is see-through, so cells scrolling
+     under the header showed through it) */
+  background: #f4f6fa;
+  color: var(--brand-navy);
+  font-weight: 600;
+  white-space: nowrap;
+  background-clip: padding-box;
+}
+
+/* Header text area leaves room for the drag handle on the right */
+.sortButton {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 14px 10px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.headerText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.headerPlain {
+  display: block;
+  padding: 10px 14px 10px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sortButton:focus-visible {
+  outline: 3px solid var(--brand-royal);
+  outline-offset: -3px;
+}
+
+.sortIdle {
+  flex-shrink: 0;
+  opacity: 0.35;
+}
+
+/* Drag handle on each header's right edge */
+.resizer {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  z-index: 3;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resizer::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  left: 3px;
+  width: 2px;
+  height: 50%;
+  border-radius: 1px;
+  background: transparent;
+}
+
+.resizer:hover::after,
+.resizer:focus-visible::after {
+  background: var(--brand-royal);
+}
+
+.resizer:focus-visible {
+  outline: none;
+}
+
+.table td {
+  padding: 0;
+  vertical-align: middle;
+}
+
+/* First column (▸ arrow + row number) stays pinned on the left while the
+   table scrolls left–right; it needs its own background to cover the cells
+   sliding under it. */
+.numberCell {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 0 !important;
+  background: var(--white);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 1px 0 0 var(--border); /* the line on its right edge stays visible */
+}
+
+/* The header's corner cell: pinned on the left AND the top, above the rest */
+.table th.numberCell {
+  z-index: 4;
+  background: #f4f6fa; /* solid, like the header: nothing shows through the corner */
+}
+
+.rowNew .numberCell {
+  background: #eef8fd; /* same tint as a new row, but solid */
+}
+
+.rowMuted .numberCell {
+  color: var(--text-muted);
+}
+
+.expandButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.expandButton:hover {
+  color: var(--brand-royal);
+}
+
+.expandButton:focus-visible {
+  outline: 2px solid var(--brand-royal);
+  outline-offset: -2px;
+}
+
+.cellInput {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.cellInput:focus {
+  outline: 2px solid var(--brand-royal);
+  outline-offset: -2px;
+  background: var(--white);
+}
+
+.cellText {
+  display: block;
+  padding: 0 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Changed and not saved yet */
+.cellChanged {
+  background: rgba(105, 200, 239, 0.22);
+}
+
+.rowNew td {
+  background: rgba(105, 200, 239, 0.12);
+}
+
+.rowMuted td,
+.rowMuted .cellInput {
+  color: var(--text-muted);
+}
+
+/* A row with a problem: the message row under it carries the bottom line */
+.rowError td {
+  border-bottom-color: transparent;
+}
+
+.errorRow td {
+  padding: 6px 10px;
+  background: #fdecec;
+  color: #a12020;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The row opened in full (arrow at the start of the row) */
+.fullRow td {
+  padding: 12px 14px;
+  background: var(--surface);
+}
+
+.fullGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 14px;
+  max-width: 1000px;
+}
+
+.fullField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fullLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.fullInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.fullInput:focus {
+  outline: 2px solid var(--brand-royal);
+  outline-offset: 0;
+}
+
+.fullText {
+  padding: 8px 0;
+  font-weight: 600;
+  color: var(--brand-navy);
+  overflow-wrap: anywhere;
+}
+
+/* Row buttons sit in the exact centre of their cell, up–down and across */
+.actionsCell {
+  padding: 0 !important;
+  white-space: nowrap;
+  text-align: center;
+  vertical-align: middle !important;
+}
+
+.empty {
+  padding: 24px !important;
+  color: var(--text-muted);
+  text-align: center;
+}

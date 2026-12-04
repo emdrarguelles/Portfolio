@@ -1,0 +1,39 @@
+// Root layout (server). Every page in the app is rendered inside this.
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import "./globals.css";
+
+// Brand fonts, from reference/Fonts (both under the SIL Open Font License,
+// copies of the licences are in app/fonts). next/font serves them from this
+// app, so nothing is loaded from Google at runtime.
+const outfit = localFont({
+  src: "./fonts/Outfit-VariableFont_wght.ttf",
+  variable: "--font-body",
+  display: "swap",
+});
+
+// Stand-in for the brand's "Victorian Britania" until that font file is
+// available: swap the file here and every title changes with it.
+const ptSerif = localFont({
+  src: "./fonts/PTSerif-Bold.ttf",
+  weight: "700",
+  variable: "--font-display",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: { default: "The Laundry Butler POS", template: "%s | The Laundry Butler" },
+  description: "Point of sale for The Laundry Butler",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" className={`${outfit.variable} ${ptSerif.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}

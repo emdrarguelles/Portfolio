@@ -1,0 +1,270 @@
+/* Customers page: toolbar, messages and pages around SheetTable */
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.search {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+}
+
+.search:focus-within {
+  outline: 2px solid var(--brand-royal);
+  outline-offset: 1px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--brand-navy);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.button,
+.buttonPrimary,
+.rowButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.button,
+.buttonPrimary {
+  height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.button,
+.rowButton {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--brand-royal);
+}
+
+.buttonPrimary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.button:disabled,
+.buttonPrimary:disabled,
+.rowButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rowButton {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.button:focus-visible,
+.buttonPrimary:focus-visible,
+.rowButton:focus-visible,
+.linkButton:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}
+
+.meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.unsaved {
+  color: var(--brand-royal);
+  font-weight: 600;
+}
+
+.done,
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.done {
+  background: rgba(105, 200, 239, 0.25);
+  color: var(--brand-navy);
+}
+
+.error {
+  background: #fdecec;
+  color: #a12020;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Row actions: Edit above Archive, centred in their cell, same width */
+.rowActions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  width: 76px;
+  margin: 6px auto; /* equal space above and below: dead centre */
+}
+
+/* Archive is red, so it isn't tapped by mistake (Restore stays blue) */
+.rowButtonDanger {
+  border-color: #a12020;
+  color: #a12020;
+}
+
+.rowButtonDanger:hover {
+  background: #fdecec;
+}
+
+/* Edit (orders and amount spent) pop-up */
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(17, 36, 72, 0.25);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgba(17, 36, 72, 0.45);
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.dialogTitle {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 20px;
+  color: var(--brand-navy);
+}
+
+.dialogActions {
+  display: flex;
+  gap: 8px;
+}
+
+.totalsGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.3fr;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.totalsHead {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.totalsLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-navy);
+}
+
+.totalsInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalsInput:focus {
+  outline: 2px solid var(--brand-royal);
+  outline-offset: 0;
+}
+
+.totalsValue {
+  padding-right: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalsStrong {
+  font-weight: 700;
+  color: var(--brand-navy);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.pagerButtons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

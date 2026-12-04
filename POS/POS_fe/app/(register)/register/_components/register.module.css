@@ -1,0 +1,1225 @@
+/* Styles shared by the Register's catalog/ and summary/ components */
+
+/* ===== Catalog ===== */
+
+.catalogTop {
+  padding: 12px 16px 0;
+}
+
+.stepTabs {
+  display: flex;
+  gap: 4px;
+  /* Left–right scrolling only when the tabs don't fit; never up–down */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  /* The grey line under the row, drawn inside it so nothing pokes out
+     below (that 1px used to cause an up–down scrollbar) */
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.stepTab {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.stepTab:hover {
+  color: var(--link);
+}
+
+.stepTabActive {
+  border-bottom-color: var(--accent);
+  color: var(--brand-navy);
+}
+
+.stepNumber {
+  margin-right: 6px;
+  color: var(--brand-royal);
+}
+
+/* Narrower screens: tighter tabs, so all five fit more often before the
+   row needs to scroll left–right */
+@media (max-width: 1280px) {
+  .stepTab {
+    padding: 10px 10px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .stepTab {
+    padding: 8px 8px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+}
+
+.search {
+  position: relative;
+  margin: 12px 0;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.searchInput {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px 0 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.searchInput:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.itemGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-auto-rows: min-content;
+  gap: 12px;
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+}
+
+.noResults {
+  grid-column: 1 / -1;
+  padding: 32px 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Item tiles: same look as the Dashboard's StatCard (components/ui) */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 132px;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--brand-sky);
+  color: var(--brand-navy); /* navy on light blue: 8.1:1 contrast */
+  text-align: left;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(17, 36, 72, 0.15);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+/* Soft circle in the corner, like the stat cards */
+.tile::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.tile:hover {
+  box-shadow: 0 6px 14px rgba(17, 36, 72, 0.25);
+}
+
+.tile:active {
+  transform: scale(0.97);
+}
+
+.tile:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tileIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: auto; /* pushes name and price to the bottom */
+  border-radius: 8px;
+  background: rgba(17, 36, 72, 0.1);
+}
+
+.tileName {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tilePrice {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.tileMeta {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* Phone only: the bar that opens the order */
+.totalBar {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .totalBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 16px 16px;
+    height: 56px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--brand-royal);
+    color: var(--white);
+    font-size: 18px;
+    font-weight: 700;
+  }
+}
+
+.totalBarTotal {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.totalBarGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ===== Option picker (dialog) ===== */
+
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(17, 36, 72, 0.25);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgba(17, 36, 72, 0.45);
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+}
+
+.dialogTitle {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--brand-navy);
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--brand-navy);
+  font-size: 14px;
+}
+
+.choice:hover {
+  border-color: var(--brand-royal);
+}
+
+.choiceSelected,
+.choiceSelected:hover {
+  border-color: var(--brand-royal);
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.qtyRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qtyButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--brand-royal);
+}
+
+.qtyInput {
+  width: 110px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 18px;
+  text-align: center;
+}
+
+.qtyUnit {
+  color: var(--text-muted);
+}
+
+.lineTotal {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #a12020;
+  font-size: 14px;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.buttonPrimary,
+.buttonSecondary {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.buttonPrimary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.buttonPrimary:hover {
+  background: var(--brand-navy);
+}
+
+.buttonPrimary:disabled {
+  background: var(--brand-grey);
+  cursor: not-allowed;
+}
+
+.buttonSecondary {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--brand-navy);
+}
+
+/* Split payment dialog: a sum read top to bottom (Total − Payment 1 −
+   Payment 2 = Still to cover, then Cash received / Change) */
+/* No boxes or rules (developer: lines looked messy); spacing separates rows */
+.ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.ledgerLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-navy);
+}
+
+.ledgerValue {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--brand-navy);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledgerControls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ledgerAmount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The "=" line: a little space above it; green text at ₱0, orange otherwise */
+.ledgerResult {
+  margin-top: 6px;
+}
+
+.ledgerZero .ledgerLabel,
+.ledgerZero .ledgerValue {
+  color: #14602d;
+}
+
+.ledgerOpen .ledgerLabel,
+.ledgerOpen .ledgerValue {
+  color: #8a4b00;
+}
+
+.splitRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.splitRow > select,
+.splitRow > input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* "What's still missing" under the sum (reference number, card digits…) */
+.splitLeft {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff4e5;
+  color: #8a4b00;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Confirm payment dialog: Cancel (red) and Proceed (green), same size */
+.confirmActions {
+  display: flex;
+  gap: 10px;
+}
+
+.buttonCancel,
+.buttonProceed {
+  flex: 1;
+  min-height: 52px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--white);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Both pass 4.5:1 contrast with white text */
+.buttonCancel {
+  background: #b42318;
+}
+
+.buttonCancel:hover {
+  background: #912018;
+}
+
+.buttonProceed {
+  background: #1b7a3a;
+}
+
+.buttonProceed:hover {
+  background: #14602d;
+}
+
+.buttonProceed:disabled {
+  background: var(--brand-grey);
+  cursor: not-allowed;
+}
+
+.buttonCancel:focus-visible,
+.buttonProceed:focus-visible {
+  outline: 3px solid var(--brand-navy);
+  outline-offset: 2px;
+}
+
+/* ===== Summary (order + payment) ===== */
+
+.summaryHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+
+.summaryTitle {
+  margin: 0;
+  flex: 1;
+  font-family: var(--font-title);
+  font-size: 20px;
+  color: var(--brand-navy);
+}
+
+.backToItems {
+  display: none;
+}
+
+/* "< Back" (to the items): one panel at a time (phones, narrow windows).
+   Filled navy so it reads as a button to tap. */
+@media (max-width: 899px) {
+  .backToItems {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+    height: 40px;
+    padding: 0 14px 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--brand-navy);
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .backToItems:focus-visible {
+    outline: 3px solid var(--brand-sky);
+    outline-offset: 2px;
+  }
+}
+
+.cartList {
+  flex: 1 1 0;
+  min-height: 80px; /* shrinks to here first when the screen is short */
+  margin: 0;
+  padding: 8px 16px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.emptyCart {
+  flex: 1 1 0;
+  min-height: 80px;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.cartLine {
+  display: flex;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cartLineMain {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.cartLineName {
+  display: block;
+  font-weight: 600;
+  color: var(--brand-navy);
+}
+
+.cartLineDetail {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cartLineTotal {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--brand-grey);
+}
+
+.iconButton:hover {
+  color: #a12020;
+  border-color: #a12020;
+}
+
+.payArea {
+  /* Pinned to the bottom of the order column while the rest scrolls */
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--white);
+}
+
+/* Customer icons / chip beside "Order" in the order header (CustomerButton) */
+.summaryTitleRow {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* "Order" never shrinks or gets covered; the customer chip gives way
+   instead (its name is cut with "…"). A long parked-order title ("P-3 ·
+   name") is cut too, so it can't push the chip off. */
+.summaryTitleRow .summaryTitle {
+  flex: 0 0 auto;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customerIcons,
+.customerChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.customerIcons {
+  flex-shrink: 0;
+}
+
+.customerChip {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.customerIcon,
+.customerChipName,
+.customerChipRemove {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--brand-royal);
+}
+
+.customerIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+/* Items in the order but no customer yet: the icons stand out */
+.customerIconNeeded {
+  border-color: var(--brand-royal);
+  background: rgba(105, 200, 239, 0.3);
+  box-shadow: 0 0 0 2px rgba(105, 200, 239, 0.6);
+}
+
+.customerChipName {
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  max-width: 120px; /* "Ana Maria Dela Cruz" → "Ana Maria…" */
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px 0 0 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customerChipText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customerChipRemove {
+  flex-shrink: 0; /* the × always stays, even when the name is cut */
+  width: 28px;
+  height: 30px;
+  margin-left: -5px;
+  border-radius: 0 999px 999px 0;
+}
+
+.customerIcon:hover,
+.customerChipName:hover,
+.customerChipRemove:hover {
+  background: var(--surface);
+}
+
+.customerIcon:focus-visible,
+.customerChipName:focus-visible,
+.customerChipRemove:focus-visible {
+  outline: 3px solid var(--brand-royal);
+  outline-offset: 2px;
+}
+
+/* The chip name wrapper (HoverTip span) may shrink, so the name can be cut */
+.customerChipTip {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.customerWho {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Customer panel */
+.customerNew {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 8px;
+}
+
+.customerNew > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.customerForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.customerCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: inherit;
+  text-align: left;
+}
+
+.customerCard:hover {
+  background: var(--surface);
+}
+
+.customerCardLinked {
+  border-color: var(--brand-royal);
+  box-shadow: 0 0 0 2px var(--brand-sky);
+}
+
+.customerStats {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* (old .customerAdd removed) */
+.customerCard:focus-visible {
+  outline: 3px solid var(--brand-royal);
+  outline-offset: 2px;
+}
+
+/* Order notes, between the Change/Discount/Print tabs and the totals.
+   Label sits beside the box (not above it) to keep the pay area short. */
+.notesBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.notesBox .fieldLabel {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.actionTabs {
+  display: flex;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* All closed: no gap under the row, so the pay area stays short */
+.actionTabsClosed {
+  margin-bottom: 0;
+}
+
+.actionPanel {
+  margin-bottom: 4px;
+}
+
+.actionTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.actionTabActive {
+  border-bottom-color: var(--accent);
+  color: var(--brand-navy);
+}
+
+/* Exact Amount · ₱500 · ₱1000 on one line: the first is a little wider */
+.quickCash {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.quickCashButton {
+  min-width: 0;
+  height: 40px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--brand-navy);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap; /* never wrap onto a second line */
+}
+
+.quickCashButton:hover {
+  background: rgba(105, 200, 239, 0.15);
+}
+
+.quickCashButton:disabled {
+  border-color: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.amountRow {
+  display: flex;
+  gap: 8px;
+}
+
+.amountInput {
+  flex: 1;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+}
+
+.amountInput:focus-visible,
+.qtyInput:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.discountRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.panelNote {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin: 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalsMuted {
+  color: var(--text-muted);
+}
+
+.totalsGrand {
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--brand-navy);
+}
+
+.totalsShort {
+  color: #a12020;
+  font-weight: 600;
+}
+
+.payButtons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr); /* Cash, Split, GCash, Maya, Card */
+  gap: 8px;
+}
+
+.payButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 64px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand-navy);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.payButtonCash {
+  background: var(--brand-royal);
+}
+
+.payButton:disabled {
+  background: rgba(124, 120, 119, 0.35);
+  cursor: not-allowed;
+}
+
+/* Wrapper around each charge / Park button for HoverTip (the "why is it
+   off" label, drawn on top of every panel: components/ui/HoverTip.tsx). */
+.tipWrap {
+  position: relative;
+  display: block;
+}
+
+.tipWrap > button {
+  width: 100%;
+}
+
+.tipWrapBlock {
+  margin-top: 8px;
+}
+
+.tipWrapBlock > .parkButton {
+  margin-top: 0;
+}
+
+
+.payHint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.totals dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* ===== Parked orders ===== */
+
+.headerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--brand-royal);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.headerButton:hover {
+  background: var(--surface);
+}
+
+.parkedBanner {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 14px;
+  background: rgba(105, 200, 239, 0.25);
+  color: var(--brand-navy);
+}
+
+.parkButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  border: 1px solid var(--brand-royal);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--brand-royal);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.parkButton:hover {
+  background: var(--surface);
+}
+
+.parkButton:disabled {
+  border-color: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* ===== Saved Park panel (in the Order's place) ===== */
+
+.parkSearch {
+  position: relative;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+
+.parkSearch .searchIcon {
+  left: 28px;
+}
+
+.parkList {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.parkCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.parkCardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.parkClaim {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--brand-sky);
+  color: var(--brand-navy);
+  font-weight: 700;
+}
+
+.parkWho {
+  flex: 1;
+  min-width: 0;
+}
+
+.parkTotal {
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.parkActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The three buttons come from different styles (primary, secondary, and the
+   red manager button), so they're given one size here to line up.
+   "> button" only: the Cancel button's dialog sits next to it and must
+   keep its own size. */
+.parkActions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* ===== Receipt / claim slip in the panel ===== */
+
+.slipArea {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* ===== Signed-in row and sign-in panel ===== */
+
+/* Row 1 of the panel: "Hello, Ana" + Switch */
+.helloBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--brand-sky);
+}
+
+.hello {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 18px;
+  color: var(--brand-navy);
+}
+
+.signIn {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.signInNames {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.signInName {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--brand-sky);
+  color: var(--brand-navy);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.signInName:hover {
+  box-shadow: 0 4px 10px rgba(17, 36, 72, 0.2);
+}
+
+.signInName:focus-visible,
+.signInPin:focus-visible {
+  outline: 3px solid var(--brand-royal);
+  outline-offset: 2px;
+}
+
+.signInRole {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.signInForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.signInPin {
+  width: 100%;
+  height: 52px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 26px;
+  letter-spacing: 14px;
+  text-align: center;
+}

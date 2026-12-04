@@ -1,0 +1,116 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background: var(--surface);
+}
+
+.card {
+  width: min(520px, 100%);
+  padding: 28px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--topbar-shadow);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.brandName {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--brand-navy);
+}
+
+.title {
+  margin: 0 0 4px;
+  font-family: var(--font-title);
+  font-size: 20px;
+  color: var(--brand-navy);
+  text-align: center;
+}
+
+.hint {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.input:focus-visible,
+.primary:focus-visible {
+  outline: 3px solid var(--brand-royal);
+  outline-offset: 2px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 18px;
+}
+
+.pin {
+  text-align: center;
+  letter-spacing: 12px;
+  font-size: 24px;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #a12020;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.primary {
+  flex: 1;
+  height: 48px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.primary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

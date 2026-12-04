@@ -1,0 +1,124 @@
+"use client";
+// ColumnSearchRow (client): the search boxes under the column headings.
+// They write to the URL (?receipt=…&method=…&staff=…&item=…&notes=…) and the page
+// filters on the server. Typing waits 400ms after the last key before
+// updating, so the page doesn't reload on every letter.
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { PAYMENT_METHODS } from "@/lib/cart";
+import styles from "./transactions.module.css";
+
+type SearchValues = {
+  receipt: string;
+  method: string;
+  staff: string;
+  item: string;
+  notes: string;
+};
+
+const TYPING_DELAY_MS = 400;
+
+// staffNames: everyone, including deactivated staff, so their past sales
+// can still be found.
+export default function ColumnSearchRow({ values, staffNames }: { values: SearchValues; staffNames: string[] }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [receipt, setReceipt] = useState(values.receipt);
+  const [item, setItem] = useState(values.item);
+  const [notes, setNotes] = useState(values.notes);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  function update(key: keyof SearchValues, value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value.trim()) params.set(key, value.trim());
+    else params.delete(key);
+    params.delete("page"); // a new search starts on page 1
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }
+
+  function updateAfterTyping(key: keyof SearchValues, value: string) {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => update(key, value), TYPING_DELAY_MS);
+  }
+
+  return (
+    <tr className={styles.searchRow}>
+      <th />
+      <th>
+        <input
+          className={styles.searchInput}
+          inputMode="numeric"
+          placeholder="Receipt no."
+          aria-label="Search receipt number"
+          value={receipt}
+          onChange={(e) => {
+            setReceipt(e.target.value);
+            updateAfterTyping("receipt", e.target.value);
+          }}
+        />
+      </th>
+      <th />
+      <th>
+        <input
+          className={styles.searchInput}
+          placeholder="Notes or customer"
+          aria-label="Search notes or customer name"
+          value={notes}
+          onChange={(e) => {
+            setNotes(e.target.value);
+            updateAfterTyping("notes", e.target.value);
+          }}
+        />
+      </th>
+      <th>
+        <input
+          className={styles.searchInput}
+          placeholder="Item, e.g. Press"
+          aria-label="Search item"
+          value={item}
+          onChange={(e) => {
+            setItem(e.target.value);
+            updateAfterTyping("item", e.target.value);
+          }}
+        />
+      </th>
+      <th />
+      <th>
+        <select
+          className={styles.searchInput}
+          aria-label="Filter by payment method"
+          defaultValue={values.method}
+          onChange={(e) => update("method", e.target.value)}
+        >
+          <option value="">All</option>
+          {PAYMENT_METHODS.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+      </th>
+      <th>
+        <select
+          className={styles.searchInput}
+          aria-label="Filter by staff"
+          defaultValue={values.staff}
+          onChange={(e) => update("staff", e.target.value)}
+        >
+          <option value="">All</option>
+          {staffNames.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </th>
+      <th />
+    </tr>
+  );
+}
