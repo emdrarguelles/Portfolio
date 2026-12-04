@@ -1,0 +1,135 @@
+/* ChangeUserDialog: the back office's Change user pop-up (same look as the
+   Register's Switch: name tiles, then a big PIN box) */
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(17, 36, 72, 0.25);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgba(17, 36, 72, 0.45);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 20px;
+  color: var(--brand-navy);
+}
+
+.note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--brand-sky);
+  color: var(--brand-navy);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.name:hover {
+  box-shadow: 0 4px 10px rgba(17, 36, 72, 0.2);
+}
+
+.name:focus-visible,
+.pin:focus-visible {
+  outline: 3px solid var(--brand-royal);
+  outline-offset: 2px;
+}
+
+.role {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pin {
+  width: 100%;
+  height: 52px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 26px;
+  letter-spacing: 14px;
+  text-align: center;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #a12020;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.primary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.primary:hover {
+  background: var(--brand-navy);
+}
+
+.primary:disabled {
+  background: var(--brand-grey);
+  cursor: not-allowed;
+}
+
+.secondary {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--brand-navy);
+}

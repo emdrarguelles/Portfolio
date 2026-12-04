@@ -45,7 +45,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: "Cash Drawer", href: "/cash-drawer", icon: Wallet, access: "all" },
   { label: "Transactions", href: "/transactions", icon: Layers, access: "all" },
   { label: "Items", href: "/items", icon: List, access: "admin" },
-  { label: "Inventory", href: "/inventory", icon: Boxes, access: "inventory" },
+  { label: "Inventory", href: "/inventory", icon: Boxes, access: "all" },
   { label: "Customers", href: "/customers", icon: Contact, access: "customers" },
   { label: "Staff", href: "/staff", icon: Users, access: "all" },
   { label: "Payroll", href: "/payroll", icon: HandCoins, access: "admin" },

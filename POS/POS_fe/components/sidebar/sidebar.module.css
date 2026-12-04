@@ -105,6 +105,30 @@
   padding: 12px 8px 20px;
 }
 
+/* Sign out's two choices (SignOutMenu), shown just above it */
+.signOutChoices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.logoutOpen {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.chevron {
+  margin-left: auto;
+  transition: transform 0.15s ease;
+}
+
+.chevronDown {
+  transform: rotate(180deg);
+}
+
 .toggle {
   position: absolute;
   top: 92px;
@@ -147,4 +171,34 @@
 :global(html[data-sidebar="collapsed"]) .logo img {
   width: 48px;
   height: 48px;
+}
+
+/* A red number on a link (Inventory: how many products are low), like a phone's notification bubble */
+.link {
+  position: relative;
+}
+
+.badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #d32f2f;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+:global(html[data-sidebar="collapsed"]) .badge {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 18px;
 }

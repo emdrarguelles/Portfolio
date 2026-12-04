@@ -13,8 +13,25 @@
 import Sidebar from "@/components/sidebar/Sidebar";
 import HeaderActions from "@/components/header/HeaderActions";
 import { requireStaff } from "@/lib/auth";
+import { branchIdsFor, pickBranchView } from "@/lib/branch-view";
+import { readBranches, readTabletBranch } from "@/lib/data/branches";
+import { readInventory } from "@/lib/data/inventory";
 import { readGrants } from "@/lib/data/permissions";
+import { listActiveStaff } from "@/lib/data/staff";
+import { lowCount } from "@/lib/inventory";
 import { permissionsOf } from "@/lib/permissions";
+import type { StaffMember } from "@/lib/staff-rules";
+
+/**
+ * The Inventory bubble: products low on stock where this person works
+ * (Branch Supervisor: home branch; Laundry Attendant: this tablet's;
+ * Super Admin: this tablet's, or all branches if it has none).
+ */
+async function lowOnStock(staff: StaffMember): Promise<number> {
+  const [branches, tablet, data] = await Promise.all([readBranches(), readTabletBranch(), readInventory()]);
+  const view = pickBranchView(undefined, staff, branches, tablet?.id ?? null);
+  return view === null ? 0 : lowCount(data, branchIdsFor(view, branches, []));
+}
 import styles from "./layout.module.css";
 
 export default async function DashboardLayout({
@@ -26,7 +43,12 @@ export default async function DashboardLayout({
 
   return (
     <div className={styles.shell}>
-      <Sidebar role={staff.role} perms={permissionsOf(staff, await readGrants())} />
+      <Sidebar
+        role={staff.role}
+        perms={permissionsOf(staff, await readGrants())}
+        badges={{ "/inventory": await lowOnStock(staff) }}
+        others={(await listActiveStaff()).filter((s) => s.id !== staff.id)}
+      />
       <div className={styles.main}>
         <header className={styles.header}>
           <HeaderActions staff={staff} />
