@@ -15,6 +15,7 @@ import { toPositiveInt } from "@/lib/cart";
 import { customerRef, type CustomerRef } from "@/lib/customers";
 import { addCustomer, getCustomer } from "@/lib/data/customers";
 import { OLDEST_BRANCH_ID } from "@/lib/branch-view";
+import { returnSaleToStock } from "@/lib/data/inventory";
 import { getSale, linkWalkInSales, readSales, refundSale, unlinkWalkInSale, walkInLinkProblem } from "@/lib/data/sales";
 import { REFUND_REASON_MAX, REFUND_REASON_MIN } from "@/lib/transactions";
 
@@ -62,6 +63,13 @@ export async function refundSaleAction(
   } catch (error) {
     console.error("refundSaleAction: could not save the refund", error);
     return { ok: false, error: "The refund could not be saved. Please try again." };
+  }
+
+  // What the sale took off stock goes back (a separate write; the refund stands even if this fails)
+  try {
+    if (await returnSaleToStock(no, new Date().toISOString())) revalidatePath("/inventory", "layout");
+  } catch (error) {
+    console.error(`refundSaleAction: refund ${no} saved, but its products could not be put back on stock`, error);
   }
 
   // Show the change on every Transactions tab right away (the receipt

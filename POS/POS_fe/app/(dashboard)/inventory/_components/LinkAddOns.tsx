@@ -1,0 +1,167 @@
+"use client";
+// LinkAddOns (client): Inventory → Link Add-ons. One row per item option
+// (grouped by Register header, Add-ons first): the products and pieces it
+// takes per kilo, load or piece sold. Edit opens the option's list: pick a
+// product and the pieces per row (up to 10), Save. Checked again on the
+// server (lib/inventory.ts).
+import { Fragment, useState, useTransition } from "react";
+import { USES_PER_OPTION_MAX, formatPieces, type ProductUse } from "@/lib/inventory";
+import { saveLinkAction } from "../actions";
+import styles from "./inventory.module.css";
+
+export type LinkOptionRow = {
+  key: string;
+  itemId: string;
+  optionId: string;
+  /** "Detergent – Ariel" */
+  title: string;
+  /** The Register header it is under */
+  header: string;
+  /** "per load", "per kilo", "each" */
+  perUnit: string;
+  uses: ProductUse[];
+};
+
+/** "Ariel 58ml" in `label` */
+type ProductChoice = { id: string; sku: string; label: string; hidden: boolean };
+
+type Props = { rows: LinkOptionRow[]; products: ProductChoice[] };
+
+type EditRow = { productId: string; pieces: string };
+
+export default function LinkAddOns({ rows, products }: Props) {
+  const [pending, startTransition] = useTransition();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState<EditRow[]>([]);
+  const [message, setMessage] = useState<{ key: string; ok: boolean; text: string } | null>(null);
+
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const label = (uses: ProductUse[]) =>
+    uses
+      .map((u) => {
+        const p = byId.get(u.productId);
+        return p ? `${formatPieces(u.pieces)} ${p.label}` : null;
+      })
+      .filter(Boolean)
+      .join(", ");
+
+  function startEdit(row: LinkOptionRow) {
+    setMessage(null);
+    setEditing(row.key);
+    setDraft(row.uses.length ? row.uses.map((u) => ({ productId: u.productId, pieces: String(u.pieces) })) : [{ productId: "", pieces: "1" }]);
+  }
+
+  function save(row: LinkOptionRow) {
+    const uses = draft.filter((d) => d.productId !== "" || (d.pieces !== "" && d.pieces !== "1"));
+    startTransition(async () => {
+      const result = await saveLinkAction(row.itemId, row.optionId, uses);
+      setMessage({ key: row.key, ok: result.ok, text: result.ok ? result.message : result.error });
+      if (result.ok) setEditing(null);
+    });
+  }
+
+  if (products.length === 0) {
+    return <p className={styles.note}>No products yet. Add them on the Inventory tab first, then link them here.</p>;
+  }
+
+  let lastHeader = "";
+  return (
+    <div className={styles.card}>
+      <p className={styles.note}>
+        The products each option takes, in whole pieces, for every kilo, load or piece sold. A paid sale takes them off that
+        branch&apos;s stock and a refund puts them back. Options with nothing linked take nothing, e.g. Wash &amp; Dry when the
+        customer brings their own detergent. Sales from before a link was saved don&apos;t change.
+      </p>
+      <ul className={styles.options}>
+        {rows.map((row) => {
+          const header = row.header !== lastHeader ? row.header : null;
+          lastHeader = row.header;
+          const isEditing = editing === row.key;
+          const msg = message?.key === row.key ? message : null;
+          return (
+            <Fragment key={row.key}>
+              {header && <li className={styles.cardTitle} style={{ paddingTop: 12 }}>{header}</li>}
+              <li className={styles.optionRow}>
+                <span className={styles.optionName}>
+                  {row.title} <span className={styles.label}>({row.perUnit})</span>
+                </span>
+                <span className={styles.optionUses}>{row.uses.length ? label(row.uses) : "Takes nothing from stock"}</span>
+                {!isEditing && (
+                  <button type="button" className={`${styles.button} ${styles.small}`} disabled={pending} onClick={() => startEdit(row)}>
+                    Edit
+                  </button>
+                )}
+                {isEditing && (
+                  <div className={styles.panel} style={{ flexBasis: "100%" }}>
+                    {draft.map((d, i) => (
+                      <div key={i} className={styles.useRow}>
+                        <label className={`${styles.field} ${styles.fieldWide}`}>
+                          <span className={styles.label}>Product</span>
+                          <select
+                            className={styles.input}
+                            value={d.productId}
+                            disabled={pending}
+                            onChange={(e) => setDraft((rows) => rows.map((r, j) => (j === i ? { ...r, productId: e.target.value } : r)))}
+                          >
+                            <option value="">Pick a product</option>
+                            {products
+                              .filter((x) => !x.hidden || x.id === d.productId)
+                              .map((x) => (
+                                <option key={x.id} value={x.id}>
+                                  {x.sku} · {x.label}
+                                  {x.hidden ? " (hidden)" : ""}
+                                </option>
+                              ))}
+                          </select>
+                        </label>
+                        <label className={styles.field}>
+                          <span className={styles.label}>Pieces {row.perUnit}</span>
+                          <input
+                            className={styles.input}
+                            inputMode="numeric"
+                            value={d.pieces}
+                            disabled={pending}
+                            onChange={(e) => setDraft((rows) => rows.map((r, j) => (j === i ? { ...r, pieces: e.target.value } : r)))}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          className={`${styles.button} ${styles.small}`}
+                          disabled={pending}
+                          onClick={() => setDraft((rows) => rows.filter((_, j) => j !== i))}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                    <div className={styles.useRow}>
+                      <button
+                        type="button"
+                        className={styles.button}
+                        disabled={pending || draft.length >= USES_PER_OPTION_MAX}
+                        onClick={() => setDraft((rows) => [...rows, { productId: "", pieces: "1" }])}
+                      >
+                        + Add product{draft.length >= USES_PER_OPTION_MAX ? ` (${USES_PER_OPTION_MAX} is the most)` : ""}
+                      </button>
+                      <button type="button" className={styles.buttonPrimary} disabled={pending} onClick={() => save(row)}>
+                        {pending ? "Saving…" : "Save"}
+                      </button>
+                      <button type="button" className={styles.button} disabled={pending} onClick={() => setEditing(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {msg && (
+                  <p className={msg.ok ? styles.done : styles.error} role={msg.ok ? "status" : "alert"} style={{ flexBasis: "100%" }}>
+                    {msg.text}
+                  </p>
+                )}
+              </li>
+            </Fragment>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

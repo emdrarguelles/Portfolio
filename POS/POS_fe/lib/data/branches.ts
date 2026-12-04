@@ -117,25 +117,42 @@ export async function readBranchView(raw: unknown, viewer: BranchViewer): Promis
 
 export type AddToResult = { ok: true; branch: Branch } | { ok: false; error: string };
 
+type WriteTexts = { otherTablet: string; all: string };
+
+const DRAWER_TEXTS: WriteTexts = {
+  otherTablet: "This tablet is another branch's. Add cash and expenses on a tablet of your branch.",
+  all: "Pick one branch (not All branches) to add cash, expenses or Starting Cash.",
+};
+
+const STOCK_TEXTS: WriteTexts = {
+  otherTablet: "This tablet is another branch's. Record stock on a tablet of your branch.",
+  all: "Pick one branch (not All branches) to record stock or set Low at.",
+};
+
 /**
- * Cash Drawer: the branch a new entry or Starting Cash change goes to. The
+ * The branch a change goes to (Cash Drawer entries, Inventory stock). The
  * tablet must have a branch (cookie renewed). Supervisors and attendants:
  * only the tablet's branch (the page sends the branch it shows; a
  * supervisor on another branch's tablet sees their home branch and can't
- * add there). Super Admins: the branch the page shows, if it is in the list
- * and not hidden.
+ * change it there). Super Admins: the branch the page shows, if it is in
+ * the list and not hidden.
  */
-export async function drawerBranchFor(rawId: unknown, viewer: BranchViewer): Promise<AddToResult> {
+async function writableBranchFor(rawId: unknown, viewer: BranchViewer, texts: WriteTexts): Promise<AddToResult> {
   const tablet = await branchForAction();
   if (!tablet) return { ok: false, error: NO_BRANCH_ERROR };
   if (viewer.role !== "admin") {
     if (viewer.role === "supervisor" && viewer.homeBranchId !== null && viewer.homeBranchId !== tablet.id) {
-      return { ok: false, error: "This tablet is another branch's. Add cash and expenses on a tablet of your branch." };
+      return { ok: false, error: texts.otherTablet };
     }
     return rawId === tablet.id ? { ok: true, branch: tablet } : { ok: false, error: "This tablet's branch has changed. Reload the page and try again." };
   }
-  if (rawId === "all") return { ok: false, error: "Pick one branch (not All branches) to add cash, expenses or Starting Cash." };
+  if (rawId === "all") return { ok: false, error: texts.all };
   const branch = branchFromId(await readBranches(), rawId);
   return branch ? { ok: true, branch } : { ok: false, error: "That branch is hidden or gone. Pick another branch and try again." };
 }
 
+/** Cash Drawer: where a new entry or Starting Cash change goes */
+export const drawerBranchFor = (rawId: unknown, viewer: BranchViewer) => writableBranchFor(rawId, viewer, DRAWER_TEXTS);
+
+/** Inventory: where a restock, used / waste, stock count or Low at goes */
+export const stockBranchFor = (rawId: unknown, viewer: BranchViewer) => writableBranchFor(rawId, viewer, STOCK_TEXTS);

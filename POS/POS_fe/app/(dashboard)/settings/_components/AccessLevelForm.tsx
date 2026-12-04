@@ -45,7 +45,7 @@ export default function AccessLevelForm({ grants, history }: { grants: Grants; h
       <p className={styles.sectionHint}>
         What each role can do. A Super Admin can do everything, on every branch. Tick a box to let Branch
         Supervisors or Laundry Attendants do it too; a Branch Supervisor only ever sees their home branch.
-        Everyone can use the Register, Cash Drawer, Transactions and clock in on Staff without a tick. Nothing
+        Everyone can use the Register, Cash Drawer, Transactions, clock in on Staff, and see Inventory stock and record a restock without a tick. Nothing
         changes until you press Save. Roles and home branches are set per person in Settings → Password &amp; PIN
         Codes.
       </p>

@@ -4,7 +4,7 @@
 // Supervisor and Laundry Attendant (none to start). Payroll and Pay info,
 // Documents, Items and Settings stay Super Admin only (shown greyed out).
 // What every staff member can do (Register, Cash Drawer, Transactions,
-// clocking in) needs no tick. A Branch Supervisor sees only their home
+// clocking in, seeing Inventory stock and recording a restock) needs no tick. A Branch Supervisor sees only their home
 // branch wherever they go (lib/branch-view.ts). Store:
 // lib/data/permissions.ts (data/permissions.json).
 import { ROLE_LABEL, type Role, type StaffMember } from "./staff-rules";
@@ -12,7 +12,7 @@ import { ROLE_LABEL, type Role, type StaffMember } from "./staff-rules";
 export const PERMISSIONS = [
   { key: "dashboard", label: "Dashboard" },
   { key: "reports", label: "Reports" },
-  { key: "inventory", label: "Inventory" },
+  { key: "inventory", label: "Inventory: cost and stock value, used / waste, stock counts, products and Low at, Link Add-ons" },
   { key: "customers", label: "Customers (see, edit, archive; customers are shared by all branches)" },
   { key: "transactionsCsv", label: "Transactions: Download CSV" },
   { key: "linkWalkIns", label: "Transactions: link Walk-in sales to a customer, and undo it" },

@@ -1,5 +1,5 @@
 // StatsGrid (server, async): awaits the summary for the chosen range and
-// shows the nine stat cards. page.tsx wraps it in <Suspense>, so the
+// shows the stat cards (Low Stock links to Inventory). page.tsx wraps it in <Suspense>, so the
 // skeleton shows while it waits.
 //
 // The numbers come from lib/data/dashboard.ts. The icon and colour of each
@@ -10,6 +10,7 @@ import {
   Globe,
   List,
   Package,
+  PackageX,
   ReceiptText,
   ShoppingBag,
   TrendingUp,
@@ -33,6 +34,7 @@ const LOOK: Record<StatId, { icon: LucideIcon; tone: StatTone }> = {
   items: { icon: List, tone: "navy" },
   profit: { icon: TrendingUp, tone: "royal" },
   refunds: { icon: Undo2, tone: "sky" },
+  lowStock: { icon: PackageX, tone: "sky" },
   onlineOrdersTotal: { icon: Globe, tone: "royal" },
   onlineOrdersCount: { icon: ShoppingBag, tone: "navy" },
 };
@@ -50,6 +52,7 @@ export default async function StatsGrid({ from, to, branch }: { from: string; to
           icon={LOOK[stat.id].icon}
           tone={LOOK[stat.id].tone}
           note={stat.note}
+          href={stat.href}
         />
       ))}
     </section>

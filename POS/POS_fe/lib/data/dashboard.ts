@@ -6,9 +6,12 @@
 //
 // (Until 2026-12-03 this file made up sample sales with fake delays.)
 import { cache } from "react";
-import { inBranchView, type BranchView } from "@/lib/branch-view";
+import { branchIdsFor, inBranchView, type BranchView } from "@/lib/branch-view";
 import { groupDashboardSales, summarizeDashboard, type DashboardSummary } from "@/lib/dashboard";
+import { costOfGoods, lowCount } from "@/lib/inventory";
 import type { SalesPoint, SalesView } from "@/lib/types";
+import { readBranches } from "./branches";
+import { readInventory } from "./inventory";
 import { getSalesInRange } from "./sales";
 
 export type { DashboardSummary };
@@ -16,8 +19,15 @@ export type { DashboardSummary };
 // cache(): StatsGrid and PaymentTypes both ask for the summary. Within one
 // page request, the second call gets the first one's answer.
 // `branch` = the branch shown (lib/branch-view.ts), or "all".
+// Cost of Goods Used and Low Stock come from Inventory, for the same branch
+// (all branches: every branch) and days.
 export const getDashboardSummary = cache(async (from: string, to: string, branch: BranchView): Promise<DashboardSummary> => {
-  return summarizeDashboard((await getSalesInRange(from, to)).filter(inBranchView(branch)));
+  const [sales, inventory, branches] = await Promise.all([getSalesInRange(from, to), readInventory(), readBranches()]);
+  return summarizeDashboard(sales.filter(inBranchView(branch)), {
+    costOfGoods: costOfGoods(inventory.changes, branch === "all" ? "all" : [branch], from, to),
+    lowStock: lowCount(inventory, branchIdsFor(branch, branches, [])),
+    lowStockHref: `/inventory?${new URLSearchParams({ branch: String(branch), low: "1" })}`,
+  });
 });
 
 export async function getSalesByDate(from: string, to: string, view: SalesView, branch: BranchView): Promise<SalesPoint[]> {

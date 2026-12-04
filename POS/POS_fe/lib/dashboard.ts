@@ -19,15 +19,29 @@ export type DashboardSummary = {
   payments: PaymentTotal[];
 };
 
-/** Totals for the stat cards and Payment Types. `sales` = paid on the chosen days. */
-export function summarizeDashboard(sales: Sale[]): DashboardSummary {
+/** From Inventory (lib/inventory.ts) for the same branch and days */
+export type DashboardStock = {
+  /** costOfGoods(): linked products sold, at their cost when sold; refunded sales left out */
+  costOfGoods: number;
+  /** lowCount(): low right now, whatever the dates */
+  lowStock: number;
+  /** Where the Low Stock card goes, e.g. /inventory?branch=1&low=1 */
+  lowStockHref: string;
+};
+
+/**
+ * Totals for the stat cards and Payment Types. `sales` = paid on the chosen
+ * days. Without `stock`, Cost of Goods Used is 0 and there is no Low Stock
+ * card.
+ */
+export function summarizeDashboard(sales: Sale[], stock?: DashboardStock): DashboardSummary {
   const kept = sales.filter((s) => !s.refund);
   const refunded = sales.filter((s) => s.refund);
   const sum = (list: Sale[], pick: (s: Sale) => number) => roundMoney(list.reduce((t, s) => t + pick(s), 0));
 
   const netSales = sum(kept, (s) => s.total);
   const refunds = sum(refunded, (s) => s.total);
-  const costOfGoods = 0; // no ingredient costs until Inventory is set up (step 5)
+  const costOfGoods = stock?.costOfGoods ?? 0;
 
   const stats: Stat[] = [
     { id: "netSales", label: "Total Net Sales", value: netSales, format: "peso" },
@@ -35,10 +49,10 @@ export function summarizeDashboard(sales: Sale[]): DashboardSummary {
     { id: "transactions", label: "No. of Transactions", value: kept.length, format: "count" },
     {
       id: "costOfGoods",
-      label: "Cost of Goods",
+      label: "Cost of Goods Used",
       value: costOfGoods,
       format: "peso",
-      note: "Shows once Inventory is set up",
+      note: "Products sold with add-ons (Inventory → Link Add-ons), at their cost when sold",
     },
     {
       id: "items",
@@ -49,10 +63,10 @@ export function summarizeDashboard(sales: Sale[]): DashboardSummary {
     },
     {
       id: "profit",
-      label: "Profit",
+      label: "Gross Profit",
       value: roundMoney(netSales - costOfGoods),
       format: "peso",
-      note: "Same as Total Net Sales until Cost of Goods is set up",
+      note: "Total Net Sales − Cost of Goods Used",
     },
     {
       id: "refunds",
@@ -64,6 +78,18 @@ export function summarizeDashboard(sales: Sale[]): DashboardSummary {
           ? `${refunded.length} refunded sale${refunded.length === 1 ? "" : "s"}, not counted in the other cards`
           : undefined,
     },
+    ...(stock
+      ? [
+          {
+            id: "lowStock" as const,
+            label: "Low Stock",
+            value: stock.lowStock,
+            format: "count" as const,
+            note: "Products low on stock right now, whatever the dates. Opens Inventory",
+            href: stock.lowStockHref,
+          },
+        ]
+      : []),
     { id: "onlineOrdersTotal", label: "Total Online Orders", value: 0, format: "peso", note: "No online store yet" },
     { id: "onlineOrdersCount", label: "No. of Online Orders", value: 0, format: "count", note: "No online store yet" },
   ];

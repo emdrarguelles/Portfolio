@@ -12,6 +12,7 @@ export type StatId =
   | "items"
   | "profit"
   | "refunds"
+  | "lowStock"
   | "onlineOrdersTotal"
   | "onlineOrdersCount";
 
@@ -22,6 +23,8 @@ export type Stat = {
   format: StatFormat;
   /** A short line under the label, only when the number needs explaining */
   note?: string;
+  /** The card opens this page (Low Stock → Inventory) */
+  href?: string;
 };
 
 export type PaymentMethod = "Cash" | "GCash" | "Maya" | "Card";

@@ -23,6 +23,7 @@ import { buildCustomer, buildOrder, buildSale, CUSTOMER_REQUIRED, toPositiveInt 
 import { cancelParked, parkOrder, type ParkedFail, type ParkedOrder } from "@/lib/data/parked";
 import { getSale, payParkedOrder, saveSale, type Sale } from "@/lib/data/sales";
 import { branchForAction } from "@/lib/data/branches";
+import { applySaleToStock } from "@/lib/data/inventory";
 import { NO_BRANCH_ERROR } from "@/lib/branches";
 import { approveByManager } from "@/lib/approvals";
 import { SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
@@ -73,6 +74,19 @@ const parkedError = (fail: ParkedFail, claimNo: number) =>
       ? NOT_OPEN(claimNo)
       : NOT_FOUND(claimNo);
 
+/**
+ * After a sale is saved: its linked products come off that branch's stock
+ * (Link Add-ons), at today's cost each. A separate write after the sale; if it fails the
+ * sale still stands (logged), so the till never stops.
+ */
+async function takeFromStock(sale: Sale) {
+  try {
+    if (await applySaleToStock(sale)) revalidatePath("/inventory", "layout");
+  } catch (error) {
+    console.error(`checkout: sale ${sale.receiptNo} saved, but its products could not be taken off stock`, error);
+  }
+}
+
 /** Cash / GCash / Maya / Card. With `claimNo` it pays that parked order. */
 export async function checkout(input: unknown): Promise<CheckoutResult> {
   const cashier = await staffForAction();
@@ -106,6 +120,7 @@ export async function checkout(input: unknown): Promise<CheckoutResult> {
       sale = result.sale;
     }
     revalidatePath("/register");
+    await takeFromStock(sale);
     return { ok: true, sale };
   } catch (error) {
     console.error("checkout: could not save the sale", error);

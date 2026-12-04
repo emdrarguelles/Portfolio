@@ -1,0 +1,226 @@
+/* Inventory, in the brand colours (royal #1A4EA1, navy #112448, sky #69C8EF) */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.toolbarEnd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.note {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.card {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.cardTitle {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+}
+
+.fieldWide {
+  flex: 1 1 220px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.input {
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--white);
+}
+
+.buttonPrimary,
+.button,
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.buttonPrimary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.button,
+.link {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--brand-royal);
+}
+
+.linkActive {
+  background: var(--brand-royal);
+  border-color: var(--brand-royal);
+  color: var(--white);
+}
+
+.buttonPrimary:disabled,
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.small {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.rowButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.negative {
+  color: #a12020;
+  font-weight: 700;
+}
+
+.lowTag,
+.hiddenTag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lowTag {
+  background: #fdecec;
+  color: #a12020;
+}
+
+.hiddenTag {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-muted);
+}
+
+.lowRow td {
+  background: #fff6f6;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 4px;
+  text-align: left;
+}
+
+.history {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.done,
+.error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.done {
+  background: rgba(105, 200, 239, 0.25);
+  color: var(--brand-navy);
+}
+
+.error {
+  background: #fdecec;
+  color: #a12020;
+}
+
+.options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.optionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.optionName {
+  flex: 1 1 260px;
+  font-weight: 600;
+}
+
+.optionUses {
+  flex: 2 1 300px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.useRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.input:focus-visible,
+.buttonPrimary:focus-visible,
+.button:focus-visible,
+.link:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}

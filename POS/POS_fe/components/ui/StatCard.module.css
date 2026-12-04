@@ -70,3 +70,18 @@
 .sky .icon {
   background: rgba(17, 36, 72, 0.1);
 }
+
+/* A card that opens a page (Low Stock → Inventory) */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  filter: brightness(1.08);
+}
+
+.link:focus-visible {
+  outline: 3px solid var(--color-focus, #93c5fd);
+  outline-offset: 2px;
+}
