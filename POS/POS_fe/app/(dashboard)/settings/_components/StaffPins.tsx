@@ -1,12 +1,15 @@
 "use client";
-// StaffPins (client): Settings → Password & PIN Codes → Cashier / Staff PINs.
-// Add staff, edit name, username and role, reset a PIN, deactivate or
+// StaffPins (client): Settings → Password & PIN Codes → Staff PINs.
+// Add staff, edit name, username, role and home branch (Branch Supervisor
+// and Laundry Attendant; Super Admin has none), reset a PIN, deactivate or
 // reactivate. PINs are never shown: they're stored scrambled, so a forgotten
 // PIN is replaced with Reset PIN. Every change is checked again on the server.
 import { useState, useTransition } from "react";
 import {
+  hasHomeBranch,
   pinProblem,
   ROLE_LABEL,
+  ROLES,
   STAFF_NAME_MAX,
   tidyUsername,
   USERNAME_MAX,
@@ -21,7 +24,44 @@ const digits = (v: string) => v.replace(/\D/g, "").slice(0, 4);
 
 type Editing = { id: string; mode: "edit" | "pin" } | null;
 
-export default function StaffPins({ staff, currentId }: { staff: StaffAccount[]; currentId: string }) {
+type BranchChoice = { id: number; name: string; hidden?: boolean };
+
+/** Home branch choices: shown branches, plus the person's current one if it was hidden since */
+function HomeBranchSelect({
+  branches,
+  value,
+  current,
+  onChange,
+}: {
+  branches: BranchChoice[];
+  value: string;
+  current: number | null;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <select className={styles.input} aria-label="Home branch" value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">Pick a home branch</option>
+      {branches
+        .filter((b) => !b.hidden || b.id === current)
+        .map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.name}
+            {b.hidden ? " (hidden)" : ""}
+          </option>
+        ))}
+    </select>
+  );
+}
+
+export default function StaffPins({
+  staff,
+  currentId,
+  branches,
+}: {
+  staff: StaffAccount[];
+  currentId: string;
+  branches: BranchChoice[];
+}) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
@@ -29,14 +69,16 @@ export default function StaffPins({ staff, currentId }: { staff: StaffAccount[];
   // Add form
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
-  const [role, setRole] = useState<Role>("cashier");
+  const [role, setRole] = useState<Role>("attendant");
+  const [home, setHome] = useState("");
   const [pin, setPin] = useState("");
   const [confirm, setConfirm] = useState("");
 
   // Row edit form
   const [editName, setEditName] = useState("");
   const [editUsername, setEditUsername] = useState("");
-  const [editRole, setEditRole] = useState<Role>("cashier");
+  const [editRole, setEditRole] = useState<Role>("attendant");
+  const [editHome, setEditHome] = useState("");
   const [newPin, setNewPin] = useState("");
   const [newConfirm, setNewConfirm] = useState("");
 
@@ -53,6 +95,7 @@ export default function StaffPins({ staff, currentId }: { staff: StaffAccount[];
     e.preventDefault();
     const issue =
       usernameProblem(tidyUsername(username)) ??
+      (hasHomeBranch(role) && !home ? "Pick a home branch." : null) ??
       pinProblem(pin) ??
       (pin !== confirm ? "The two PINs don't match." : null);
     if (issue) {
@@ -60,13 +103,14 @@ export default function StaffPins({ staff, currentId }: { staff: StaffAccount[];
       return;
     }
     run(
-      () => addStaffAction(name, username, role, pin, confirm),
+      () => addStaffAction(name, username, role, hasHomeBranch(role) ? Number(home) : null, pin, confirm),
       () => {
         setName("");
         setUsername("");
         setPin("");
         setConfirm("");
-        setRole("cashier");
+        setRole("attendant");
+        setHome("");
       },
     );
   }
@@ -76,6 +120,7 @@ export default function StaffPins({ staff, currentId }: { staff: StaffAccount[];
     setEditName(person.name);
     setEditUsername(person.username);
     setEditRole(person.role);
+    setEditHome(person.homeBranchId === null ? "" : String(person.homeBranchId));
     setNewPin("");
     setNewConfirm("");
     setMessage(null);
@@ -83,12 +128,14 @@ export default function StaffPins({ staff, currentId }: { staff: StaffAccount[];
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Cashier / Staff PINs</h2>
+      <h2 className={styles.sectionTitle}>Staff PINs</h2>
       <p className={styles.sectionHint}>
         Each person signs in with their username and 4-digit PIN (it can&apos;t start with 0). At
         the Register, Switch still lists names: tap yours, then enter the same PIN. The same PIN
-        will also clock them in and out on the Staff page. Cashiers can only use the Register;
-        managers can open everything and approve refunds and cancels.
+        will also clock them in and out on the Staff page, at their home branch only. Super Admins
+        can open everything on every branch. Branch Supervisors and Laundry Attendants can use the
+        Register, Cash Drawer, Transactions and Staff, plus what is ticked for their role in
+        Settings → Access Level; a Branch Supervisor sees only their home branch.
       </p>
 
       <form className={`${styles.card} ${styles.addForm}`} onSubmit={add}>
@@ -120,10 +167,19 @@ export default function StaffPins({ staff, currentId }: { staff: StaffAccount[];
         <label>
           <span className={styles.label}>Role</span>
           <select className={styles.input} value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            <option value="cashier">Cashier</option>
-            <option value="manager">Manager</option>
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABEL[r]}
+              </option>
+            ))}
           </select>
         </label>
+        {hasHomeBranch(role) && (
+          <label>
+            <span className={styles.label}>Home branch</span>
+            <HomeBranchSelect branches={branches} value={home} current={null} onChange={setHome} />
+          </label>
+        )}
         <label>
           <span className={styles.label}>PIN</span>
           <input
@@ -167,10 +223,23 @@ export default function StaffPins({ staff, currentId }: { staff: StaffAccount[];
                   {person.name}
                   {person.id === currentId && <span className={styles.you}>(you)</span>}
                   <span className={styles.username}>Username: {person.username}</span>
+                  {person.active && hasHomeBranch(person.role) && (
+                    <span className={styles.username}>
+                      {person.homeBranchId === null
+                        ? "No home branch yet (shows on every branch's Staff page until one is picked)"
+                        : `Home branch: ${branches.find((b) => b.id === person.homeBranchId)?.name ?? `Branch ${person.homeBranchId}`}`}
+                    </span>
+                  )}
                 </span>
                 <span
                   className={`${styles.badge} ${
-                    !person.active ? styles.badgeOff : person.role === "manager" ? styles.badgeManager : styles.badgeCashier
+                    !person.active
+                      ? styles.badgeOff
+                      : person.role === "admin"
+                        ? styles.badgeManager
+                        : person.role === "supervisor"
+                          ? styles.badgeSupervisor
+                          : styles.badgeCashier
                   }`}
                 >
                   {person.active ? ROLE_LABEL[person.role] : "Deactivated"}
@@ -216,7 +285,13 @@ export default function StaffPins({ staff, currentId }: { staff: StaffAccount[];
                         return;
                       }
                       run(
-                        () => updateStaffAction(person.id, { name: editName, username: editUsername, role: editRole }),
+                        () =>
+                          updateStaffAction(person.id, {
+                            name: editName,
+                            username: editUsername,
+                            role: editRole,
+                            homeBranchId: hasHomeBranch(editRole) ? editHome : null,
+                          }),
                         () => setEditing(null),
                       );
                     }}
@@ -245,9 +320,20 @@ export default function StaffPins({ staff, currentId }: { staff: StaffAccount[];
                       value={editRole}
                       onChange={(e) => setEditRole(e.target.value as Role)}
                     >
-                      <option value="cashier">Cashier</option>
-                      <option value="manager">Manager</option>
+                      {ROLES.map((r) => (
+                        <option key={r} value={r}>
+                          {ROLE_LABEL[r]}
+                        </option>
+                      ))}
                     </select>
+                    {hasHomeBranch(editRole) && (
+                      <HomeBranchSelect
+                        branches={branches}
+                        value={editHome}
+                        current={person.homeBranchId}
+                        onChange={setEditHome}
+                      />
+                    )}
                     <button type="submit" className={styles.buttonPrimary} disabled={pending}>
                       Save
                     </button>

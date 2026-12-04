@@ -13,7 +13,7 @@ import {
   shownBranches,
   type Branch,
 } from "@/lib/branches";
-import { pickBranchView, type BranchView } from "@/lib/branch-view";
+import { pickBranchView, type BranchView, type BranchViewer } from "@/lib/branch-view";
 import type { StaffRef } from "@/lib/staff-rules";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
@@ -102,31 +102,36 @@ export async function setTabletBranch(rawId: unknown): Promise<Branch | null> {
 // ---------- Which branch a page shows ----------
 
 export type BranchViewInfo = {
-  /** null = a cashier on a tablet with no branch (show the notice) */
+  /** null = no branch to show: an attendant on a tablet with no branch (show the notice) */
   view: BranchView | null;
   branches: Branch[];
   tabletBranchId: number | null;
 };
 
-/** For the Cash Drawer, Dashboard and Transactions: ?branch read with lib/branch-view.ts rules */
-export async function readBranchView(raw: unknown, isManager: boolean): Promise<BranchViewInfo> {
+/** For the Cash Drawer, Dashboard, Transactions and Time Records: ?branch read with lib/branch-view.ts rules */
+export async function readBranchView(raw: unknown, viewer: BranchViewer): Promise<BranchViewInfo> {
   const [branches, tablet] = await Promise.all([readBranches(), readTabletBranch()]);
   const tabletBranchId = tablet?.id ?? null;
-  return { view: pickBranchView(raw, isManager, branches, tabletBranchId), branches, tabletBranchId };
+  return { view: pickBranchView(raw, viewer, branches, tabletBranchId), branches, tabletBranchId };
 }
 
 export type AddToResult = { ok: true; branch: Branch } | { ok: false; error: string };
 
 /**
  * Cash Drawer: the branch a new entry or Starting Cash change goes to. The
- * tablet must have a branch (cookie renewed). Cashiers: always the tablet's
- * branch (the page sends it; a different id = the page is stale). Managers:
- * the branch the page shows, if it is in the list and not hidden.
+ * tablet must have a branch (cookie renewed). Supervisors and attendants:
+ * only the tablet's branch (the page sends the branch it shows; a
+ * supervisor on another branch's tablet sees their home branch and can't
+ * add there). Super Admins: the branch the page shows, if it is in the list
+ * and not hidden.
  */
-export async function drawerBranchFor(rawId: unknown, isManager: boolean): Promise<AddToResult> {
+export async function drawerBranchFor(rawId: unknown, viewer: BranchViewer): Promise<AddToResult> {
   const tablet = await branchForAction();
   if (!tablet) return { ok: false, error: NO_BRANCH_ERROR };
-  if (!isManager) {
+  if (viewer.role !== "admin") {
+    if (viewer.role === "supervisor" && viewer.homeBranchId !== null && viewer.homeBranchId !== tablet.id) {
+      return { ok: false, error: "This tablet is another branch's. Add cash and expenses on a tablet of your branch." };
+    }
     return rawId === tablet.id ? { ok: true, branch: tablet } : { ok: false, error: "This tablet's branch has changed. Reload the page and try again." };
   }
   if (rawId === "all") return { ok: false, error: "Pick one branch (not All branches) to add cash, expenses or Starting Cash." };

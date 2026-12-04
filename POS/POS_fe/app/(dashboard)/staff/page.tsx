@@ -5,9 +5,13 @@
 // looking only. Cashiers land here after signing in. Managers also get a
 // date range (?from=…&to=…, default today) with Download CSV (staff hours,
 // /staff/export) at the top. The title and tabs come from staff/layout.tsx.
+import { can } from "@/lib/permissions";
+import { readGrants } from "@/lib/data/permissions";
+import { hasHomeBranch, worksAt, type StaffMember } from "@/lib/staff-rules";
 import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { requireStaff } from "@/lib/auth";
-import { readTabletBranch } from "@/lib/data/branches";
+import { readBranchView, readTabletBranch } from "@/lib/data/branches";
+import { branchViewOptions, picksBranch } from "@/lib/branch-view";
 import { parseDateRange, type RawSearchParams } from "@/lib/date-range";
 import { listClockStatus, listDayWork } from "@/lib/data/timeclock";
 import { formatShortDateTime, getShopToday } from "@/lib/date";
@@ -30,8 +34,12 @@ export default async function StaffPage({ searchParams }: PageProps) {
   const isToday = day === today;
   // No branch on this tablet: cards look-only until one is picked
   const branch = await readTabletBranch();
-  // Managers' download dates; kept when a day is picked on the strip
-  const range = me.role === "manager" ? parseDateRange(params, today) : null;
+  // Download dates (Super Admin, or a role ticked for staff hours); kept when a day is picked on the strip
+  const range = can(me, await readGrants(), "staffHours") ? parseDateRange(params, today) : null;
+  const hoursView = range ? await readBranchView(params.branch, me) : null;
+  // This branch's people (home branch here, Super Admins, no home branch yet), plus anyone who worked that day / is clocked in
+  const shows = (person: StaffMember, worked: boolean) => !branch || worked || worksAt(person, branch.id);
+  const noHome = (person: StaffMember) => hasHomeBranch(person.role) && person.homeBranchId === null;
 
   // Labels are made here, so the server and the tablet agree on "today"
   const dated = (iso: string | null | undefined) => (iso ? formatShortDateTime(iso) : null);
@@ -44,10 +52,13 @@ export default async function StaffPage({ searchParams }: PageProps) {
 
   let cards: StaffCardData[];
   if (isToday) {
-    cards = (await listClockStatus(now)).map(({ staff, clockedInSince, cardShift }) => ({
+    cards = (await listClockStatus(now))
+      .filter(({ staff, clockedInSince, cardShift }) => shows(staff, clockedInSince !== null || cardShift !== null))
+      .map(({ staff, clockedInSince, cardShift }) => ({
       id: staff.id,
       name: staff.name,
       role: staff.role,
+      noHome: noHome(staff),
       inSince: clockedInSince ? clockTimeLabel(clockedInSince, now) : null,
       // Always with the date: "Dec 3, 8:02 AM"
       timeIn: dated(cardShift?.clockIn),
@@ -55,10 +66,13 @@ export default async function StaffPage({ searchParams }: PageProps) {
       ...hoursOf(staff.id),
     }));
   } else {
-    cards = dayCards.map(({ staff, work: w }) => ({
+    cards = dayCards
+      .filter(({ staff, work: w }) => shows(staff, w.minutes > 0 || w.open))
+      .map(({ staff, work: w }) => ({
       id: staff.id,
       name: staff.name,
       role: staff.role,
+      noHome: noHome(staff),
       inSince: null,
       timeIn: dated(w.firstIn),
       timeOut: dated(w.lastOut),
@@ -69,9 +83,16 @@ export default async function StaffPage({ searchParams }: PageProps) {
   return (
     <>
       <FreshOnShow />
-      {range && <DownloadHours {...range} today={today} />}
+      {range && hoursView && hoursView.view !== null && (
+        <DownloadHours
+          {...range}
+          today={today}
+          branch={String(hoursView.view)}
+          branchOptions={picksBranch(me) ? branchViewOptions(hoursView.branches, hoursView.tabletBranchId) : null}
+        />
+      )}
       <WeekDayTabs day={day} end={end} today={today} keep={range ?? undefined} />
-      {!branch && <NoBranchNotice isManager={me.role === "manager"} what="Clocking in and out" />}
+      {!branch && <NoBranchNotice isAdmin={me.role === "admin"} what="Clocking in and out" />}
       <StaffGrid cards={cards} readOnly={!isToday || !branch} />
     </>
   );

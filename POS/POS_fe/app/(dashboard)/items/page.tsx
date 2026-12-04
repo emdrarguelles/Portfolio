@@ -4,7 +4,7 @@
 // its options. Add, edit (name, step, asks who handled it, options: name,
 // price, unit), hide / show; a history per item. Rules: lib/items.ts.
 // Saved: data/items.json (lib/data/items.ts).
-import { requireManager } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { readItemsFile } from "@/lib/data/items";
 import { formatDateTime } from "@/lib/date";
 import ItemsManager, { type ItemRow } from "./_components/ItemsManager";
@@ -12,7 +12,7 @@ import ItemsManager, { type ItemRow } from "./_components/ItemsManager";
 export const metadata = { title: "Items" };
 
 export default async function ItemsPage() {
-  await requireManager();
+  await requireAdmin();
   const { items, steps, stepsHistory } = await readItemsFile();
   const line = (e: { at: string; by: { name: string }; changes: string[] }) =>
     `${formatDateTime(e.at)}, ${e.by.name}: ${e.changes.join("; ")}`;

@@ -4,7 +4,7 @@
 // and address come from Business Details; the logo is fixed for now. Rules:
 // lib/receipt-settings.ts; saved in data/receipts.json
 // (lib/data/receipt-settings.ts). Title and side nav: settings/layout.tsx.
-import { requireManager } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { readBusinessDetails } from "@/lib/data/company";
 import { readReceiptSettings } from "@/lib/data/receipt-settings";
 import { formatDateTime } from "@/lib/date";
@@ -13,7 +13,7 @@ import ReceiptSettingsForm from "../_components/ReceiptSettingsForm";
 export const metadata = { title: "Receipts" };
 
 export default async function ReceiptsPage() {
-  await requireManager();
+  await requireAdmin();
   const [{ settings, history }, { details }] = await Promise.all([readReceiptSettings(), readBusinessDetails()]);
   // Newest first
   const lines = history

@@ -18,8 +18,9 @@ import { Suspense } from "react";
 import PageTitle from "@/components/header/PageTitle";
 import BranchPicker from "@/components/filters/BranchPicker";
 import DateRangePicker from "@/components/filters/DateRangePicker";
-import { requireManager } from "@/lib/auth";
-import { branchViewOptions } from "@/lib/branch-view";
+import { requirePermission } from "@/lib/auth";
+import { branchViewOptions, picksBranch } from "@/lib/branch-view";
+import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { readBranchView } from "@/lib/data/branches";
 import { getShopToday } from "@/lib/date";
 import { parseDashboardParams } from "./params";
@@ -38,13 +39,14 @@ type DashboardPageProps = {
 };
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
-  await requireManager(); // managers only (the layout checks too)
+  const me = await requirePermission("dashboard"); // Super Admin, or a role ticked for Dashboard
   const today = getShopToday();
   const raw = await searchParams;
   const { from, to, view } = parseDashboardParams(raw, today);
-  const shown = await readBranchView(raw.branch, true);
-  // Managers always get a branch or "all"
-  const branch = shown.view ?? "all";
+  const shown = await readBranchView(raw.branch, me);
+  // Super Admins always get a branch or "all"; others with no branch: the notice
+  if (shown.view === null) return <NoBranchNotice isAdmin={false} what="The Dashboard" />;
+  const branch = shown.view;
   const range = `${from}_${to}_${branch}`;
 
   return (
@@ -58,7 +60,9 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       <div className={styles.greetingRow}>
         <Greeting />
         <div className={styles.filters}>
-          <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />
+          {picksBranch(me) && (
+            <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />
+          )}
           <DateRangePicker from={from} to={to} max={today} />
         </div>
       </div>

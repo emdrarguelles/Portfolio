@@ -1,12 +1,20 @@
 // Which branch a page shows (shared rules, no file access): the Cash
 // Drawer, Dashboard and Transactions show one branch, or "all" (managers
 // only). The choice is in the page address as ?branch=<id>|all.
-// - Cashiers: always this tablet's branch (null = none: the page shows the
-//   "no branch yet" notice instead of figures).
-// - Managers: ?branch if it names a branch (hidden ones too, for their old
-//   records) or "all"; otherwise this tablet's branch; with none, "all".
+// - Laundry Attendants: always this tablet's branch (null = none: the page
+//   shows the "no branch yet" notice instead of figures).
+// - Branch Supervisors: always their home branch, on any tablet (no home
+//   branch yet: this tablet's branch, like an attendant).
+// - Super Admins: ?branch if it names a branch (hidden ones too, for their
+//   old records) or "all"; otherwise this tablet's branch; with none, "all".
 // Records saved before branches existed all carry a branchId (1 then).
 import type { Branch } from "./branches";
+import type { StaffMember } from "./staff-rules";
+
+export type BranchViewer = Pick<StaffMember, "role" | "homeBranchId">;
+
+/** Only Super Admins get the Branch picker and All branches */
+export const picksBranch = (viewer: Pick<StaffMember, "role">) => viewer.role === "admin";
 
 export type BranchView = number | "all";
 
@@ -17,11 +25,12 @@ export const ALL_BRANCHES_LABEL = "All branches";
 
 export function pickBranchView(
   raw: unknown,
-  isManager: boolean,
+  viewer: BranchViewer,
   branches: readonly Branch[],
   tabletBranchId: number | null,
 ): BranchView | null {
-  if (!isManager) return tabletBranchId;
+  if (viewer.role === "supervisor") return viewer.homeBranchId ?? tabletBranchId;
+  if (viewer.role !== "admin") return tabletBranchId;
   const text = Array.isArray(raw) ? raw[0] : raw;
   if (text === "all") return "all";
   if (typeof text === "string" && /^\d+$/.test(text)) {

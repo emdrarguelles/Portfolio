@@ -3,7 +3,7 @@
 // checks; this checks too). Rules: lib/company.ts; saved in
 // data/company.json (lib/data/company.ts). The title and side nav come
 // from settings/layout.tsx.
-import { requireManager } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { readBusinessDetails } from "@/lib/data/company";
 import { formatDateTime } from "@/lib/date";
 import BusinessDetailsForm from "../_components/BusinessDetailsForm";
@@ -11,7 +11,7 @@ import BusinessDetailsForm from "../_components/BusinessDetailsForm";
 export const metadata = { title: "Business Details" };
 
 export default async function BusinessDetailsPage() {
-  await requireManager();
+  await requireAdmin();
   const { details, history } = await readBusinessDetails();
   // Newest first
   const lines = history

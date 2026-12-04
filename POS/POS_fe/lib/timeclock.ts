@@ -146,6 +146,28 @@ export function staffHoursRows(
     .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
 }
 
+/**
+ * The same rows for one branch or all of them: each record counts for the
+ * branch it was clocked in at (older records without one: branch 1). Under
+ * "all" a person who worked at two branches on a day gets one row per
+ * branch, each with that branch's hours; `branchId` says which.
+ */
+export function staffHoursRowsByBranch(
+  shifts: Shift[],
+  from: string,
+  to: string,
+  nowMs: number,
+  branchIds: readonly number[],
+  names: ReadonlyMap<string, string> = new Map(),
+): (StaffHoursRow & { branchId: number })[] {
+  const branchOf = (s: Shift) => s.branchId ?? 1;
+  return branchIds
+    .flatMap((id) =>
+      staffHoursRows(shifts.filter((s) => branchOf(s) === id), from, to, nowMs, names).map((r) => ({ ...r, branchId: id })),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name) || a.branchId - b.branchId);
+}
+
 /** 548 → "9 hrs 8 mins" */
 export function formatHoursMins(minutes: number): string {
   const m = Math.max(0, Math.floor(minutes));

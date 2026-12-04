@@ -5,7 +5,7 @@
 //
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
-import { MANAGERS_ONLY_ERROR, staffForAction } from "@/lib/auth";
+import { ADMIN_ONLY_ERROR, staffForAction } from "@/lib/auth";
 import { saveCutoffSetting } from "@/lib/data/cutoff-settings";
 import { savePayInfo } from "@/lib/data/pay-info";
 import { approveOt, closeCutoff, markDay, reopenCutoff, saveExtra } from "@/lib/data/payroll";
@@ -18,8 +18,8 @@ function refresh() {
 }
 
 export async function saveUsualWeekAction(staffId: unknown, days: unknown): Promise<PayrollActionResult> {
-  const manager = await staffForAction("manager");
-  if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const manager = await staffForAction("admin");
+  if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await saveUsualWeek(staffId, days, { id: manager.id, name: manager.name });
   if (!result.ok) return result;
   refresh();
@@ -27,8 +27,8 @@ export async function saveUsualWeekAction(staffId: unknown, days: unknown): Prom
 }
 
 export async function setDayChangeAction(staffId: unknown, date: unknown, plan: unknown, note: unknown): Promise<PayrollActionResult> {
-  const manager = await staffForAction("manager");
-  if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const manager = await staffForAction("admin");
+  if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await setDayChange(staffId, date, plan, note, { id: manager.id, name: manager.name });
   if (!result.ok) return result;
   refresh();
@@ -36,7 +36,7 @@ export async function setDayChangeAction(staffId: unknown, date: unknown, plan: 
 }
 
 export async function removeDayChangeAction(id: unknown): Promise<PayrollActionResult> {
-  if (!(await staffForAction("manager"))) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  if (!(await staffForAction("admin"))) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await removeDayChange(id);
   if (!result.ok) return result;
   refresh();
@@ -44,8 +44,8 @@ export async function removeDayChangeAction(id: unknown): Promise<PayrollActionR
 }
 
 export async function addHolidayAction(date: unknown, name: unknown, type: unknown): Promise<PayrollActionResult> {
-  const manager = await staffForAction("manager");
-  if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const manager = await staffForAction("admin");
+  if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await addHoliday(date, name, type, { id: manager.id, name: manager.name });
   if (!result.ok) return result;
   refresh();
@@ -53,7 +53,7 @@ export async function addHolidayAction(date: unknown, name: unknown, type: unkno
 }
 
 export async function removeHolidayAction(date: unknown): Promise<PayrollActionResult> {
-  if (!(await staffForAction("manager"))) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  if (!(await staffForAction("admin"))) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await removeHoliday(date);
   if (!result.ok) return result;
   refresh();
@@ -62,8 +62,8 @@ export async function removeHolidayAction(date: unknown): Promise<PayrollActionR
 
 /** Paste holidays → Add: the ticked rows, all checked first; listed dates skipped. */
 export async function addHolidaysAction(rows: unknown): Promise<PayrollActionResult> {
-  const manager = await staffForAction("manager");
-  if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const manager = await staffForAction("admin");
+  if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await addHolidays(rows, { id: manager.id, name: manager.name });
   if (!result.ok) return result;
   refresh();
@@ -72,13 +72,13 @@ export async function addHolidaysAction(rows: unknown): Promise<PayrollActionRes
 }
 
 const me = async () => {
-  const manager = await staffForAction("manager");
+  const manager = await staffForAction("admin");
   return manager ? { id: manager.id, name: manager.name } : null;
 };
 
 export async function approveOtAction(staffId: unknown, date: unknown, hours: unknown): Promise<PayrollActionResult> {
   const by = await me();
-  if (!by) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  if (!by) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await approveOt(staffId, date, hours, by);
   if (result.ok) refresh();
   return result;
@@ -86,7 +86,7 @@ export async function approveOtAction(staffId: unknown, date: unknown, hours: un
 
 export async function markDayAction(staffId: unknown, date: unknown, value: unknown): Promise<PayrollActionResult> {
   const by = await me();
-  if (!by) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  if (!by) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await markDay(staffId, date, value, by);
   if (result.ok) refresh();
   return result;
@@ -94,7 +94,7 @@ export async function markDayAction(staffId: unknown, date: unknown, value: unkn
 
 export async function closeCutoffAction(from: unknown): Promise<PayrollActionResult> {
   const by = await me();
-  if (!by) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  if (!by) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await closeCutoff(from, by);
   if (result.ok) {
     refresh();
@@ -105,7 +105,7 @@ export async function closeCutoffAction(from: unknown): Promise<PayrollActionRes
 
 export async function reopenCutoffAction(from: unknown, reason: unknown): Promise<PayrollActionResult> {
   const by = await me();
-  if (!by) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  if (!by) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await reopenCutoff(from, reason, by);
   if (result.ok) {
     refresh();
@@ -116,7 +116,7 @@ export async function reopenCutoffAction(from: unknown, reason: unknown): Promis
 
 export async function savePayInfoAction(staffId: unknown, fields: unknown): Promise<PayrollActionResult> {
   const by = await me();
-  if (!by) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  if (!by) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await savePayInfo(staffId, fields, by);
   if (result.ok) refresh();
   return result;
@@ -124,8 +124,8 @@ export async function savePayInfoAction(staffId: unknown, fields: unknown): Prom
 
 /** Payslip: one typed amount (Allowance, Incentives, Misc.), saved at once (P5c). */
 export async function saveExtraAction(staffId: unknown, from: unknown, field: unknown, raw: unknown): Promise<PayrollActionResult> {
-  const manager = await staffForAction("manager");
-  if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const manager = await staffForAction("admin");
+  if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await saveExtra(staffId, from, field, raw, { id: manager.id, name: manager.name });
   if (result.ok) refresh();
   return result;
@@ -134,7 +134,7 @@ export async function saveExtraAction(staffId: unknown, from: unknown, field: un
 /** Edit Cut-off: a new cut-off pattern from a start date (2026-12-04). */
 export async function saveCutoffAction(draft: unknown): Promise<PayrollActionResult> {
   const by = await me();
-  if (!by) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  if (!by) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await saveCutoffSetting(draft, by);
   if (result.ok) refresh();
   return result;

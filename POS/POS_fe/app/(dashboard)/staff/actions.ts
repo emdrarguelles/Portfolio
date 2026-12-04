@@ -1,14 +1,15 @@
 "use server";
 // Server Actions for Staff: clocking in/out (anyone signed in on this
-// tablet, but each person needs their OWN PIN) and, for managers, fixing,
-// adding and removing time records.
+// tablet, but each person needs their OWN PIN, and clocks in only at their
+// home branch) and, for Super Admins or roles ticked for Time Records,
+// fixing, adding and removing time records.
 //
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
-import { MANAGERS_ONLY_ERROR, SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
+import { NOT_TICKED_ERROR, SIGNED_OUT_ERROR, staffForAction, staffWithPermission } from "@/lib/auth";
 import { formatTime } from "@/lib/date";
 import { NO_BRANCH_ERROR } from "@/lib/branches";
-import { branchForAction } from "@/lib/data/branches";
+import { branchForAction, readBranches } from "@/lib/data/branches";
 import { addShift, clockInOut, correctShift, removeShift } from "@/lib/data/timeclock";
 
 export type StaffActionResult = { ok: true; message: string } | { ok: false; error: string };
@@ -23,7 +24,9 @@ export async function clockAction(staffId: unknown, direction: unknown, pin: unk
   if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
   const branch = await branchForAction();
   if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
-  const result = await clockInOut(staffId, direction, pin, branch);
+  const branches = await readBranches();
+  const name = (id: number) => branches.find((b) => b.id === id)?.name ?? `branch ${id}`;
+  const result = await clockInOut(staffId, direction, pin, branch, new Date(), name);
   if (!result.ok) return result;
   refresh();
   return {
@@ -38,8 +41,8 @@ export async function correctShiftAction(
   clockOut: unknown,
   reason: unknown,
 ): Promise<StaffActionResult> {
-  const manager = await staffForAction("manager");
-  if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const manager = await staffWithPermission("timeRecords");
+  if (!manager) return { ok: false, error: NOT_TICKED_ERROR };
   const result = await correctShift(shiftId, clockIn, clockOut, reason, { id: manager.id, name: manager.name });
   if (!result.ok) return result;
   refresh();
@@ -52,8 +55,8 @@ export async function addShiftAction(
   clockOut: unknown,
   reason: unknown,
 ): Promise<StaffActionResult> {
-  const manager = await staffForAction("manager");
-  if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const manager = await staffWithPermission("timeRecords");
+  if (!manager) return { ok: false, error: NOT_TICKED_ERROR };
   const branch = await branchForAction();
   if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
   const result = await addShift(staffId, clockIn, clockOut, reason, { id: manager.id, name: manager.name }, branch);
@@ -63,8 +66,8 @@ export async function addShiftAction(
 }
 
 export async function removeShiftAction(shiftId: unknown, reason: unknown): Promise<StaffActionResult> {
-  const manager = await staffForAction("manager");
-  if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const manager = await staffWithPermission("timeRecords");
+  if (!manager) return { ok: false, error: NOT_TICKED_ERROR };
   const result = await removeShift(shiftId, reason, { id: manager.id, name: manager.name });
   if (!result.ok) return result;
   refresh();

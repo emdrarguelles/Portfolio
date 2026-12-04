@@ -5,7 +5,7 @@
 // (getDrawerView), so the file matches what the lists show. Deleted
 // entries are included, marked in the Status column.
 import type { NextRequest } from "next/server";
-import { staffForAction } from "@/lib/auth";
+import { NOT_TICKED_ERROR, staffWithPermission } from "@/lib/auth";
 import { PAID_WITH_LABEL, type DrawerEntry } from "@/lib/cash-drawer";
 import { readBranchView } from "@/lib/data/branches";
 import { getDrawerView } from "@/lib/data/cash-drawer";
@@ -22,9 +22,8 @@ function lastChange(e: DrawerEntry): string {
 }
 
 export async function GET(request: NextRequest) {
-  if (!(await staffForAction("manager"))) {
-    return new Response("Sign in as a manager to download the cash drawer.", { status: 403 });
-  }
+  const me = await staffWithPermission("drawerCsv");
+  if (!me) return new Response(NOT_TICKED_ERROR, { status: 403 });
 
   const raw = Object.fromEntries(request.nextUrl.searchParams);
   const type = raw.type as ExportType;
@@ -33,8 +32,9 @@ export async function GET(request: NextRequest) {
   const tab = raw.tab === "cash" || raw.tab === "nonCash" ? raw.tab : "all";
 
   // Same branch as the page; "all" adds a Branch column
-  const shown = await readBranchView(raw.branch, true);
-  const branch = shown.view ?? "all";
+  const shown = await readBranchView(raw.branch, me);
+  const branch = shown.view;
+  if (branch === null) return new Response("This tablet has no branch yet.", { status: 400 });
   const all = branch === "all";
   const { entries } = await getDrawerView(from, to, branch, shown.branches);
   const status = (e: DrawerEntry) => (e.deleted ? "Deleted" : "Counted");

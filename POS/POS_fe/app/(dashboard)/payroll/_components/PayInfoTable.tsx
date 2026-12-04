@@ -193,7 +193,7 @@ export default function PayInfoTable({ rows }: { rows: PayInfoRow[] }) {
     <section className={styles.section} aria-label="Pay info">
       <h2 className={styles.title}>Pay info</h2>
       <p className={styles.hint}>
-        Used for payslips. Only managers can see this page. Amounts are monthly; SSS, PhilHealth and Pag-IBIG are the
+        Used for payslips. Only Super Admins can see this page. Amounts are monthly; SSS, PhilHealth and Pag-IBIG are the
         employee&apos;s share for the month. Daily rate = monthly rate × 12 ÷ 313, shown only for checking. Tap a
         heading to sort.
       </p>

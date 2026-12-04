@@ -237,6 +237,11 @@
   color: var(--white);
 }
 
+.badgeSupervisor {
+  background: var(--brand-navy);
+  color: var(--white);
+}
+
 .badgeCashier {
   background: rgba(105, 200, 239, 0.3);
   color: var(--brand-navy);
@@ -448,3 +453,39 @@
   gap: 12px;
 }
 
+
+/* Settings → Access Level: who may do what */
+.permTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.permTable th,
+.permTable td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.permTable th[scope="row"],
+.permTable thead th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+.permTable thead th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.permTable input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+.permAdminOnly th,
+.permAdminOnly td {
+  color: var(--text-muted);
+  background: rgba(0, 0, 0, 0.03);
+}

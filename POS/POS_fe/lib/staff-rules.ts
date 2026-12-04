@@ -1,9 +1,50 @@
 // Staff rules that the browser can use too (no file access, no crypto):
 // the PIN format, name checks and roles. The server checks them again.
 
-export type Role = "manager" | "cashier";
+/**
+ * Roles (2026-12-04): Super Admin can do everything; Branch Supervisor and
+ * Laundry Attendant can do what every staff member can (Register, Cash
+ * Drawer, Transactions, clocking in) plus what a Super Admin ticks for
+ * their role in Settings → Access Level (lib/permissions.ts). Saved before then:
+ * "manager" = Super Admin, "cashier" = Laundry Attendant (roleFromFile).
+ */
+export type Role = "admin" | "supervisor" | "attendant";
 
-export const ROLE_LABEL: Record<Role, string> = { manager: "Manager", cashier: "Cashier" };
+export const ROLES: readonly Role[] = ["admin", "supervisor", "attendant"];
+
+export const ROLE_LABEL: Record<Role, string> = {
+  admin: "Super Admin",
+  supervisor: "Branch Supervisor",
+  attendant: "Laundry Attendant",
+};
+
+/** Roles saved before 2026-12-04 read as the new ones */
+export function roleFromFile(raw: unknown): Role {
+  if (raw === "manager") return "admin";
+  if (raw === "cashier") return "attendant";
+  return isRole(raw) ? raw : "attendant";
+}
+
+/** Super Admins work on every branch; the other roles have one home branch */
+export const hasHomeBranch = (role: Role) => role !== "admin";
+
+/**
+ * Whose card a branch's Staff page shows, and who may clock in there:
+ * Super Admins everywhere; others at their home branch; no home branch yet:
+ * every branch (until a Super Admin picks one).
+ */
+export const worksAt = (person: { role: Role; homeBranchId: number | null }, branchId: number): boolean =>
+  person.role === "admin" || person.homeBranchId === null || person.homeBranchId === branchId;
+
+/** "Ana works at RLC Tower 1. Clock in on a tablet there." (null = may clock in here) */
+export function clockInBranchProblem(
+  person: { name: string; role: Role; homeBranchId: number | null },
+  branchId: number,
+  branchName: (id: number) => string,
+): string | null {
+  if (worksAt(person, branchId)) return null;
+  return `${person.name} works at ${branchName(person.homeBranchId!)}. Clock in on a tablet there.`;
+}
 
 /** What every page and receipt needs to know about a staff member (never the PIN). */
 export type StaffMember = {
@@ -11,6 +52,8 @@ export type StaffMember = {
   name: string;
   role: Role;
   active: boolean;
+  /** Branch Supervisor / Laundry Attendant: their branch (null = not picked yet). Always null for Super Admin. */
+  homeBranchId: number | null;
 };
 
 /** Who did something, stored on sales, parked orders, refunds and cancels. */
@@ -34,7 +77,7 @@ export function staffNameProblem(name: string): string | null {
   return null;
 }
 
-export const isRole = (value: unknown): value is Role => value === "manager" || value === "cashier";
+export const isRole = (value: unknown): value is Role => value === "admin" || value === "supervisor" || value === "attendant";
 
 /**
  * A staff member plus their sign-in username. Only Settings gets this; pages

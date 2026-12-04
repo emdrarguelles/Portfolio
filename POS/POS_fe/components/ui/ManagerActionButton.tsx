@@ -25,7 +25,7 @@ type ManagerActionButtonProps = {
   description: React.ReactNode;
   reasonPlaceholder: string;
   confirmLabel: string;
-  /** Active managers who can approve */
+  /** Active people who can approve here (Super Admins, and roles ticked for it at this branch) */
   managers: StaffRef[];
   onConfirm: (reason: string, managerId: string, pin: string) => Promise<ManagerActionResult>;
   /** Extra fields shown above the reason */
@@ -81,11 +81,11 @@ export default function ManagerActionButton({
       return;
     }
     if (!managerId) {
-      setError("Pick the approving manager.");
+      setError("Pick who approves.");
       return;
     }
     if (!pin.trim()) {
-      setError("The manager needs to enter their PIN.");
+      setError("The person approving needs to enter their PIN.");
       return;
     }
     startTransition(async () => {
@@ -136,7 +136,7 @@ export default function ManagerActionButton({
             />
           </label>
           <label>
-            <span className={styles.label}>Approving manager</span>
+            <span className={styles.label}>Approved by</span>
             <select
               className={styles.pin}
               style={{ letterSpacing: 0 }}
@@ -146,7 +146,7 @@ export default function ManagerActionButton({
                 setError(null);
               }}
             >
-              <option value="">Pick a manager…</option>
+              <option value="">Pick who approves…</option>
               {managers.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -155,7 +155,7 @@ export default function ManagerActionButton({
             </select>
           </label>
           <label>
-            <span className={styles.label}>Manager&apos;s PIN</span>
+            <span className={styles.label}>Their PIN</span>
             <input
               type="password"
               className={styles.pin}

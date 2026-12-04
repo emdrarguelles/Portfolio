@@ -42,10 +42,10 @@ export default function FirstManagerForm() {
         });
       }}
     >
-      <h1 className={styles.title}>Create the first manager</h1>
+      <h1 className={styles.title}>Create the first Super Admin</h1>
       <p className={styles.hint}>
-        This shows only once. Managers can open everything and add the rest of the staff under
-        Settings.
+        This shows only once. A Super Admin can open everything and adds the rest of the staff
+        under Settings.
       </p>
       <label>
         <span className={styles.label}>Your name</span>

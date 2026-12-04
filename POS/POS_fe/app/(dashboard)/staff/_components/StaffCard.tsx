@@ -28,7 +28,10 @@ export default function StaffCard({ card, mode, readOnly, doneMessage, onPick, o
   const facts = (
     <>
       <span className={styles.cardName}>{card.name}</span>
-      <span className={styles.cardRole}>{ROLE_LABEL[card.role]}</span>
+      <span className={styles.cardRole}>
+        {ROLE_LABEL[card.role]}
+        {card.noHome && " · No home branch yet"}
+      </span>
       <span className={styles.cardHours}>
         {card.hours}
         {card.stillIn && <span className={styles.cardHoursNote}> so far</span>}

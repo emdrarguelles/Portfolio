@@ -3,7 +3,7 @@
 // linked, non-refunded sales. Cashiers still add and link customers at the
 // Register; this page is for looking after the list.
 import PageTitle from "@/components/header/PageTitle";
-import { requireManager } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { lastChange, listCustomersWithStats } from "@/lib/data/customers";
 import { formatDateTime } from "@/lib/date";
 import CustomersSheet, { type CustomerSheetRow } from "./_components/CustomersSheet";
@@ -11,7 +11,7 @@ import CustomersSheet, { type CustomerSheetRow } from "./_components/CustomersSh
 export const metadata = { title: "Customers" };
 
 export default async function CustomersPage() {
-  await requireManager();
+  await requirePermission("customers");
   const customers = await listCustomersWithStats();
   const last = lastChange(customers);
 

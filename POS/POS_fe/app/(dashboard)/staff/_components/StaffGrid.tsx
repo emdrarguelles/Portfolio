@@ -14,6 +14,8 @@ export type StaffCardData = {
   id: string;
   name: string;
   role: Role;
+  /** Branch Supervisor / Laundry Attendant without a home branch yet (shown on every branch) */
+  noHome: boolean;
   /** "8:02 AM" (or with the date if it was an earlier day); null = clocked out */
   inSince: string | null;
   /** Today's latest shift (or the open one), "Dec 3, 8:02 AM": null = not yet */
@@ -46,7 +48,7 @@ export default function StaffGrid({ cards, readOnly = false }: StaffGridProps) {
   if (cards.length === 0) {
     return (
       <p className={styles.empty}>
-        There are no staff yet. A manager adds them under Settings → Password &amp; PIN Codes.
+        There are no staff yet. A Super Admin adds them under Settings → Password &amp; PIN Codes.
       </p>
     );
   }

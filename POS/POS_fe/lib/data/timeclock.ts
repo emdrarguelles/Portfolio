@@ -7,6 +7,7 @@
 // record stays in the file (shown crossed out) and counts nowhere.
 // Records clocked in on days of a CLOSED pay period (Payroll → Cut-off)
 // can't be added, fixed or removed until a manager reopens that period.
+import { clockInBranchProblem } from "@/lib/staff-rules";
 import { randomBytes } from "node:crypto";
 import { fromShopDateTimeInput, getShopToday, toShopDateTimeInput } from "@/lib/date";
 import type { StaffMember, StaffRef } from "@/lib/staff-rules";
@@ -101,6 +102,8 @@ export async function clockInOut(
   /** This tablet's branch (saved on a clock-in) */
   branch: Pick<Branch, "id" | "name">,
   now: Date = new Date(),
+  /** Branch names for the "works at" message */
+  branchName: (id: number) => string = (id) => `branch ${id}`,
 ): Promise<ClockResult> {
   if (typeof staffId !== "string" || !isClockDirection(direction)) return { ok: false, error: "Tap your card and try again." };
 
@@ -110,6 +113,11 @@ export async function clockInOut(
   if (!person) return { ok: false, error: "Tap your card and try again." };
   const early = wrongDirection(direction, person.name, openShiftOf(before, staffId), now);
   if (early) return { ok: false, error: early };
+  // Clocking in only at their home branch (clocking out works anywhere, so nobody stays stuck clocked in)
+  if (direction === "in") {
+    const away = clockInBranchProblem(person, branch.id, branchName);
+    if (away) return { ok: false, error: away };
+  }
 
   // (checkStaffPin queues itself; it must not run inside another queued task)
   const check = await checkStaffPin(staffId, pin, now.getTime());

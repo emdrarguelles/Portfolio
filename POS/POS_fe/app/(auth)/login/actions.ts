@@ -47,7 +47,7 @@ export async function createFirstManagerAction(
   const result = await createFirstManager(name, username, p, new Date().toISOString());
   if (!result.ok) return result;
   await startSession(result.staff.id);
-  return { ok: true, home: HOME_FOR.manager };
+  return { ok: true, home: HOME_FOR.admin };
 }
 
 /** Ends the session and goes to the sign-in page. */

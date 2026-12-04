@@ -23,7 +23,7 @@ export const BRANCH_ADDRESS_LINES_MAX = 4;
 export const BRANCH_ADDRESS_LINE_MAX = 80;
 
 /** Shown wherever a tablet has no branch yet; the server refuses with it too */
-export const NO_BRANCH_ERROR = "Pick this tablet's branch first (a manager does this in Settings → Branches).";
+export const NO_BRANCH_ERROR = "Pick this tablet's branch first (a Super Admin does this in Settings → Branches).";
 
 const tidy = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
 
@@ -34,6 +34,26 @@ export const shownBranches = (branches: readonly Branch[]) => branches.filter((b
 export function branchFromId(branches: readonly Branch[], raw: unknown): Branch | null {
   const id = typeof raw === "number" ? raw : typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : NaN;
   return branches.find((b) => b.id === id && !b.hidden) ?? null;
+}
+
+/**
+ * A staff member's home branch from Settings → Password & PIN Codes. Super
+ * Admin: none. Branch Supervisor / Laundry Attendant: one shown branch
+ * (their current one is kept even if it was hidden since).
+ */
+export function pickHomeBranch(
+  isAdminRole: boolean,
+  raw: unknown,
+  branches: readonly Branch[],
+  currentHomeId: number | null = null,
+): { ok: true; id: number | null } | { ok: false; error: string } {
+  if (isAdminRole) return { ok: true, id: null };
+  if (raw === "" || raw === null || raw === undefined) {
+    return { ok: false, error: "Pick a home branch. Branch Supervisors and Laundry Attendants work at one branch." };
+  }
+  if (currentHomeId !== null && String(raw) === String(currentHomeId)) return { ok: true, id: currentHomeId };
+  const branch = branchFromId(branches, raw);
+  return branch ? { ok: true, id: branch.id } : { ok: false, error: "That branch is hidden or gone. Pick another home branch." };
 }
 
 /** A saved file → branches (anything unreadable dropped); null = use the starting list */

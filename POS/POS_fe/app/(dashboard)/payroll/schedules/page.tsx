@@ -4,13 +4,13 @@
 // (Holidays: /payroll/holidays, same data loader.)
 // Payroll (next step) reads these: Rest Day from the schedule, late minutes
 // from the start time, OT kind from the holiday type.
-import { requireManager } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import ScheduleManager from "../_components/ScheduleManager";
 import { loadScheduleData } from "../_components/load";
 
 export const metadata = { title: "Schedules" };
 
 export default async function SchedulesPage() {
-  await requireManager();
+  await requireAdmin();
   return <ScheduleManager data={await loadScheduleData()} part="schedules" />;
 }

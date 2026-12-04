@@ -1,10 +1,16 @@
-// /staff/records (server): Time Records, managers only. Shifts clocked in on
+// /staff/records (server): Time Records, for Super Admins and roles ticked
+// for it (Settings → Access Level). ?branch: Super Admin picks a branch or
+// All branches (then a Branch column); Branch Supervisor: home branch. Shifts clocked in on
 // the chosen days (?from=…&to=…, default today), plus anyone still clocked
 // in from an earlier day, so a forgotten clock-out always shows up. A
 // manager can fix a time or add a missing clock-out, add a record that was
 // never clocked, or remove a wrong one (kept, crossed out), with a reason.
+import BranchPicker from "@/components/filters/BranchPicker";
 import DateRangePicker from "@/components/filters/DateRangePicker";
-import { requireManager } from "@/lib/auth";
+import NoBranchNotice from "@/components/branch/NoBranchNotice";
+import { OLDEST_BRANCH_ID, branchViewLabel, branchViewOptions, inBranchView, picksBranch } from "@/lib/branch-view";
+import { readBranchView } from "@/lib/data/branches";
+import { requirePermission } from "@/lib/auth";
 import { listActiveStaff } from "@/lib/data/staff";
 import { listShiftsForRecords } from "@/lib/data/timeclock";
 import { formatDateTime, formatDuration, formatTime, getShopToday, toShopDateTimeInput } from "@/lib/date";
@@ -30,7 +36,7 @@ function editLine(edit: ShiftEdit): string {
 const noteLine = (note: ShiftNote, did: string) =>
   `${formatDateTime(note.at)}: ${note.by.name} ${did}. Reason: ${note.reason}`;
 
-function toRow(shift: Shift): TimeRecordRow {
+function toRow(shift: Shift): Omit<TimeRecordRow, "branch"> {
   const minutes = workedMinutes(shift);
   const sameDay = shift.clockOut && getShopToday(new Date(shift.clockOut)) === getShopToday(new Date(shift.clockIn));
   return {
@@ -48,20 +54,30 @@ function toRow(shift: Shift): TimeRecordRow {
 }
 
 export default async function TimeRecordsPage({ searchParams }: PageProps) {
-  await requireManager();
+  const me = await requirePermission("timeRecords");
   const now = new Date();
   const today = getShopToday(now);
-  const { from, to } = parseDateRange(await searchParams, today);
+  const raw = await searchParams;
+  const { from, to } = parseDateRange(raw, today);
+  // One branch, or "all" (Super Admin); Branch Supervisor: home branch; others: this tablet's branch
+  const shown = await readBranchView(raw.branch, me);
+  if (shown.view === null) return <NoBranchNotice isAdmin={false} what="Time Records" />;
+  const branch = shown.view;
   const [shifts, staff] = await Promise.all([listShiftsForRecords(from, to), listActiveStaff()]);
-  const rows = shifts.map(toRow);
+  const name = (id: number | undefined) => branchViewLabel(id ?? OLDEST_BRANCH_ID, shown.branches);
+  const rows = shifts.filter(inBranchView(branch)).map((s) => ({ ...toRow(s), branch: name(s.branchId) }));
 
   return (
     <>
       <div className={styles.toolbar}>
+        {picksBranch(me) && (
+          <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />
+        )}
         <DateRangePicker from={from} to={to} max={today} legend="Clocked in on" />
       </div>
       <TimeRecords
         rows={rows}
+        showBranch={branch === "all"}
         staff={staff.map((p) => ({ id: p.id, name: p.name }))}
         maxInput={toShopDateTimeInput(now.toISOString())}
       />

@@ -10,11 +10,12 @@
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
 import { approveByManager } from "@/lib/approvals";
-import { MANAGERS_ONLY_ERROR, SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
+import { NOT_TICKED_ERROR, SIGNED_OUT_ERROR, staffForAction, staffWithPermission } from "@/lib/auth";
 import { toPositiveInt } from "@/lib/cart";
 import { customerRef, type CustomerRef } from "@/lib/customers";
 import { addCustomer, getCustomer } from "@/lib/data/customers";
-import { linkWalkInSales, readSales, refundSale, unlinkWalkInSale, walkInLinkProblem } from "@/lib/data/sales";
+import { OLDEST_BRANCH_ID } from "@/lib/branch-view";
+import { getSale, linkWalkInSales, readSales, refundSale, unlinkWalkInSale, walkInLinkProblem } from "@/lib/data/sales";
 import { REFUND_REASON_MAX, REFUND_REASON_MIN } from "@/lib/transactions";
 
 export type RefundActionResult = { ok: true } | { ok: false; error: string };
@@ -36,8 +37,11 @@ export async function refundSaleAction(
     return { ok: false, error: `Keep the reason under ${REFUND_REASON_MAX} characters.` };
   }
 
+  const sale = await getSale(no);
+  if (!sale) return { ok: false, error: `Receipt No. ${no} was not found.` };
+
   // Checked after the reason, so a typo in the reason doesn't use up a PIN try
-  const approval = await approveByManager(managerId, pin);
+  const approval = await approveByManager(managerId, pin, sale.branchId ?? OLDEST_BRANCH_ID);
   if (!approval.ok) return approval;
 
   try {
@@ -79,8 +83,8 @@ const MAX_LINK = 200;
  * never leaves an unused customer behind. All or nothing.
  */
 export async function linkWalkInsAction(receiptNos: unknown, target: unknown): Promise<LinkActionResult> {
-  const me = await staffForAction("manager");
-  if (!me) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const me = await staffWithPermission("linkWalkIns");
+  if (!me) return { ok: false, error: NOT_TICKED_ERROR };
   if (!Array.isArray(receiptNos) || receiptNos.length > MAX_LINK) {
     return { ok: false, error: "Tick between 1 and 200 Walk-in sales." };
   }
@@ -115,8 +119,8 @@ export async function linkWalkInsAction(receiptNos: unknown, target: unknown): P
 
 /** Undo a later link: the sale goes back to Walk-in (recorded). Managers only. */
 export async function unlinkWalkInAction(receiptNo: unknown): Promise<LinkActionResult> {
-  const me = await staffForAction("manager");
-  if (!me) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const me = await staffWithPermission("linkWalkIns");
+  if (!me) return { ok: false, error: NOT_TICKED_ERROR };
   const no = toPositiveInt(receiptNo);
   if (!no) return { ok: false, error: "That receipt number isn't valid." };
   const result = await unlinkWalkInSale(no, { id: me.id, name: me.name });

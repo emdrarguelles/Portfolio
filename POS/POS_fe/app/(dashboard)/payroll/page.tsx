@@ -16,7 +16,7 @@
 // ?edit=cutoff is set (Edit Cut-off button at the right of the tab row, layout.tsx).
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { requireManager } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { closureHistory, loadCutoff, type CutoffPerson } from "@/lib/data/payroll";
 import { addDays, formatDateTime, formatDuration, formatLongDay, formatShortDateTime, formatShortDay, formatTime, getShopToday } from "@/lib/date";
 import type { RawSearchParams } from "@/lib/date-range";
@@ -99,7 +99,7 @@ function toDayRow(d: PayrollDay): DayRow {
 }
 
 export default async function PayrollPage({ searchParams }: PageProps) {
-  await requireManager();
+  await requireAdmin();
   const now = new Date();
   const today = getShopToday(now);
   const params = await searchParams;
@@ -217,7 +217,7 @@ export default async function PayrollPage({ searchParams }: PageProps) {
       />
 
       <p className={styles.hint}>
-        Worked out from clock-ins, schedules and holidays. Overtime counts only once a manager approves it in the day
+        Worked out from clock-ins, schedules and holidays. Overtime counts only once a Super Admin approves it in the day
         table below; Absent and On Leave are marked there too. Each change saves at once.
       </p>
 

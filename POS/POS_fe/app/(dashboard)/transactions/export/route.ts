@@ -6,7 +6,7 @@
 //
 // ("export" is a fixed folder name, so Next.js picks it before [period].)
 import type { NextRequest } from "next/server";
-import { staffForAction } from "@/lib/auth";
+import { NOT_TICKED_ERROR, staffWithPermission } from "@/lib/auth";
 import { inBranchView } from "@/lib/branch-view";
 import { readBranchView } from "@/lib/data/branches";
 import { getSalesInRange } from "@/lib/data/sales";
@@ -17,10 +17,9 @@ const TABS = ["details", "hourly", "daily", "monthly"] as const;
 type Tab = (typeof TABS)[number];
 
 export async function GET(request: NextRequest) {
-  // Managers only. A route has no layout around it, so it checks for itself.
-  if (!(await staffForAction("manager"))) {
-    return new Response("Sign in as a manager to download transactions.", { status: 403 });
-  }
+  // Super Admin, or a role ticked for it. A route has no layout around it, so it checks for itself.
+  const me = await staffWithPermission("transactionsCsv");
+  if (!me) return new Response(NOT_TICKED_ERROR, { status: 403 });
 
   const raw = Object.fromEntries(request.nextUrl.searchParams);
   const tab = raw.tab as Tab;
@@ -29,8 +28,9 @@ export async function GET(request: NextRequest) {
   }
 
   const filters = parseTransactionParams(raw);
-  // Same branch as the page (?branch=<id>|all; managers only here)
-  const branch = (await readBranchView(raw.branch, true)).view ?? "all";
+  // Same branch as the page (?branch=<id>|all for Super Admin; Branch Supervisor: home branch)
+  const branch = (await readBranchView(raw.branch, me)).view;
+  if (branch === null) return new Response("This tablet has no branch yet.", { status: 400 });
   const inRange = (await getSalesInRange(filters.from, filters.to)).filter(inBranchView(branch));
   const csv =
     tab === "details"

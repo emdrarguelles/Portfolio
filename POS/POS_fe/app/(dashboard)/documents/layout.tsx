@@ -2,10 +2,10 @@
 // cashiers; this checks too). No tabs: the page picks the document type
 // from a dropdown (developer, 2026-12-03). See page.tsx.
 import PageTitle from "@/components/header/PageTitle";
-import { requireManager } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function DocumentsLayout({ children }: { children: React.ReactNode }) {
-  await requireManager();
+  await requireAdmin();
   return (
     <>
       <PageTitle title="Documents" />

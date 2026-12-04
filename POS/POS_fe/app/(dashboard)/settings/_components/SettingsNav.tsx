@@ -28,6 +28,7 @@ const GROUPS = [
     title: "Security",
     links: [
       { label: "Password & PIN Codes", href: "/settings/password-pin" },
+      { label: "Access Level", href: "/settings/access-level" },
       { label: "Devices Used", href: "/settings/devices" },
     ],
   },

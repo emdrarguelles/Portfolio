@@ -171,7 +171,7 @@ export async function cancelParkedAction(
   if (why.length > 200) return { ok: false, error: "Keep the reason under 200 characters." };
 
   // Checked after the reason, so a typo in the reason doesn't use up a PIN try
-  const approval = await approveByManager(managerId, pin);
+  const approval = await approveByManager(managerId, pin, branch.id);
   if (!approval.ok) return approval;
 
   try {

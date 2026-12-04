@@ -5,7 +5,7 @@
 //
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
-import { MANAGERS_ONLY_ERROR, staffForAction } from "@/lib/auth";
+import { NOT_TICKED_ERROR, staffWithPermission } from "@/lib/auth";
 import type { CustomerChange } from "@/lib/customers";
 import { saveCustomerChanges, setCustomerArchived, setCustomerPrior } from "@/lib/data/customers";
 
@@ -17,8 +17,8 @@ const MAX_ROWS_PER_SAVE = 500;
 
 /** Save Changes: every changed or new row at once, all or nothing. */
 export async function saveCustomersAction(changes: unknown): Promise<SaveCustomersActionResult> {
-  const me = await staffForAction("manager");
-  if (!me) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const me = await staffWithPermission("customers");
+  if (!me) return { ok: false, error: NOT_TICKED_ERROR };
   if (!Array.isArray(changes)) return { ok: false, error: "The changes could not be read. Please try again." };
   if (changes.length === 0) return { ok: false, error: "There are no changes to save." };
   if (changes.length > MAX_ROWS_PER_SAVE) {
@@ -51,8 +51,8 @@ export async function saveCustomersAction(changes: unknown): Promise<SaveCustome
 
 /** Archive (true) or restore (false) one customer, straight away. */
 export async function archiveCustomerAction(id: unknown, archive: unknown): Promise<SaveCustomersActionResult> {
-  const me = await staffForAction("manager");
-  if (!me) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const me = await staffWithPermission("customers");
+  if (!me) return { ok: false, error: NOT_TICKED_ERROR };
   if (typeof archive !== "boolean") return { ok: false, error: "That change could not be read." };
   const result = await setCustomerArchived(id, archive, { id: me.id, name: me.name });
   if (!result.ok) return result;
@@ -70,8 +70,8 @@ export async function archiveCustomerAction(id: unknown, archive: unknown): Prom
  * spent, straight away. Orders / Total spent = these + this POS's sales.
  */
 export async function setPriorTotalsAction(id: unknown, orders: unknown, spent: unknown): Promise<SaveCustomersActionResult> {
-  const me = await staffForAction("manager");
-  if (!me) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const me = await staffWithPermission("customers");
+  if (!me) return { ok: false, error: NOT_TICKED_ERROR };
   const result = await setCustomerPrior(id, orders, spent, { id: me.id, name: me.name });
   if (!result.ok) return result;
   revalidatePath("/customers");

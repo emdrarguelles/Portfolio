@@ -74,7 +74,7 @@ export default function HeaderActions({ staff }: { staff: StaffMember }) {
                 <span className={styles.role}>{ROLE_LABEL[staff.role]}</span>
               </div>
             </div>
-            {staff.role === "manager" && (
+            {staff.role === "admin" && (
               <button
                 type="button"
                 role="menuitem"

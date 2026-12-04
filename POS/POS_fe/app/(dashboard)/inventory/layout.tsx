@@ -1,6 +1,6 @@
 // Inventory layout (server): title + tabs, then the tab's page.
 import PageTitle from "@/components/header/PageTitle";
-import { requireManager } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import TabNav from "@/components/ui/TabNav";
 
 const TABS = [
@@ -16,7 +16,7 @@ export default async function InventoryLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireManager();
+  await requirePermission("inventory");
   return (
     <>
       <PageTitle title="Inventory" />

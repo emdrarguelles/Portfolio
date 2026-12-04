@@ -4,7 +4,7 @@
 // this checks too). Rules: lib/branches.ts; store and cookie:
 // lib/data/branches.ts (data/branches.json).
 import { connection } from "next/server";
-import { requireManager } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { readBranchesFile, readTabletBranch } from "@/lib/data/branches";
 import { readBusinessDetails } from "@/lib/data/company";
 import { formatDateTime } from "@/lib/date";
@@ -14,7 +14,7 @@ export const metadata = { title: "Branches" };
 
 export default async function BranchesPage() {
   await connection();
-  await requireManager();
+  await requireAdmin();
   const [{ branches, history }, tablet, { details }] = await Promise.all([
     readBranchesFile(),
     readTabletBranch(),

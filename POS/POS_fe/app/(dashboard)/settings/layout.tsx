@@ -2,7 +2,7 @@
 // Managers only (cashiers are sent to the Register); each section that
 // reads or changes data checks again.
 import PageTitle from "@/components/header/PageTitle";
-import { requireManager } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import SettingsNav from "./_components/SettingsNav";
 import styles from "./_components/settings.module.css";
 
@@ -11,7 +11,7 @@ export default async function SettingsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireManager();
+  await requireAdmin();
   return (
     <>
       <PageTitle title="Settings" />

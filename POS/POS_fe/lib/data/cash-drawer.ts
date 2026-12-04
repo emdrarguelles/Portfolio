@@ -28,7 +28,7 @@ import { getShopToday, isValidDateString } from "@/lib/date";
 import type { StaffRef } from "@/lib/staff-rules";
 import { readSales, type Sale } from "./sales";
 import type { Branch } from "@/lib/branches";
-import { branchIdsFor, inBranchView, type BranchView } from "@/lib/branch-view";
+import { OLDEST_BRANCH_ID, branchIdsFor, inBranchView, type BranchView } from "@/lib/branch-view";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
 type DrawerFile = { entries: DrawerEntry[]; startingCash: StartingCashSet[] };
@@ -127,6 +127,12 @@ export function addEntry(
 }
 
 /** `approvedBy` = the manager whose PIN the Server Action already checked. */
+/** The branch an entry belongs to (older entries without one: branch 1), for PIN approval; null = not found */
+export async function entryBranchId(id: unknown): Promise<number | null> {
+  const entry = (await readDrawer()).entries.find((e) => e.id === id);
+  return entry ? (entry.branchId ?? OLDEST_BRANCH_ID) : null;
+}
+
 export function editEntry(
   id: unknown,
   input: EntryInput,

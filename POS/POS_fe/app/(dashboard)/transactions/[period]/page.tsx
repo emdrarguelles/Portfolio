@@ -3,11 +3,13 @@
 //
 // Hourly adds the same hour across every day in the range, like the
 // Dashboard chart. Refunded sales are left out of every total.
+import { can } from "@/lib/permissions";
+import { readGrants } from "@/lib/data/permissions";
 import { notFound } from "next/navigation";
 import BranchPicker from "@/components/filters/BranchPicker";
 import DateRangePicker from "@/components/filters/DateRangePicker";
 import NoBranchNotice from "@/components/branch/NoBranchNotice";
-import { branchViewOptions, inBranchView } from "@/lib/branch-view";
+import { branchViewOptions, inBranchView, picksBranch } from "@/lib/branch-view";
 import { readBranchView } from "@/lib/data/branches";
 import { requireStaff } from "@/lib/auth";
 import { getSalesInRange } from "@/lib/data/sales";
@@ -41,10 +43,9 @@ export default async function PeriodPage({ params, searchParams }: PageProps) {
   const today = getShopToday();
   const raw = await searchParams;
   const { from, to } = parseTransactionParams(raw, today);
-  const isManager = me.role === "manager";
-  // One branch, or "all" (managers); cashiers: this tablet's branch
-  const shown = await readBranchView(raw.branch, isManager);
-  if (shown.view === null) return <NoBranchNotice isManager={false} what="Transactions" />;
+  // One branch, or "all" (Super Admin); Branch Supervisor: home branch; others: this tablet's branch
+  const shown = await readBranchView(raw.branch, me);
+  if (shown.view === null) return <NoBranchNotice isAdmin={false} what="Transactions" />;
   const branch = shown.view;
   const summary = summarizeSales((await getSalesInRange(from, to)).filter(inBranchView(branch)), view);
 
@@ -52,10 +53,10 @@ export default async function PeriodPage({ params, searchParams }: PageProps) {
     <>
       <div className={styles.toolbar}>
         <div className={styles.filters}>
-          {isManager && <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />}
+          {picksBranch(me) && <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />}
           <DateRangePicker from={from} to={to} max={today} />
         </div>
-        {isManager && <DownloadButton tab={view} branch={String(branch)} filters={{ from, to }} />}
+        {can(me, await readGrants(), "transactionsCsv") && <DownloadButton tab={view} branch={String(branch)} filters={{ from, to }} />}
       </div>
       <SummaryTable view={view} rows={summary.rows} total={summary.total} />
     </>

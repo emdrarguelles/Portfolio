@@ -8,7 +8,7 @@
 import { Suspense } from "react";
 import PageTitle from "@/components/header/PageTitle";
 import TabNav from "@/components/ui/TabNav";
-import { requireManager } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import EditCutoffButton from "./_components/EditCutoffButton";
 
 const TABS = [
@@ -19,7 +19,7 @@ const TABS = [
 ];
 
 export default async function PayrollLayout({ children }: { children: React.ReactNode }) {
-  await requireManager();
+  await requireAdmin();
   return (
     <>
       <PageTitle title="Payroll" />

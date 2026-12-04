@@ -2,7 +2,7 @@
 // TimeRecords (client): the shifts table on Staff → Time Records (managers).
 // - "Add time record" (above the table): a record that was never clocked,
 //   e.g. the tablet was off. Person, clock in, clock out and a reason; the
-//   row then shows "Added by manager" with who, when and why.
+//   row then shows "Added, not clocked" with who, when and why.
 // - "Fix times" opens a form under the row: change the clock-in or
 //   clock-out, or add a missing clock-out.
 // - "Remove" asks for a reason. The record stays listed, crossed out, with
@@ -19,6 +19,8 @@ import styles from "./staff.module.css";
 export type TimeRecordRow = {
   id: string;
   name: string;
+  /** The branch it was clocked in at */
+  branch: string;
   /** Display text, Manila time */
   clockIn: string;
   /** null = still clocked in */
@@ -39,6 +41,8 @@ export type TimeRecordRow = {
 
 type TimeRecordsProps = {
   rows: TimeRecordRow[];
+  /** All branches: a Branch column */
+  showBranch: boolean;
   /** Active staff, for "Add time record" */
   staff: { id: string; name: string }[];
   maxInput: string;
@@ -46,7 +50,7 @@ type TimeRecordsProps = {
 
 type Open = { id: string; kind: "fix" | "remove" } | null;
 
-export default function TimeRecords({ rows, staff, maxInput }: TimeRecordsProps) {
+export default function TimeRecords({ rows, staff, maxInput, showBranch }: TimeRecordsProps) {
   const [open, setOpen] = useState<Open>(null);
   const [adding, setAdding] = useState(false);
   const [person, setPerson] = useState("");
@@ -161,7 +165,7 @@ export default function TimeRecords({ rows, staff, maxInput }: TimeRecordsProps)
           }}
         >
           <p className={styles.formTitle}>
-            Add a time record that wasn&apos;t clocked. It will be marked &quot;Added by manager&quot;.
+            Add a time record that wasn&apos;t clocked. It will be marked &quot;Added, not clocked&quot;.
           </p>
           <label>
             <span className={styles.label}>Staff</span>
@@ -195,6 +199,7 @@ export default function TimeRecords({ rows, staff, maxInput }: TimeRecordsProps)
             <thead>
               <tr>
                 <th>Staff</th>
+                {showBranch && <th>Branch</th>}
                 <th>Clock in</th>
                 <th>Clock out</th>
                 <th>Hours worked</th>
@@ -212,7 +217,7 @@ export default function TimeRecords({ rows, staff, maxInput }: TimeRecordsProps)
                     <tr className={gone ? styles.removedRow : undefined}>
                       <td>
                         <span className={styles.recordName}>{row.name}</span>
-                        {row.added && <span className={styles.changedTag}>Added by manager</span>}
+                        {row.added && <span className={styles.changedTag}>Added, not clocked</span>}
                         {row.history.length > 0 && <span className={styles.changedTag}>Changed</span>}
                         {gone && <span className={styles.removedTag}>Removed</span>}
                         {(row.added || row.history.length > 0 || gone) && (
@@ -225,6 +230,7 @@ export default function TimeRecords({ rows, staff, maxInput }: TimeRecordsProps)
                           </ul>
                         )}
                       </td>
+                      {showBranch && <td>{row.branch}</td>}
                       <td className={styles.recordTime}>{row.clockIn}</td>
                       <td className={styles.recordTime}>
                         {row.clockOut ?? (gone ? "—" : <span className={styles.open}>Still clocked in</span>)}
@@ -245,7 +251,7 @@ export default function TimeRecords({ rows, staff, maxInput }: TimeRecordsProps)
                     </tr>
                     {editing === "fix" && (
                       <tr className={styles.editRow}>
-                        <td colSpan={5}>
+                        <td colSpan={showBranch ? 6 : 5}>
                           <form
                             className={styles.editForm}
                             onSubmit={(e) => {
@@ -271,7 +277,7 @@ export default function TimeRecords({ rows, staff, maxInput }: TimeRecordsProps)
                     )}
                     {editing === "remove" && (
                       <tr className={styles.editRow}>
-                        <td colSpan={5}>
+                        <td colSpan={showBranch ? 6 : 5}>
                           <form
                             className={styles.editForm}
                             onSubmit={(e) => {

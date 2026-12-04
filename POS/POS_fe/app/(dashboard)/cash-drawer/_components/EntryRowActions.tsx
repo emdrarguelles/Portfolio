@@ -24,7 +24,7 @@ export default function EntryRowActions({ row, managers }: { row: EntryRow; mana
         variant="plain"
         label="Edit"
         title={isExpense ? "Edit expense" : "Edit cash added"}
-        description={<>Change {what}. A manager approves; the old values and the reason are kept.</>}
+        description={<>Change {what}. Someone allowed to approve enters their PIN; the old values and the reason are kept.</>}
         reasonPlaceholder="e.g. Typed the wrong amount"
         confirmLabel="Save change"
         managers={managers}
