@@ -7,6 +7,9 @@
 // keepParams: URL params to carry over when switching tabs, e.g. ["from",
 // "to"] so Transactions keeps the chosen dates. Only sections that pass it
 // read the URL (useSearchParams), so the others can stay static pages.
+//
+// action (optional): shown at the right end of the tab row, level with the
+// tabs (e.g. Payroll's Edit Cut-off button).
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import styles from "./TabNav.module.css";
@@ -19,17 +22,18 @@ export type Tab = {
 type TabNavProps = {
   tabs: Tab[];
   keepParams?: string[];
+  action?: React.ReactNode;
 };
 
-export default function TabNav({ tabs, keepParams }: TabNavProps) {
+export default function TabNav({ tabs, keepParams, action }: TabNavProps) {
   return keepParams?.length ? (
-    <TabsKeepingParams tabs={tabs} keepParams={keepParams} />
+    <TabsKeepingParams tabs={tabs} keepParams={keepParams} action={action} />
   ) : (
-    <TabLinks tabs={tabs} query="" />
+    <TabLinks tabs={tabs} query="" action={action} />
   );
 }
 
-function TabsKeepingParams({ tabs, keepParams }: { tabs: Tab[]; keepParams: string[] }) {
+function TabsKeepingParams({ tabs, keepParams, action }: { tabs: Tab[]; keepParams: string[]; action?: React.ReactNode }) {
   const searchParams = useSearchParams();
   const kept = new URLSearchParams();
   for (const key of keepParams) {
@@ -37,10 +41,10 @@ function TabsKeepingParams({ tabs, keepParams }: { tabs: Tab[]; keepParams: stri
     if (value) kept.set(key, value);
   }
   const query = kept.toString();
-  return <TabLinks tabs={tabs} query={query ? `?${query}` : ""} />;
+  return <TabLinks tabs={tabs} query={query ? `?${query}` : ""} action={action} />;
 }
 
-function TabLinks({ tabs, query }: { tabs: Tab[]; query: string }) {
+function TabLinks({ tabs, query, action }: { tabs: Tab[]; query: string; action?: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
@@ -58,6 +62,7 @@ function TabLinks({ tabs, query }: { tabs: Tab[]; query: string }) {
           </Link>
         );
       })}
+      {action && <div className={styles.action}>{action}</div>}
     </nav>
   );
 }

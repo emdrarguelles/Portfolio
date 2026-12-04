@@ -4,9 +4,12 @@
 //   Pay info  — full name, position, monthly rate, SSS / PhilHealth / Pag-IBIG (P5a)
 //   Schedules — usual week + changed days
 //   Holidays  — Regular / Special list (paste or screenshot import)
+// The Edit Cut-off button (Cut-off tab only) sits at the right end of the tab row.
+import { Suspense } from "react";
 import PageTitle from "@/components/header/PageTitle";
 import TabNav from "@/components/ui/TabNav";
 import { requireManager } from "@/lib/auth";
+import EditCutoffButton from "./_components/EditCutoffButton";
 
 const TABS = [
   { label: "Cut-off", href: "/payroll" },
@@ -20,7 +23,14 @@ export default async function PayrollLayout({ children }: { children: React.Reac
   return (
     <>
       <PageTitle title="Payroll" />
-      <TabNav tabs={TABS} />
+      <TabNav
+        tabs={TABS}
+        action={
+          <Suspense fallback={null}>
+            <EditCutoffButton />
+          </Suspense>
+        }
+      />
       {children}
     </>
   );

@@ -6,7 +6,8 @@
 //
 // - daily = monthly × 12 ÷ 313 (exact, not the rounded figure on Pay info);
 //   hourly = daily ÷ 8
-// - Bi-Monthly Basic Pay = monthly ÷ 2
+// - Bi-Monthly Basic Pay = monthly ÷ 2; a monthly cut-off (2026-12-04,
+//   Edit Cut-off): "Monthly Basic Pay" = the monthly rate (`perMonth`)
 // - Overtime (APPROVED hours only) = hourly × rate × hours, rate by day kind:
 //   normal 1.25 · regular 2 × 1.3 · special 1.3 × 1.3 · rest 1.3 × 1.3 ·
 //   rest + special 1.5 × 1.3 · rest + regular 2 × 1.3 × 1.3
@@ -16,6 +17,7 @@
 //   (the basic is taken to cover 100%): rest 0.3 · rest + special 0.5 ·
 //   rest + regular 1.6 × daily. Those days get no Holiday Pay on top.
 // - SSS / PhilHealth / Pag-IBIG = half the monthly amount each cut-off
+//   (monthly cut-off: the whole amount)
 // - Absences = daily × Absent days (On Leave is paid: not deducted)
 // - Tardiness = monthly × 12 ÷ 313 ÷ 480 × late minutes
 // - Each line is rounded to centavos; totals add the rounded lines;
@@ -24,11 +26,10 @@
 // P5c (payslip, sample_payslip2): Rest Day Pay prints INSIDE Overtime
 // (`overtimeWithRest`); the manager types four amounts per person per
 // cut-off (Other Earnings: Allowance, Incentives, Misc.; Deductions: Misc.),
-// which count in the totals; the pay date is the 15th (26–10 cut-off) or
-// the 30th (11–25; February: its last day).
-import { addDays } from "./date";
+// which count in the totals. The pay date comes with the cut-off
+// (lib/cutoff-settings.ts; the shop's: 15th for 26–10, 30th for 11–25).
 import { readMoney, WORK_DAYS_A_YEAR, type PayFields } from "./pay-info";
-import type { Cutoff, DayKind, PayrollDay } from "./payroll";
+import type { DayKind, PayrollDay } from "./payroll";
 
 /** The four amounts typed on a payslip (Other Earnings + deduction Misc.) */
 export type PayExtras = {
@@ -60,14 +61,9 @@ export function checkExtraAmount(field: unknown, raw: unknown): { ok: true; fiel
   return { ok: true, field: field as keyof PayExtras, amount: centavos(amount) };
 }
 
-/** Pay date for a cut-off: 26–10 → the 15th; 11–25 → the 30th (February: last day). */
-export function payDate(cutoff: Cutoff): string {
-  const month = cutoff.to.slice(0, 7);
-  if (cutoff.to.endsWith("-10")) return `${month}-15`;
-  const nextFirst = addDays(`${month}-28`, 4).slice(0, 7) + "-01";
-  const lastDay = addDays(nextFirst, -1);
-  return Number(lastDay.slice(8)) >= 30 ? `${month}-30` : lastDay;
-}
+/** The payslip's Basic pay line: "Bi-Monthly Basic Pay" or "Monthly Basic Pay" */
+export const basicPayLabel = (perMonth: 1 | 2 | undefined) =>
+  perMonth === 1 ? "Monthly Basic Pay" : "Bi-Monthly Basic Pay";
 
 export const OT_RATE: Record<DayKind, number> = {
   normal: 1.25,
@@ -97,6 +93,8 @@ export function centavos(amount: number): number {
 const sum = (values: number[]) => centavos(values.reduce((t, v) => t + v, 0));
 
 export type PayslipNumbers = {
+  /** Cut-offs a month (2 = Bi-Monthly Basic Pay) */
+  perMonth: 1 | 2;
   monthly: number;
   /** Exact (not rounded): used in every formula */
   daily: number;
@@ -132,7 +130,13 @@ export type PayslipNumbers = {
 
 const isRest = (k: DayKind): k is RestKind => k === "rest" || k === "rest_special" || k === "rest_regular";
 
-export function payslipNumbers(days: PayrollDay[], pay: PayFields, extras: PayExtras = NO_EXTRAS): PayslipNumbers {
+export function payslipNumbers(
+  days: PayrollDay[],
+  pay: PayFields,
+  extras: PayExtras = NO_EXTRAS,
+  /** Cut-offs a month: 2 = twice a month (÷ 2), 1 = monthly */
+  perMonth: 1 | 2 = 2,
+): PayslipNumbers {
   const monthly = pay.monthlyRate;
   const daily = (monthly * 12) / WORK_DAYS_A_YEAR;
   const hourly = daily / 8;
@@ -154,7 +158,7 @@ export function payslipNumbers(days: PayrollDay[], pay: PayFields, extras: PayEx
     else if (d.kind === "special") holidaySpecialDays++;
   }
 
-  const basic = centavos(monthly / 2);
+  const basic = centavos(monthly / perMonth);
   const overtime = centavos(
     (Object.entries(otHours) as [DayKind, number][]).reduce((t, [kind, h]) => t + hourly * OT_RATE[kind] * h, 0),
   );
@@ -174,14 +178,15 @@ export function payslipNumbers(days: PayrollDay[], pay: PayFields, extras: PayEx
     extras.miscEarning,
   ]);
 
-  const sss = centavos(pay.sss / 2);
-  const philhealth = centavos(pay.philhealth / 2);
-  const pagibig = centavos(pay.pagibig / 2);
+  const sss = centavos(pay.sss / perMonth);
+  const philhealth = centavos(pay.philhealth / perMonth);
+  const pagibig = centavos(pay.pagibig / perMonth);
   const absences = centavos(daily * absentDays);
   const tardiness = centavos(((monthly * 12) / WORK_DAYS_A_YEAR / DAY_MINUTES) * lateMinutes);
   const totalDeductions = sum([sss, philhealth, pagibig, absences, tardiness, extras.miscDeduction]);
 
   return {
+    perMonth,
     monthly,
     daily,
     hourly,

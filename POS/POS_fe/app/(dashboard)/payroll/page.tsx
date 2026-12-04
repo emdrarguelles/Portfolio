@@ -11,11 +11,14 @@
 // A closed cut-off uses the pay info and typed amounts saved when it closed.
 // A cut-off picked in someone's last payslip (Documents → Last Payslip) can't
 // print that person's payslip here (no double pay).
+// 2026-12-04: cut-off dates and pay dates come from the setting
+// (lib/cutoff-settings.ts), edited in the EditCutoff panel, shown while
+// ?edit=cutoff is set (Edit Cut-off button at the right of the tab row, layout.tsx).
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireManager } from "@/lib/auth";
 import { closureHistory, loadCutoff, type CutoffPerson } from "@/lib/data/payroll";
-import { formatDateTime, formatDuration, formatLongDay, formatShortDateTime, formatShortDay, formatTime, getShopToday } from "@/lib/date";
+import { addDays, formatDateTime, formatDuration, formatLongDay, formatShortDateTime, formatShortDay, formatTime, getShopToday } from "@/lib/date";
 import type { RawSearchParams } from "@/lib/date-range";
 import {
   ATTENDANCE_LABEL,
@@ -23,10 +26,6 @@ import {
   DAY_KINDS,
   GRACE_MINUTES,
   closeProblem,
-  cutoffFor,
-  nextCutoff,
-  pickCutoff,
-  previousCutoff,
   weekdayShort,
   type Cutoff,
   type PayrollDay,
@@ -41,7 +40,11 @@ import type { PayslipData } from "./_components/PayslipDialog";
 import { readCompany } from "@/lib/data/company";
 import { readDocuments } from "@/lib/data/documents";
 import { paidInFinalPay } from "@/lib/documents";
-import { NO_EXTRAS, payDate, payslipNumbers } from "@/lib/payslip";
+import { NO_EXTRAS, payslipNumbers } from "@/lib/payslip";
+import { cutoffFor, describePattern, nextCutoff, pickCutoff, previousCutoff, ruleOn, START_AHEAD_DAYS } from "@/lib/cutoff-settings";
+import { readCutoffSettings } from "@/lib/data/cutoff-settings";
+import EditCutoff from "./_components/EditCutoff";
+import { EDIT_PARAM, EDIT_VALUE } from "./_components/edit-param";
 import styles from "./_components/cutoff.module.css";
 
 export const metadata = { title: "Payroll" };
@@ -100,8 +103,10 @@ export default async function PayrollPage({ searchParams }: PageProps) {
   const now = new Date();
   const today = getShopToday(now);
   const params = await searchParams;
-  const cutoff = pickCutoff(params.from, today);
-  const isCurrent = cutoff.from === cutoffFor(today).from;
+  const settings = await readCutoffSettings(now);
+  const rules = settings.rules;
+  const cutoff = pickCutoff(params.from, today, rules);
+  const isCurrent = cutoff.from === cutoffFor(today, rules).from;
   const [{ people, closed, pay, paySaved, extras }, history, company, documents] = await Promise.all([
     loadCutoff(cutoff, now),
     closureHistory(cutoff.from),
@@ -146,10 +151,10 @@ export default async function PayrollPage({ searchParams }: PageProps) {
           inFinalPay: inFinalPay.has(p.id),
           fullName: fields.fullName,
           position: fields.position,
-          payDate: formatLongDay(payDate(cutoff)),
+          payDate: formatLongDay(closed?.payDate ?? cutoff.payDate),
           cutoffText,
           notMarked: p.summary.notMarked,
-          numbers: payslipNumbers(p.days, fields, extras[p.id] ?? NO_EXTRAS),
+          numbers: payslipNumbers(p.days, fields, extras[p.id] ?? NO_EXTRAS, closed ? (closed.perMonth ?? 2) : cutoff.perMonth),
         },
       ];
     }),
@@ -160,8 +165,26 @@ export default async function PayrollPage({ searchParams }: PageProps) {
 
   return (
     <div className={styles.page}>
+      {params[EDIT_PARAM] === EDIT_VALUE && (
+        <EditCutoff
+          rules={rules}
+          closeHref={href(cutoff, chosen?.id)}
+          current={ruleOn(today, rules)}
+          currentText={describePattern(ruleOn(today, rules))}
+          upcoming={rules
+            .filter((r) => r.startsOn > today)
+            .map((r) => `From ${formatLongDay(r.startsOn)}: ${describePattern(r)}.`)}
+          history={settings.history
+            .slice()
+            .reverse()
+            .map((h) => ({ head: `${formatDateTime(h.at)} by ${h.by.name}`, lines: h.changes }))}
+          earliest={settings.earliest}
+          latest={addDays(today, START_AHEAD_DAYS)}
+        />
+      )}
+
       <nav className={styles.picker} aria-label="Pick a cut-off">
-        <Link className={styles.arrow} href={href(previousCutoff(cutoff), chosen?.id)} aria-label="Earlier cut-off">
+        <Link className={styles.arrow} href={href(previousCutoff(cutoff, rules), chosen?.id)} aria-label="Earlier cut-off">
           <ChevronLeft size={18} aria-hidden="true" />
         </Link>
         <span className={styles.pickerLabel}>
@@ -173,7 +196,7 @@ export default async function PayrollPage({ searchParams }: PageProps) {
             <ChevronRight size={18} />
           </span>
         ) : (
-          <Link className={styles.arrow} href={href(nextCutoff(cutoff), chosen?.id)} aria-label="Later cut-off">
+          <Link className={styles.arrow} href={href(nextCutoff(cutoff, rules), chosen?.id)} aria-label="Later cut-off">
             <ChevronRight size={18} aria-hidden="true" />
           </Link>
         )}

@@ -533,3 +533,64 @@ tr.restRow td {
   outline-offset: 2px;
 }
 
+
+/* ----- Edit Cut-off (2026-12-04): setting line, button on the right, panel ----- */
+
+.cutoffSetting {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+/* The "Cut-off: …" line. Not .closeText: its flex-basis would be a 320px
+   height in this column, leaving a big gap above the options. */
+.cutoffLine {
+  margin: 0;
+  font-size: 14px;
+  color: var(--brand-navy);
+}
+
+.cutoffForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.cutoffGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px 16px;
+}
+
+.cutoffButtons {
+  display: flex;
+  gap: 10px;
+}
+
+.historyToggle {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.historyToggle:focus-visible {
+  outline: 3px solid var(--brand-sky);
+  outline-offset: 2px;
+}
+
+/* Edit Cut-off is a link (it sets ?edit=cutoff) drawn as a button */
+.buttonLink {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

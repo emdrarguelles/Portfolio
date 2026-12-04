@@ -4,9 +4,23 @@
   margin-bottom: 20px;
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
+  /* overflow-x makes y scrollable too; the tabs' -1px margin (underline on
+     the bar's line) spills 1px, which showed an up / down scroll bar */
+  overflow-y: hidden;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  /* room for the button's focus ring (the row clips what spills out) */
+  padding: 5px 5px 5px 16px;
 }
 
 .tab {
+  /* label centred when an action makes the row taller */
+  display: flex;
+  align-items: center;
   padding: 10px 16px;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;

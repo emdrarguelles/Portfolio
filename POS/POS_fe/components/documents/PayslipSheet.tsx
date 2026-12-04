@@ -8,6 +8,7 @@ import Image from "next/image";
 import type { Company } from "@/lib/company";
 import type { DocPayslipNumbers } from "@/lib/documents";
 import { formatPeso } from "@/lib/format";
+import { basicPayLabel } from "@/lib/payslip";
 import styles from "./documents.module.css";
 
 /** One printed row: earning label, earning amount, deduction label, deduction amount */
@@ -155,7 +156,7 @@ export default function PayslipSheet(props: PayslipSheetProps) {
 export function docPayslipRows(n: DocPayslipNumbers): SheetRow[] {
   const peso = formatPeso;
   const earnings: [React.ReactNode, React.ReactNode][] = [
-    ["Bi-Monthly Basic Pay", peso(n.basic)],
+    [basicPayLabel(n.perMonth), peso(n.basic)],
     ["Overtime", peso(n.overtime)],
     ["Holiday Pay", ""],
     [<Indent key="r">Regular</Indent>, peso(n.holidayRegular)],

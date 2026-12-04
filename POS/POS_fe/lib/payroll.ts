@@ -2,7 +2,8 @@
 // their own. lib/data/payroll.ts feeds them the saved records.
 //
 // Locked with the developer (2026-12-03), matching their spreadsheets:
-// - Cut-offs run 11–25 and 26–10 (the 26–10 one crosses into next month).
+// - Cut-off dates come from the setting in lib/cutoff-settings.ts (the
+//   shop's own: 11–25 and 26–10; Payroll → Cut-off → Edit Cut-off, 2026-12-04).
 // - A shift counts on the day it was clocked in (Manila). With several
 //   shifts in a day, In = the first clock-in and Out = the last clock-out.
 //   Removed records never count (liveShifts).
@@ -37,35 +38,8 @@ export const OT_AFTER_MINUTES = 9 * 60;
 
 export type Cutoff = { from: string; to: string };
 
-const ymd = (y: number, m: number, d: number) =>
-  `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-
-/** The cut-off a date falls in: 11–25, or 26 to the 10th of next month. */
-export function cutoffFor(date: string): Cutoff {
-  const [y, m, d] = date.split("-").map(Number);
-  if (d >= 11 && d <= 25) return { from: ymd(y, m, 11), to: ymd(y, m, 25) };
-  if (d >= 26) {
-    const next = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 };
-    return { from: ymd(y, m, 26), to: ymd(next.y, next.m, 10) };
-  }
-  const prev = m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 };
-  return { from: ymd(prev.y, prev.m, 26), to: ymd(y, m, 10) };
-}
-
-export const previousCutoff = (c: Cutoff) => cutoffFor(addDays(c.from, -1));
-export const nextCutoff = (c: Cutoff) => cutoffFor(addDays(c.to, 1));
-
-/**
- * ?from=… → a cut-off. Must be the first day of a cut-off and not after the
- * one containing today; anything else means the current cut-off.
- */
-export function pickCutoff(rawFrom: unknown, today: string): Cutoff {
-  const current = cutoffFor(today);
-  if (typeof rawFrom !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(rawFrom)) return current;
-  if (Number.isNaN(Date.parse(`${rawFrom}T00:00:00Z`))) return current;
-  const picked = cutoffFor(rawFrom);
-  return picked.from === rawFrom && picked.from <= current.from ? picked : current;
-}
+// The cut-off for a date, the arrows and ?from=… are in lib/cutoff-settings.ts
+// (cutoffFor, previousCutoff, nextCutoff, pickCutoff): they need the setting.
 
 // ---------- One day ----------
 
@@ -319,6 +293,10 @@ export type ClosedCutoff = {
   pay?: Record<string, PayFields>;
   /** The typed payslip amounts when it was closed (staff id → amounts; P5c) */
   extras?: Record<string, PayExtras>;
+  /** Pay date when it was closed (2026-12-04); missing = worked out from the setting */
+  payDate?: string;
+  /** Cut-offs a month when it was closed: 2 = Basic is monthly ÷ 2; missing = 2 */
+  perMonth?: 1 | 2;
   /** Set when a manager reopened it; the copy then no longer applies */
   reopened?: Stamp & { reason: string };
 };
@@ -365,7 +343,15 @@ export function activeClosure(closures: ClosedCutoff[], from: string): ClosedCut
   return last && !last.reopened ? last : null;
 }
 
-/** Is `date` inside a closed cut-off? Returns that cut-off, or null. */
+/**
+ * Is `date` inside a closed cut-off? Returns that cut-off, or null. Uses each
+ * closure's own saved dates, so a later change to the cut-off setting never
+ * unlocks (or locks) a day.
+ */
 export function closedCutoffOn(closures: ClosedCutoff[], date: string): ClosedCutoff | null {
-  return activeClosure(closures, cutoffFor(date).from);
+  for (const from of new Set(closures.filter((c) => c.from <= date && date <= c.to).map((c) => c.from))) {
+    const active = activeClosure(closures, from);
+    if (active && active.from <= date && date <= active.to) return active;
+  }
+  return null;
 }

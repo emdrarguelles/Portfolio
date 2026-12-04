@@ -120,6 +120,8 @@ export type OtherLine = { label: string; amount: number };
 
 /** Everything the shared payslip sheet prints */
 export type DocPayslipNumbers = {
+  /** Cut-offs a month of the copied cut-off (labels Basic pay); missing = 2 */
+  perMonth?: 1 | 2;
   basic: number;
   overtime: number;
   holidayRegular: number;
@@ -174,6 +176,7 @@ export function finalPayNumbers(
     other.push({ label: `${doc.silDays} ${doc.silDays === 1 ? "day" : "days"} SIL`, amount: silAmount(doc.silDays, silMonthly) });
   }
   return finish({
+    perMonth: cutoff?.perMonth,
     basic: cutoff?.basic ?? 0,
     overtime: cutoff?.overtimeWithRest ?? 0,
     holidayRegular: cutoff?.holidayRegular ?? 0,
@@ -252,5 +255,5 @@ export function cutoffSlip(
   const pay = closure.pay?.[staffId] ?? currentPay;
   if (!person || !pay) return null;
   const extras = closure.extras ? (closure.extras[staffId] ?? NO_EXTRAS) : (liveExtras ?? NO_EXTRAS);
-  return { numbers: payslipNumbers(person.days, pay, extras), pay };
+  return { numbers: payslipNumbers(person.days, pay, extras, closure.perMonth ?? 2), pay };
 }

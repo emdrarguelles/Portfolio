@@ -6,6 +6,7 @@
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
 import { MANAGERS_ONLY_ERROR, staffForAction } from "@/lib/auth";
+import { saveCutoffSetting } from "@/lib/data/cutoff-settings";
 import { savePayInfo } from "@/lib/data/pay-info";
 import { approveOt, closeCutoff, markDay, reopenCutoff, saveExtra } from "@/lib/data/payroll";
 import { addHoliday, addHolidays, removeDayChange, removeHoliday, saveUsualWeek, setDayChange } from "@/lib/data/schedule";
@@ -126,6 +127,15 @@ export async function saveExtraAction(staffId: unknown, from: unknown, field: un
   const manager = await staffForAction("manager");
   if (!manager) return { ok: false, error: MANAGERS_ONLY_ERROR };
   const result = await saveExtra(staffId, from, field, raw, { id: manager.id, name: manager.name });
+  if (result.ok) refresh();
+  return result;
+}
+
+/** Edit Cut-off: a new cut-off pattern from a start date (2026-12-04). */
+export async function saveCutoffAction(draft: unknown): Promise<PayrollActionResult> {
+  const by = await me();
+  if (!by) return { ok: false, error: MANAGERS_ONLY_ERROR };
+  const result = await saveCutoffSetting(draft, by);
   if (result.ok) refresh();
   return result;
 }

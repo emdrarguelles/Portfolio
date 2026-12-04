@@ -21,7 +21,7 @@ import styles from "@/components/documents/documents.module.css";
 import type { Company } from "@/lib/company";
 import { formatPeso } from "@/lib/format";
 import { moneyTyping } from "@/lib/pay-info";
-import { EXTRA_LABEL, type PayExtras, type PayslipNumbers } from "@/lib/payslip";
+import { basicPayLabel, EXTRA_LABEL, type PayExtras, type PayslipNumbers } from "@/lib/payslip";
 import { saveExtraAction } from "../actions";
 
 export type PayslipData = {
@@ -100,7 +100,7 @@ export default function PayslipDialog({ data, company, printNow, onClose }: Pays
 
   // Earnings and deductions side by side, row by row (like the sample)
   const rows: SheetRow[] = [
-    ["Bi-Monthly Basic Pay", formatPeso(n.basic), "SSS", formatPeso(n.sss)],
+    [basicPayLabel(n.perMonth), formatPeso(n.basic), "SSS", formatPeso(n.sss)],
     ["Overtime", formatPeso(n.overtimeWithRest), "PAGIBIG", formatPeso(n.pagibig)],
     ["Holiday Pay", "", "PHILHEALTH", formatPeso(n.philhealth)],
     [<Indent key="r">Regular</Indent>, formatPeso(n.holidayRegular), "", ""],
