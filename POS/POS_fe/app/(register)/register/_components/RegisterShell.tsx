@@ -27,8 +27,12 @@ type RegisterShellProps = {
   /** The other active staff, to hand over to with Switch */
   switchStaff: StaffMember[];
   lastReceiptNo: number | null;
-  /** Unpaid parked orders, for the Saved Park panel */
+  /** Unpaid parked orders, for the Saved Park panel (managers: every branch's) */
   openParked: ParkedOrder[];
+  /** This tablet's branch: its orders can be opened and cancelled */
+  tabletBranchId: number;
+  /** Managers: the Saved Park branch choice; null = cashiers (this branch only) */
+  parkBranchOptions: { value: string; label: string }[] | null;
   /** Active staff names, for "Handled by" */
   staffNames: string[];
   /** Active managers, for approvals */
@@ -40,6 +44,8 @@ export default function RegisterShell({
   switchStaff,
   lastReceiptNo,
   openParked,
+  tabletBranchId,
+  parkBranchOptions,
   staffNames,
   managers,
 }: RegisterShellProps) {
@@ -83,6 +89,8 @@ export default function RegisterShell({
             switchStaff={switchStaff}
             lastReceiptNo={lastReceiptNo}
             openParked={openParked}
+            tabletBranchId={tabletBranchId}
+            parkBranchOptions={parkBranchOptions}
             onEditLine={(item, line) => setPicker({ item, line })}
             onShowItems={() => setPanel("catalog")}
           />

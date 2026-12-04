@@ -20,7 +20,7 @@
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
 import { buildCustomer, buildOrder, buildSale, CUSTOMER_REQUIRED, toPositiveInt } from "@/lib/cart";
-import { cancelParked, parkOrder, type ParkedOrder } from "@/lib/data/parked";
+import { cancelParked, parkOrder, type ParkedFail, type ParkedOrder } from "@/lib/data/parked";
 import { getSale, payParkedOrder, saveSale, type Sale } from "@/lib/data/sales";
 import { branchForAction } from "@/lib/data/branches";
 import { NO_BRANCH_ERROR } from "@/lib/branches";
@@ -31,6 +31,7 @@ import { readSellableCatalog } from "@/lib/data/items";
 import { addCustomer, getCustomer, searchCustomers } from "@/lib/data/customers";
 import { customerRef, type Customer, type CustomerRef, type CustomerWithStats } from "@/lib/customers";
 import { formatClaimNo } from "@/lib/format";
+import { otherBranchMessage } from "@/lib/parked-claims";
 
 const activeStaffNames = async () => (await listActiveStaff()).map((s) => s.name);
 
@@ -64,6 +65,14 @@ const NOT_OPEN = (claimNo: number) =>
   `${formatClaimNo(claimNo)} is already paid or cancelled. Open Saved Park to see the open orders.`;
 const NOT_FOUND = (claimNo: number) => `${formatClaimNo(claimNo)} was not found.`;
 
+/** The words for a parked order that couldn't be paid, changed or cancelled */
+const parkedError = (fail: ParkedFail, claimNo: number) =>
+  fail.error === "other-branch"
+    ? otherBranchMessage(claimNo, fail.branchName)
+    : fail.error === "not-open"
+      ? NOT_OPEN(claimNo)
+      : NOT_FOUND(claimNo);
+
 /** Cash / GCash / Maya / Card. With `claimNo` it pays that parked order. */
 export async function checkout(input: unknown): Promise<CheckoutResult> {
   const cashier = await staffForAction();
@@ -93,7 +102,7 @@ export async function checkout(input: unknown): Promise<CheckoutResult> {
       const claimNo = toPositiveInt(rawClaim);
       if (!claimNo) return { ok: false, error: "That claim number isn't valid." };
       const result = await payParkedOrder(claimNo, draft);
-      if (!result.ok) return { ok: false, error: result.error === "not-open" ? NOT_OPEN(claimNo) : NOT_FOUND(claimNo) };
+      if (!result.ok) return { ok: false, error: parkedError(result, claimNo) };
       sale = result.sale;
     }
     revalidatePath("/register");
@@ -135,10 +144,7 @@ export async function parkOrderAction(input: unknown): Promise<ParkActionResult>
       new Date().toISOString(),
       claimNo,
     );
-    if (!result.ok) {
-      const no = claimNo as number;
-      return { ok: false, error: result.error === "not-open" ? NOT_OPEN(no) : NOT_FOUND(no) };
-    }
+    if (!result.ok) return { ok: false, error: parkedError(result, claimNo as number) };
     revalidatePath("/register");
     return { ok: true, order: result.order };
   } catch (error) {
@@ -157,6 +163,9 @@ export async function cancelParkedAction(
   if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
   const no = toPositiveInt(claimNo);
   if (!no) return { ok: false, error: "That claim number isn't valid." };
+  // Only this tablet's branch's orders (claim numbers are counted per branch)
+  const branch = await branchForAction();
+  if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
   const why = typeof reason === "string" ? reason.trim() : "";
   if (why.length < 3) return { ok: false, error: "Write a short reason for cancelling." };
   if (why.length > 200) return { ok: false, error: "Keep the reason under 200 characters." };
@@ -166,12 +175,12 @@ export async function cancelParkedAction(
   if (!approval.ok) return approval;
 
   try {
-    const result = await cancelParked(no, {
+    const result = await cancelParked(branch.id, no, {
       at: new Date().toISOString(),
       reason: why,
       approvedBy: approval.approvedBy,
     });
-    if (!result.ok) return { ok: false, error: result.error === "not-open" ? NOT_OPEN(no) : NOT_FOUND(no) };
+    if (!result.ok) return { ok: false, error: parkedError(result, no) };
   } catch (error) {
     console.error("cancelParkedAction: could not save", error);
     return { ok: false, error: "The cancel could not be saved. Please try again." };

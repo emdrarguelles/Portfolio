@@ -7,6 +7,10 @@
 // "Open" loads the order straight into the cart, on this same page. If a
 // new order is in progress, it asks first, because opening replaces it.
 // "Claim slip" shows the slip in this panel, with a way back to the list.
+//
+// Only this tablet's branch's orders can be opened, slipped or cancelled
+// (claim numbers are counted per branch). Managers get a Branch choice to
+// look at another branch's open orders, or all of them: look only.
 import { useState } from "react";
 import { ArrowLeft, ChevronLeft, Search } from "lucide-react";
 import { cartFromParked } from "@/lib/cart";
@@ -20,16 +24,25 @@ import CancelParkedButton from "../CancelParkedButton";
 import styles from "../register.module.css";
 
 type SavedParkPanelProps = {
+  /** Open orders: this branch's, plus (managers) the other branches' */
   orders: ParkedOrder[];
+  tabletBranchId: number;
+  /** Managers: the Branch choice; null = cashiers */
+  branchOptions: { value: string; label: string }[] | null;
   onShowItems: () => void;
 };
 
-export default function SavedParkPanel({ orders, onShowItems }: SavedParkPanelProps) {
+export default function SavedParkPanel({ orders, tabletBranchId, branchOptions, onShowItems }: SavedParkPanelProps) {
   const { state, dispatch } = useCart();
   const { show } = useRegisterView();
   const [query, setQuery] = useState("");
+  // "<id>" or "all"; starts on this tablet's branch
+  const [branch, setBranch] = useState(String(tabletBranchId));
 
-  const shown = orders.filter((o) => matchesParkedSearch(o, query));
+  const shown = orders.filter(
+    (o) => (branch === "all" || o.branchId === Number(branch)) && matchesParkedSearch(o, query),
+  );
+  const own = branch === String(tabletBranchId);
 
   function open(order: ParkedOrder) {
     const replacing = state.lines.length > 0 && state.parked?.claimNo !== order.claimNo;
@@ -57,6 +70,24 @@ export default function SavedParkPanel({ orders, onShowItems }: SavedParkPanelPr
         </button>
       </div>
 
+      {branchOptions && (
+        <label className={styles.parkBranch}>
+          Branch
+          <select className={styles.parkBranchSelect} value={branch} onChange={(e) => setBranch(e.target.value)}>
+            {branchOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!own && (
+        <p className={styles.parkedBanner}>
+          Look only: another branch&apos;s orders are opened, paid and cancelled on that branch&apos;s tablet.
+        </p>
+      )}
+
       <div className={styles.parkSearch} role="search">
         <Search size={16} className={styles.searchIcon} aria-hidden="true" />
         <input
@@ -74,12 +105,14 @@ export default function SavedParkPanel({ orders, onShowItems }: SavedParkPanelPr
         <p className={styles.emptyCart}>
           {query.trim()
             ? `No unpaid parked orders match “${query.trim()}”.`
-            : "No unpaid parked orders. Use Park on an order to save one."}
+            : own
+              ? "No unpaid parked orders. Use Park on an order to save one."
+              : "No unpaid parked orders here."}
         </p>
       ) : (
         <ul className={styles.parkList}>
           {shown.map((order) => (
-            <li key={order.claimNo} className={styles.parkCard}>
+            <li key={`${order.branchId}-${order.claimNo}`} className={styles.parkCard}>
               <div className={styles.parkCardTop}>
                 <span className={styles.parkClaim}>{formatClaimNo(order.claimNo)}</span>
                 <div className={styles.parkWho}>
@@ -91,11 +124,13 @@ export default function SavedParkPanel({ orders, onShowItems }: SavedParkPanelPr
                   {order.customer.notes && (
                     <span className={styles.cartLineDetail}>Notes: {order.customer.notes}</span>
                   )}
+                  {branch === "all" && <span className={styles.cartLineDetail}>Branch: {order.branchName}</span>}
                 </div>
                 <span className={styles.parkTotal}>{formatPeso(order.total)}</span>
               </div>
-              {/* Most used first: Open, then Claim slip, Cancel last */}
-              <div className={styles.parkActions}>
+              {/* Most used first: Open, then Claim slip, Cancel last; this tablet's branch's orders only */}
+              {order.branchId === tabletBranchId && (
+                <div className={styles.parkActions}>
                 <button type="button" className={styles.buttonPrimary} onClick={() => open(order)}>
                   Open to pay or edit
                 </button>
@@ -107,7 +142,8 @@ export default function SavedParkPanel({ orders, onShowItems }: SavedParkPanelPr
                   Claim slip
                 </button>
                 <CancelParkedButton claimNo={order.claimNo} total={order.total} />
-              </div>
+                </div>
+              )}
             </li>
           ))}
         </ul>

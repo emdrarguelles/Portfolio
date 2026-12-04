@@ -16,7 +16,8 @@
 import { connection } from "next/server";
 import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { requireStaff } from "@/lib/auth";
-import { readTabletBranch } from "@/lib/data/branches";
+import { readBranches, readTabletBranch } from "@/lib/data/branches";
+import { branchViewOptions } from "@/lib/branch-view";
 import { listOpenParked } from "@/lib/data/parked";
 import { getLastReceiptNo } from "@/lib/data/sales";
 import { readItemsFile } from "@/lib/data/items";
@@ -33,7 +34,8 @@ export default async function RegisterPage() {
   await connection();
   const me = await requireStaff();
   // No branch on this tablet: no selling or parking until a manager picks one
-  if (!(await readTabletBranch())) {
+  const tablet = await readTabletBranch();
+  if (!tablet) {
     return (
       <div style={{ padding: 24 }}>
         <NoBranchNotice isManager={me.role === "manager"} what="Selling and parking orders" />
@@ -42,7 +44,8 @@ export default async function RegisterPage() {
   }
   const [lastReceiptNo, openParked, staff, itemsFile, receiptHeader] = await Promise.all([
     getLastReceiptNo(),
-    listOpenParked(),
+    // Saved Park: this branch's open orders; managers also get the others' (look only)
+    listOpenParked("", me.role === "manager" ? null : [tablet.id]),
     listActiveStaff(),
     readItemsFile(),
     readReceiptHeader(),
@@ -61,6 +64,8 @@ export default async function RegisterPage() {
         switchStaff={staff.filter((s) => s.id !== me.id)}
         lastReceiptNo={lastReceiptNo}
         openParked={openParked}
+        tabletBranchId={tablet.id}
+        parkBranchOptions={me.role === "manager" ? branchViewOptions(await readBranches(), tablet.id) : null}
         staffNames={staff.map((s) => s.name)}
         managers={staff.filter((s) => s.role === "manager").map(({ id, name }) => ({ id, name }))}
       />

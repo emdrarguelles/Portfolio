@@ -7,7 +7,8 @@ import type { SaleDraft } from "@/lib/cart";
 import type { CustomerRef } from "@/lib/customers";
 import { getShopToday } from "@/lib/date";
 import type { StaffRef } from "@/lib/staff-rules";
-import { readParked, writeParked } from "./parked";
+import { findClaim } from "@/lib/parked-claims";
+import { readParked, writeParked, type ParkedFail } from "./parked";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
 export type Refund = {
@@ -94,9 +95,7 @@ export function saveSale(draft: Omit<Sale, "receiptNo">): Promise<Sale> {
   });
 }
 
-export type PayParkedResult =
-  | { ok: true; sale: Sale }
-  | { ok: false; error: "not-found" | "not-open" };
+export type PayParkedResult = { ok: true; sale: Sale } | ParkedFail;
 
 /**
  * Pays a parked order: saves the sale AND marks the order paid, as one
@@ -109,8 +108,10 @@ export function payParkedOrder(
 ): Promise<PayParkedResult> {
   return runExclusive<PayParkedResult>(async () => {
     const parked = await readParked();
-    const index = parked.findIndex((o) => o.claimNo === claimNo);
-    if (index === -1) return { ok: false, error: "not-found" };
+    // Only the branch that parked it (the sale's branch = this tablet's) can take payment
+    const found = findClaim(parked, draft.branchId, claimNo);
+    if (!found.ok) return found;
+    const index = found.index;
     const order = parked[index];
     if (order.status !== "open") return { ok: false, error: "not-open" };
 

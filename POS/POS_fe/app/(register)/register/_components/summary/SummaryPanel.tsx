@@ -40,6 +40,8 @@ type SummaryPanelProps = {
   switchStaff: StaffMember[];
   lastReceiptNo: number | null;
   openParked: ParkedOrder[];
+  tabletBranchId: number;
+  parkBranchOptions: { value: string; label: string }[] | null;
   onEditLine: (item: CatalogItem, line: CartLineType) => void;
   onShowItems: () => void;
 };
@@ -68,7 +70,9 @@ export default function SummaryPanel({ cashier, switchStaff, ...rest }: SummaryP
 
 type PanelBodyProps = Omit<SummaryPanelProps, "cashier" | "switchStaff">;
 
-function PanelBody({ lastReceiptNo, openParked, onEditLine, onShowItems }: PanelBodyProps) {
+function PanelBody({ lastReceiptNo, openParked, tabletBranchId, parkBranchOptions, onEditLine, onShowItems }: PanelBodyProps) {
+  // The count on the Saved Park button: this branch's orders only
+  const ownParked = openParked.filter((o) => o.branchId === tabletBranchId).length;
   const { state, dispatch } = useCart();
   const { view, show } = useRegisterView();
   const parked = state.parked;
@@ -82,7 +86,14 @@ function PanelBody({ lastReceiptNo, openParked, onEditLine, onShowItems }: Panel
   }, [empty]);
 
   if (view.name === "saved") {
-    return <SavedParkPanel orders={openParked} onShowItems={onShowItems} />;
+    return (
+      <SavedParkPanel
+        orders={openParked}
+        tabletBranchId={tabletBranchId}
+        branchOptions={parkBranchOptions}
+        onShowItems={onShowItems}
+      />
+    );
   }
   if (view.name === "customer") {
     return <CustomerPanel onShowItems={onShowItems} />;
@@ -119,7 +130,7 @@ function PanelBody({ lastReceiptNo, openParked, onEditLine, onShowItems }: Panel
         ) : (
           <button type="button" className={styles.headerButton} onClick={() => show({ name: "saved" })}>
             <ClipboardList size={16} aria-hidden="true" />
-            Saved Park{openParked.length > 0 && ` (${openParked.length})`}
+            Saved Park{ownParked > 0 && ` (${ownParked})`}
           </button>
         )}
       </div>
