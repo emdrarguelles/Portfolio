@@ -113,21 +113,36 @@ export default function PayslipDialog({ data, company, printNow, onClose }: Pays
 
   const printBlocked = !data.closed ? "Close the cut-off to print." : data.inFinalPay ? `${IN_FINAL_PAY_NOTE}.` : null;
 
-  return (
-    <DocumentDialog label={`Payslip: ${data.fullName}`} printBlocked={printBlocked} printNow={printNow} onClose={onClose}>
-      {!data.closed && (
-        <p className={`${styles.notFinal} no-print`}>
+  // Above the payslip on wide screens; a tag in the bar under 760px (DocumentDialog)
+  const notes: { tag: string; text: React.ReactNode }[] = [];
+  if (!data.closed) {
+    notes.push({
+      tag: "Not final",
+      text: (
+        <>
           Not final: these numbers can change until the cut-off is closed. Type Allowance, Incentives and Misc. in the
           boxes; each saves when you leave the box.
           {data.notMarked > 0 &&
             ` ${data.notMarked} ${data.notMarked === 1 ? "day still says" : "days still say"} Not marked and ${data.notMarked === 1 ? "isn't" : "aren't"} deducted yet.`}
-        </p>
-      )}
-      {data.currentPayNote && (
-        <p className={`${styles.notFinal} no-print`}>
-          This cut-off was closed before pay info was saved with it, so it uses the current pay info.
-        </p>
-      )}
+        </>
+      ),
+    });
+  }
+  if (data.currentPayNote) {
+    notes.push({
+      tag: "Note",
+      text: "This cut-off was closed before pay info was saved with it, so it uses the current pay info.",
+    });
+  }
+
+  return (
+    <DocumentDialog
+      label={`Payslip: ${data.fullName}`}
+      printBlocked={printBlocked}
+      printNow={printNow}
+      onClose={onClose}
+      notes={notes}
+    >
       {message && (
         <p className={`${message.ok ? styles.done : styles.error} no-print`} role={message.ok ? "status" : "alert"}>
           {message.text}

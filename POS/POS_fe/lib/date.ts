@@ -131,6 +131,23 @@ export function formatTime(iso: string): string {
   return timeFormatter.format(new Date(iso));
 }
 
+const syncedPartsFormatter = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  weekday: "long",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: SHOP_TIME_ZONE,
+});
+
+/** An ISO time → "Dec 13, 2026, Sunday, 8:52 PM" in Manila time (Dashboard's Last synced) */
+export function formatSyncedAt(iso: string): string {
+  const parts = syncedPartsFormatter.formatToParts(new Date(iso));
+  const v = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${v("month")} ${v("day")}, ${v("year")}, ${v("weekday")}, ${v("hour")}:${v("minute")} ${v("dayPeriod")}`;
+}
+
 const shortDateTimeFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
