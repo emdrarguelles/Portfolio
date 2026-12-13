@@ -14,12 +14,15 @@ import { slipDateTime, slipMoney } from "@/lib/slip";
 import { saleNotes } from "@/lib/transactions";
 import { SlipBottom, SlipRow, SlipTitle, SlipTop } from "./SlipBrand";
 import SlipLines from "./SlipLines";
+import SlipPaper from "./SlipPaper";
 import styles from "./receipt.module.css";
 
 export default function ReceiptView({ sale, header }: { sale: Sale; header: ReceiptHeader }) {
   const notes = saleNotes(sale);
   return (
-    <article className={`${styles.slip} print-area`} aria-label={`Receipt number ${sale.receiptNo}`}>
+    <article className={`${styles.slip} print-area`} data-slip="" aria-label={`Receipt number ${sale.receiptNo}`}>
+      {/* Prints on 58mm paper, the page as long as the slip */}
+      <SlipPaper />
       <SlipTop header={header} branchId={sale.branchId} branchName={sale.branchName} />
       <SlipTitle>RECEIPT</SlipTitle>
       {sale.refund && (

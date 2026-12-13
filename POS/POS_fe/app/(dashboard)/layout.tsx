@@ -10,7 +10,15 @@
 //
 // The page title is not in this header: a layout does not know which page
 // is showing, so each page (or section layout) renders its own <PageTitle>.
+//
+// Under 900px wide the sidebar becomes a slide-out menu: the header shows
+// ☰ Menu and the logo on its left (hidden on wider screens), and
+// MenuBackdrop dims the page while the menu is open.
+import Link from "next/link";
+import Image from "next/image";
 import Sidebar from "@/components/sidebar/Sidebar";
+import { MenuBackdrop, MenuButton } from "@/components/sidebar/MobileMenu";
+import { BACK_OFFICE_HOME } from "@/components/sidebar/nav-links";
 import HeaderActions from "@/components/header/HeaderActions";
 import { requireStaff } from "@/lib/auth";
 import { branchIdsFor, pickBranchView } from "@/lib/branch-view";
@@ -51,10 +59,18 @@ export default async function DashboardLayout({
       />
       <div className={styles.main}>
         <header className={styles.header}>
+          <div className={styles.headerLeft}>
+            <MenuButton />
+            <Link href={BACK_OFFICE_HOME[staff.role]} className={styles.headerLogo} aria-label="The Laundry Butler, back office home">
+              <Image src="/logo.jpg" alt="" width={40} height={40} />
+              <span className={styles.headerLogoText}>The Laundry Butler</span>
+            </Link>
+          </div>
           <HeaderActions staff={staff} />
         </header>
         <main className={styles.content}>{children}</main>
       </div>
+      <MenuBackdrop />
     </div>
   );
 }

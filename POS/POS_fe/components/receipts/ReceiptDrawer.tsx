@@ -9,7 +9,7 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import type { Sale } from "@/lib/data/sales";
-import PrintButton from "./PrintButton";
+import PrintButton, { SavePdfButton } from "./PrintButton";
 import { useReceiptHeader } from "./ReceiptHeaderProvider";
 import ReceiptView from "./ReceiptView";
 import receiptStyles from "./receipt.module.css";
@@ -57,6 +57,7 @@ export default function ReceiptDrawer({ sale, onClose }: ReceiptDrawerProps) {
         <div className={styles.body}>
           <div className={receiptStyles.slipActions}>
             <PrintButton />
+            <SavePdfButton />
             <button type="button" className={receiptStyles.secondary} onClick={() => dialogRef.current?.close()}>
               Close
             </button>

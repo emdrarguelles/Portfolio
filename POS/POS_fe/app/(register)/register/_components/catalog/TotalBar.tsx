@@ -1,5 +1,5 @@
 "use client";
-// TotalBar (client): one panel at a time only (phones, narrow windows; CSS
+// TotalBar (client): one panel at a time only (phones, under 600px; CSS
 // hides it on wider screens). "To Counter >" opens the order panel, with
 // the order total beside it. The order panel's "< Back" comes back here.
 import { ChevronRight } from "lucide-react";

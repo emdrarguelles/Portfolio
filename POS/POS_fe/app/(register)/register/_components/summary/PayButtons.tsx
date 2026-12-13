@@ -84,7 +84,7 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
         return;
       }
       dispatch({ type: "clear" });
-      // The receipt shows in this panel; New sale (or tapping an item) moves on
+      // The receipt shows in this panel; Back to Register (or tapping an item) moves on
       show({ name: "slip", slip: { kind: "receipt", sale: result.sale }, back: "order" });
     });
   }
