@@ -39,10 +39,15 @@ a little differently.
      signs in with it. Choose one that isn't any real PIN; share it only
      with the people trying the demo.
 6. Service → **Settings → Networking → Generate Domain.** That link is the
-   demo.
+   demo. If it asks for a port, enter the one the logs show after
+   `next start` (`Local: http://localhost:8080` means **8080**, not
+   3000). Railway picks the port itself. If the link says "Application
+   failed to respond", edit the domain and fix the port.
 7. Railway builds and starts it. In the service's logs you should see
    `Demo set up: 5 staff (alex, bea, carlo, dina, eli), 2 branches, 5 products.`
-   If it says `DEMO_PIN …` instead, fix the variable and redeploy.
+   If it says `DEMO_PIN …` instead, fix the variable and redeploy. If a
+   build fails at "Railpack failed to prepare the build", redeploy once
+   before looking further (it went through on the second try).
 
 ## Signing in
 
