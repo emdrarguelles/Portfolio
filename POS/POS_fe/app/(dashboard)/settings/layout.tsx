@@ -1,4 +1,5 @@
-// Settings layout (server): title, side nav, then the chosen section.
+// Settings layout (server): title, side nav, then the chosen section
+// (side by side from 600px; phones: a top menu; decision 0045).
 // Managers only (cashiers are sent to the Register); each section that
 // reads or changes data checks again.
 import PageTitle from "@/components/header/PageTitle";
@@ -18,7 +19,7 @@ export default async function SettingsLayout({
       <PageTitle title="Settings" />
       <div className={styles.layout}>
         <SettingsNav demo={isDemoEnv(process.env)} />
-        <div>{children}</div>
+        <div className={styles.content}>{children}</div>
       </div>
     </>
   );
