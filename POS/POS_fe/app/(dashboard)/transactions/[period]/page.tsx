@@ -13,6 +13,7 @@ import { branchViewOptions, inBranchView, picksBranch } from "@/lib/branch-view"
 import { readBranchView } from "@/lib/data/branches";
 import { requireStaff } from "@/lib/auth";
 import { getSalesInRange } from "@/lib/data/sales";
+import { readPaymentMethods } from "@/lib/data/payment-methods";
 import { getShopToday } from "@/lib/date";
 import { parseTransactionParams, summarizeSales } from "@/lib/transactions";
 import type { SalesView } from "@/lib/types";
@@ -42,7 +43,8 @@ export default async function PeriodPage({ params, searchParams }: PageProps) {
 
   const today = getShopToday();
   const raw = await searchParams;
-  const { from, to } = parseTransactionParams(raw, today);
+  const methods = await readPaymentMethods();
+  const { from, to } = parseTransactionParams(raw, today, methods);
   // One branch, or "all" (Super Admin); Branch Supervisor: home branch; others: this tablet's branch
   const shown = await readBranchView(raw.branch, me);
   if (shown.view === null) return <NoBranchNotice isAdmin={false} what="Transactions" />;
@@ -58,7 +60,12 @@ export default async function PeriodPage({ params, searchParams }: PageProps) {
         </div>
         {can(me, await readGrants(), "transactionsCsv") && <DownloadButton tab={view} branch={String(branch)} filters={{ from, to }} />}
       </div>
-      <SummaryTable view={view} rows={summary.rows} total={summary.total} />
+      <SummaryTable
+        view={view}
+        rows={summary.rows}
+        total={summary.total}
+        methods={methods.map(({ id, name }) => ({ id, name }))}
+      />
     </>
   );
 }

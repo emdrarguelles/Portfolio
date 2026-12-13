@@ -8,6 +8,7 @@ import ManagerActionButton from "@/components/ui/ManagerActionButton";
 import { checkEntry, NAME_MAX, REMARKS_MAX, type PaidWith } from "@/lib/cash-drawer";
 import type { StaffRef } from "@/lib/staff-rules";
 import { deleteEntryAction, editEntryAction } from "../actions";
+import { sendRequestAction } from "@/app/(dashboard)/requests/actions";
 import type { EntryRow } from "./EntryList";
 import styles from "./cash-drawer.module.css";
 
@@ -41,6 +42,7 @@ export default function EntryRowActions({ row, managers }: { row: EntryRow; mana
           const result = await editEntryAction(row.id, { amount, name, paidWith }, reason, managerId, pin);
           return result.ok ? { ok: true } : result;
         }}
+        onRequest={(reason, pin) => sendRequestAction({ kind: "drawerEdit", entryId: row.id, values: { amount, name, paidWith } }, reason, pin)}
       >
         <label className={styles.dialogField}>
           <span className={styles.label}>{isExpense ? "Expense name" : "Remarks"}</span>
@@ -83,6 +85,7 @@ export default function EntryRowActions({ row, managers }: { row: EntryRow; mana
           const result = await deleteEntryAction(row.id, reason, managerId, pin);
           return result.ok ? { ok: true } : result;
         }}
+        onRequest={(reason, pin) => sendRequestAction({ kind: "drawerDelete", entryId: row.id }, reason, pin)}
       />
     </div>
   );

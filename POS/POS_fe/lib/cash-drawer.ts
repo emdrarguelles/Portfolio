@@ -132,19 +132,15 @@ export function entryChanges(entry: DrawerEntry, next: { amount: number; name: s
 
 /**
  * Only what the drawer needs from a sale: its Cash part (the whole total for
- * a Cash sale, the Cash part of a split, 0 for GCash/Maya/Card).
+ * a Cash sale, the Cash part of a split, 0 for any other method).
  */
 export type DrawerSale = {
   cash: number;
-  /** GCash / Maya / Card parts of the sale (for the non-cash boxes; not in the drawer) */
-  nonCash?: Partial<Record<NonCashMethod, number>>;
+  /** Its other parts by payment method id, e.g. { GCash: 400 } (for the non-cash boxes; not in the drawer) */
+  nonCash?: Record<string, number>;
   createdAt: string;
   refundAt?: string;
 };
-
-/** Paid without cash: shown under Cash In Drawer for reference, never added to it */
-export type NonCashMethod = "GCash" | "Maya" | "Card";
-export const NON_CASH_METHODS: NonCashMethod[] = ["GCash", "Maya", "Card"];
 
 export type DrawerSummary = {
   /** Starting Cash of the From day */
@@ -159,10 +155,11 @@ export type DrawerSummary = {
   cashExpenses: number;
   nonCashExpenses: number;
   /**
-   * GCash / Maya / Card sales in the range, after their refunds, only the
-   * methods with any (GCash, Maya, Card order). For reference: NOT in the drawer.
+   * Sales by every method other than Cash in the range, after their
+   * refunds, only the methods with any (by method id, in the order first
+   * met; the page puts them in list order). For reference: NOT in the drawer.
    */
-  nonCashSales: { method: NonCashMethod; amount: number }[];
+  nonCashSales: { method: string; amount: number }[];
   /**
    * Starting Cash changes on days AFTER the From day: the drawer was changed
    * between days. They're part of Cash In Drawer, so the page names them.
@@ -180,10 +177,8 @@ type DayMoves = {
   cashRefunds: number;
   cashExpenses: number;
   nonCashExpenses: number;
-  /** Non-cash sales, net of that method's refunds on the refund day (not in the drawer) */
-  GCash: number;
-  Maya: number;
-  Card: number;
+  /** Non-cash sales by method id, net of that method's refunds on the refund day (not in the drawer) */
+  nonCash: Map<string, number>;
 };
 const emptyDay = (): DayMoves => ({
   cashAdded: 0,
@@ -191,10 +186,14 @@ const emptyDay = (): DayMoves => ({
   cashRefunds: 0,
   cashExpenses: 0,
   nonCashExpenses: 0,
-  GCash: 0,
-  Maya: 0,
-  Card: 0,
+  nonCash: new Map(),
 });
+
+const addTo = (map: Map<string, number>, key: string, amount: number) => map.set(key, (map.get(key) ?? 0) + amount);
+
+/** Non-zero amounts, rounded, in the order first met */
+const nonZero = (map: Map<string, number>) =>
+  [...map.entries()].map(([method, amount]) => ({ method, amount: roundMoney(amount) })).filter((x) => x.amount !== 0);
 
 function movesByDay(entries: DrawerEntry[], sales: DrawerSale[]): Map<string, DayMoves> {
   const days = new Map<string, DayMoves>();
@@ -208,11 +207,10 @@ function movesByDay(entries: DrawerEntry[], sales: DrawerSale[]): Map<string, Da
   }
   for (const s of sales) {
     // Non-cash parts: counted on the paid day, taken off on the refund day
-    for (const method of NON_CASH_METHODS) {
-      const amount = s.nonCash?.[method] ?? 0;
-      if (amount <= 0) continue;
-      day(dayOf(s.createdAt))[method] += amount;
-      if (s.refundAt) day(dayOf(s.refundAt))[method] -= amount;
+    for (const [method, amount] of Object.entries(s.nonCash ?? {})) {
+      if (!(amount > 0)) continue;
+      addTo(day(dayOf(s.createdAt)).nonCash, method, amount);
+      if (s.refundAt) addTo(day(dayOf(s.refundAt)).nonCash, method, -amount);
     }
     if (s.cash <= 0) continue;
     day(dayOf(s.createdAt)).cashSales += s.cash;
@@ -275,7 +273,14 @@ export function summarizeDrawer(
       drawer = set.amount;
     }
     const m = moves.get(day);
-    if (m) for (const k of Object.keys(sum) as (keyof DayMoves)[]) sum[k] += m[k];
+    if (m) {
+      sum.cashAdded += m.cashAdded;
+      sum.cashSales += m.cashSales;
+      sum.cashRefunds += m.cashRefunds;
+      sum.cashExpenses += m.cashExpenses;
+      sum.nonCashExpenses += m.nonCashExpenses;
+      for (const [method, amount] of m.nonCash) addTo(sum.nonCash, method, amount);
+    }
     drawer += dayNet(m);
   }
 
@@ -287,7 +292,7 @@ export function summarizeDrawer(
     cashRefunds: roundMoney(sum.cashRefunds),
     cashExpenses: roundMoney(sum.cashExpenses),
     nonCashExpenses: roundMoney(sum.nonCashExpenses),
-    nonCashSales: NON_CASH_METHODS.map((method) => ({ method, amount: roundMoney(sum[method]) })).filter((x) => x.amount !== 0),
+    nonCashSales: nonZero(sum.nonCash),
     laterStartChanges,
     cashInDrawer: roundMoney(drawer),
   };
@@ -300,10 +305,10 @@ export function summarizeDrawer(
  */
 export function addDrawers(list: readonly DrawerSummary[]): DrawerSummary {
   const total = (pick: (s: DrawerSummary) => number) => roundMoney(list.reduce((t, s) => t + pick(s), 0));
-  const nonCash = new Map<NonCashMethod, number>();
+  const nonCash = new Map<string, number>();
   const later = new Map<string, number>();
   for (const s of list) {
-    for (const x of s.nonCashSales) nonCash.set(x.method, (nonCash.get(x.method) ?? 0) + x.amount);
+    for (const x of s.nonCashSales) addTo(nonCash, x.method, x.amount);
     for (const c of s.laterStartChanges) later.set(c.day, (later.get(c.day) ?? 0) + c.change);
   }
   return {
@@ -314,9 +319,7 @@ export function addDrawers(list: readonly DrawerSummary[]): DrawerSummary {
     cashRefunds: total((s) => s.cashRefunds),
     cashExpenses: total((s) => s.cashExpenses),
     nonCashExpenses: total((s) => s.nonCashExpenses),
-    nonCashSales: NON_CASH_METHODS.map((method) => ({ method, amount: roundMoney(nonCash.get(method) ?? 0) })).filter(
-      (x) => x.amount !== 0,
-    ),
+    nonCashSales: nonZero(nonCash),
     laterStartChanges: [...later.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([day, change]) => ({ day, change: roundMoney(change) })),

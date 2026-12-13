@@ -51,6 +51,61 @@
   opacity: 0.85;
 }
 
+/*
+  Phones (under 600px wide): square cards like the Register tiles, 3 a
+  row on most phones (grid: dashboard.module.css). The number is sized
+  to fit the card: at most 18px ("115"), smaller for long amounts
+  ("₱123,456.00"), from its length (--chars, set in StatCard.tsx) and
+  the card's width (cqi). Label up to 2 lines, note up to 2 lines then
+  "…". A card may grow a little rather than cut text. Screens only.
+*/
+@media screen and (max-width: 599px) {
+  .card {
+    container-type: inline-size;
+    aspect-ratio: 1 / 1;
+    min-height: min-content;
+    gap: 2px;
+    padding: 10px 8px;
+  }
+
+  .card::after {
+    top: -24px;
+    right: -24px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* A digit is about 0.6 of the font size wide, so chars × 0.62em fits 100cqi */
+  .value {
+    margin-top: 8px;
+    font-size: min(18px, calc(100cqi / (var(--chars, 6) * 0.62)));
+    white-space: nowrap;
+  }
+
+  .label,
+  .note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.2;
+  }
+
+  .label {
+    font-size: 12px;
+  }
+
+  .note {
+    font-size: 11px;
+  }
+}
+
 /* Tones. All three pass the 4.5:1 contrast check for normal text. */
 .royal {
   background: var(--brand-royal);

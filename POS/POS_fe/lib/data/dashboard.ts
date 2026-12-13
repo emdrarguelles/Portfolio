@@ -12,6 +12,7 @@ import { costOfGoods, lowCount } from "@/lib/inventory";
 import type { SalesPoint, SalesView } from "@/lib/types";
 import { readBranches } from "./branches";
 import { readInventory } from "./inventory";
+import { readPaymentMethods } from "./payment-methods";
 import { getSalesInRange } from "./sales";
 
 export type { DashboardSummary };
@@ -22,12 +23,17 @@ export type { DashboardSummary };
 // Cost of Goods Used and Low Stock come from Inventory, for the same branch
 // (all branches: every branch) and days.
 export const getDashboardSummary = cache(async (from: string, to: string, branch: BranchView): Promise<DashboardSummary> => {
-  const [sales, inventory, branches] = await Promise.all([getSalesInRange(from, to), readInventory(), readBranches()]);
+  const [sales, inventory, branches, methods] = await Promise.all([
+    getSalesInRange(from, to),
+    readInventory(),
+    readBranches(),
+    readPaymentMethods(),
+  ]);
   return summarizeDashboard(sales.filter(inBranchView(branch)), {
     costOfGoods: costOfGoods(inventory.changes, branch === "all" ? "all" : [branch], from, to),
     lowStock: lowCount(inventory, branchIdsFor(branch, branches, [])),
     lowStockHref: `/inventory?${new URLSearchParams({ branch: String(branch), low: "1" })}`,
-  });
+  }, methods);
 });
 
 export async function getSalesByDate(from: string, to: string, view: SalesView, branch: BranchView): Promise<SalesPoint[]> {

@@ -11,12 +11,19 @@
 //
 // When a parked order is open, the Order bar says which one, and Close
 // clears it (back to a new order) without saving changes.
+//
+// Smaller screens (narrower than 900px or shorter than 820px): the pay
+// area folds to a slim bar (Total · lines + Pay) so the chosen items get
+// the room; Pay ▲ opens it, Pay ▼ (same button, arrow down) folds it
+// (lib/pay-area.ts says when it folds
+// by itself). Larger screens always show it open (register.module.css).
 import { useEffect, useState } from "react";
-import { ChevronLeft, ClipboardList, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronUp, ClipboardList, X } from "lucide-react";
 import type { CatalogItem } from "@/lib/items";
 import type { ParkedOrder } from "@/lib/data/parked";
 import type { CartLine as CartLineType } from "@/lib/cart";
-import { formatClaimNo } from "@/lib/format";
+import { formatClaimNo, formatPeso } from "@/lib/format";
+import { payAreaOpenAfter } from "@/lib/pay-area";
 import type { StaffMember } from "@/lib/staff-rules";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
@@ -73,9 +80,19 @@ type PanelBodyProps = Omit<SummaryPanelProps, "cashier" | "switchStaff">;
 function PanelBody({ lastReceiptNo, openParked, tabletBranchId, parkBranchOptions, onEditLine, onShowItems }: PanelBodyProps) {
   // The count on the Saved Park button: this branch's orders only
   const ownParked = openParked.filter((o) => o.branchId === tabletBranchId).length;
-  const { state, dispatch } = useCart();
+  const { state, dispatch, totals } = useCart();
   const { view, show } = useRegisterView();
   const parked = state.parked;
+
+  // Smaller screens: the pay area starts folded and folds again after a
+  // sale / park / Close, or when the panel leaves the order
+  const [payOpen, setPayOpen] = useState(false);
+  const [seen, setSeen] = useState({ lines: state.lines.length, view: view.name as string });
+  if (seen.lines !== state.lines.length || seen.view !== view.name) {
+    const now = { lines: state.lines.length, view: view.name as string };
+    setSeen(now);
+    setPayOpen(payAreaOpenAfter(payOpen, seen, now));
+  }
 
   // Change / Discount / Print: all closed until tapped. Closes again when the
   // order is emptied (after a sale or park), so the next order starts short.
@@ -115,12 +132,17 @@ function PanelBody({ lastReceiptNo, openParked, tabletBranchId, parkBranchOption
           <ChevronLeft size={18} aria-hidden="true" />
           Back
         </button>
-        {/* "Order" with the customer icons (or the picked customer) beside it */}
+        {/* "Order" with the customer icons (or the picked customer) beside it.
+            On phones (under 600px) the customer moves to a second row, after the
+            word "Customer" (register.module.css .customerRow). */}
         <div className={styles.summaryTitleRow}>
           <h2 className={styles.summaryTitle}>
             {parked ? `${formatClaimNo(parked.claimNo)} · ${parked.name}` : "Order"}
           </h2>
-          <CustomerButton />
+          <div className={styles.customerRow}>
+            <span className={styles.customerRowLabel}>Customer</span>
+            <CustomerButton />
+          </div>
         </div>
         {parked ? (
           <button type="button" className={styles.headerButton} onClick={closeParked}>
@@ -143,11 +165,32 @@ function PanelBody({ lastReceiptNo, openParked, tabletBranchId, parkBranchOption
 
       {state.lines.length === 0 ? <EmptyCart /> : <CartList onEditLine={onEditLine} />}
 
-      <div className={styles.payArea}>
-        <ActionTabs lastReceiptNo={lastReceiptNo} open={openTab} onOpen={setOpenTab} />
-        <NotesBox />
-        <TotalsBlock />
-        <PayButtons changeOpen={openTab === "Change"} onNeedCash={() => setOpenTab("Change")} />
+      <div className={styles.payArea} data-open={payOpen ? "true" : "false"}>
+        {/* Smaller screens, folded: Total + Pay (hidden on larger screens) */}
+        <div className={styles.payFoldBar}>
+          <p className={styles.payFoldTotal}>
+            Total {formatPeso(totals.total)}
+            <span className={styles.payFoldLines}>
+              {" "}
+              · {state.lines.length} {state.lines.length === 1 ? "line" : "lines"}
+            </span>
+          </p>
+          <button type="button" className={styles.payFoldOpen} aria-expanded={false} onClick={() => setPayOpen(true)}>
+            Pay
+            <ChevronUp size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <div className={styles.payDetails}>
+          {/* Smaller screens, open: the same Pay button, arrow down, folds it again (hidden on larger screens) */}
+          <button type="button" className={styles.payFoldHide} aria-expanded onClick={() => setPayOpen(false)}>
+            Pay
+            <ChevronDown size={18} aria-hidden="true" />
+          </button>
+          <ActionTabs lastReceiptNo={lastReceiptNo} open={openTab} onOpen={setOpenTab} />
+          <NotesBox />
+          <TotalsBlock />
+          <PayButtons changeOpen={openTab === "Change"} onNeedCash={() => setOpenTab("Change")} />
+        </div>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 // StatCard (server): pure display. Icon, value and label all come in as props.
+import type { CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import styles from "./StatCard.module.css";
@@ -23,7 +24,11 @@ export default function StatCard({ label, value, icon: Icon, tone, note, href }:
       <span className={styles.icon}>
         <Icon size={18} aria-hidden="true" />
       </span>
-      <p className={styles.value}>{value}</p>
+      {/* --chars: on phones the number is sized so all of it fits the
+          square card (StatCard.module.css) */}
+      <p className={styles.value} style={{ "--chars": value.length } as CSSProperties}>
+        {value}
+      </p>
       <p className={styles.label}>{label}</p>
       {note && <p className={styles.note}>{note}</p>}
     </>

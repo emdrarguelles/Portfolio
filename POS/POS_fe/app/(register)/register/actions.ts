@@ -29,6 +29,7 @@ import { approveByManager } from "@/lib/approvals";
 import { SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
 import { listActiveStaff } from "@/lib/data/staff";
 import { readSellableCatalog } from "@/lib/data/items";
+import { readPaymentMethods } from "@/lib/data/payment-methods";
 import { addCustomer, getCustomer, searchCustomers } from "@/lib/data/customers";
 import { customerRef, type Customer, type CustomerRef, type CustomerWithStats } from "@/lib/customers";
 import { formatClaimNo } from "@/lib/format";
@@ -87,11 +88,15 @@ async function takeFromStock(sale: Sale) {
   }
 }
 
-/** Cash / GCash / Maya / Card. With `claimNo` it pays that parked order. */
+/**
+ * Pays with a method from Settings → Sales & Inventory (checked against the
+ * saved list: one turned off since the page loaded is refused), or Split.
+ * With `claimNo` it pays that parked order.
+ */
 export async function checkout(input: unknown): Promise<CheckoutResult> {
   const cashier = await staffForAction();
   if (!cashier) return { ok: false, error: SIGNED_OUT_ERROR };
-  const checked = buildSale(input, await readSellableCatalog(), await activeStaffNames());
+  const checked = buildSale(input, await readSellableCatalog(), await activeStaffNames(), await readPaymentMethods());
   if (!checked.ok) return checked;
   const who = await orderWho(input);
   if (!who.ok) return who;

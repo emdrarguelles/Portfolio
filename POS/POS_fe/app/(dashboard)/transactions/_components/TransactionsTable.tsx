@@ -16,6 +16,8 @@ type TransactionsTableProps = {
   filters: TransactionFilters;
   /** Everyone, for the staff search box */
   staffNames: string[];
+  /** Every payment method (on or off, names now), for the Method drop-down */
+  methods: { id: string; name: string }[];
   /** Active managers, for approving refunds */
   managers: StaffRef[];
   /** Managers: tick Walk-in sales and make them a customer */
@@ -24,13 +26,22 @@ type TransactionsTableProps = {
   showBranch?: boolean;
 };
 
-export default function TransactionsTable({ rows, filters, staffNames, managers, canLink, showBranch = false }: TransactionsTableProps) {
+export default function TransactionsTable({
+  rows,
+  filters,
+  staffNames,
+  methods,
+  managers,
+  canLink,
+  showBranch = false,
+}: TransactionsTableProps) {
   const columns = COLUMN_COUNT + (showBranch ? 1 : 0);
   const searching = !!(filters.receipt || filters.method || filters.staff || filters.item || filters.notes);
 
   return (
     <div className={styles.tableWrap}>
-      <table className={styles.table}>
+      {/* .cards: on phones each sale is a card (transactions.module.css) */}
+      <table className={`${styles.table} ${styles.cards}`}>
         {/* Fixed widths: each heading and its search box / drop-down share the same edges */}
         <colgroup>
           <col style={{ width: 52 }} />
@@ -59,6 +70,7 @@ export default function TransactionsTable({ rows, filters, staffNames, managers,
           </tr>
           <ColumnSearchRow
             staffNames={staffNames}
+            methods={methods}
             extraColumn={showBranch}
             values={{
               receipt: filters.receipt,

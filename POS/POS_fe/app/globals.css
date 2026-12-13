@@ -116,3 +116,29 @@ button {
   border-radius: var(--radius);
   color: var(--text-muted);
 }
+
+/*
+  Sleek scroll bars on the laptop / PC (developer, 2026-12-13), close to
+  the phone look: thin, rounded dark grey, no arrows, clear track; hidden until
+  the mouse is over the part that scrolls (the page, order lines, tiles,
+  tables), darker while held to drag. Only where there's a mouse
+  ((hover: hover) and (pointer: fine)): phones and tablets keep their own
+  bars. Screens only, so printing is untouched. scrollbar-color is
+  inherited, so the hover colour reaches everything inside.
+*/
+@media screen and (hover: hover) and (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  /* Dark grey like the phone / tablet bars (iOS and Android draw about
+     half-black) */
+  *:hover {
+    scrollbar-color: rgba(0, 0, 0, 0.45) transparent;
+  }
+
+  *:active {
+    scrollbar-color: rgba(0, 0, 0, 0.6) transparent;
+  }
+}

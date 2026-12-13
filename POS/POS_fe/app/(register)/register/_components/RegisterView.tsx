@@ -10,6 +10,7 @@ import { createContext, useContext } from "react";
 import type { ParkedOrder } from "@/lib/data/parked";
 import type { Sale } from "@/lib/data/sales";
 import type { StaffRef } from "@/lib/staff-rules";
+import type { PayMethod } from "@/lib/payment-methods";
 
 export type Slip = { kind: "receipt"; sale: Sale } | { kind: "claim"; order: ParkedOrder };
 
@@ -28,6 +29,8 @@ type RegisterViewValue = {
   staffNames: string[];
   /** Active managers, for approving a parked-order cancel */
   managers: StaffRef[];
+  /** The payment methods that are on, in list order (pay buttons, Split) */
+  payMethods: PayMethod[];
 };
 
 export const RegisterViewContext = createContext<RegisterViewValue | null>(null);

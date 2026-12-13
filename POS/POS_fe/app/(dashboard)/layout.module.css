@@ -16,8 +16,9 @@
   position: relative;
   z-index: 5; /* keeps the shadow above the page content */
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
+  gap: 12px;
   height: var(--topbar-height);
   padding: 0 24px;
   flex-shrink: 0;
@@ -30,4 +31,90 @@
   flex: 1;
   overflow-y: auto;
   padding: 24px 24px 40px;
+}
+
+/* Header left: Register on every screen size; ☰ and the logo before it
+   only under 900px (the sidebar has the logo on wider screens) */
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.headerLogo {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--brand-black);
+}
+
+.headerLogo img {
+  flex-shrink: 0;
+}
+
+/* Register: filled royal, like the Register's own "Back office" button */
+.registerButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--brand-royal);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.registerButton:hover {
+  background: var(--brand-navy);
+}
+
+.registerButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Under 900px wide: the sidebar is a slide-out menu (sidebar.module.css),
+   so the header carries ☰ + logo before Register, and the page gets less padding */
+@media screen and (max-width: 899px) {
+  .header {
+    padding: 0 16px;
+  }
+
+  .headerLogo {
+    display: flex;
+  }
+
+  .content {
+    padding: 16px 16px 32px;
+  }
+
+  /* The page behind the open menu doesn't scroll */
+  :global(html[data-menu="open"]) .content {
+    overflow: hidden;
+  }
+}
+
+
+/* Very small phones (under 380px, e.g. 320px): a little tighter so ☰,
+   logo, Register, the bell and the profile all fit on one line */
+@media screen and (max-width: 379px) {
+  .header {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .headerLeft {
+    gap: 8px;
+  }
+
+  .registerButton {
+    gap: 6px;
+    padding: 0 10px;
+  }
 }

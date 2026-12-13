@@ -9,7 +9,8 @@
 //   shows it on that same day.
 // No. of Items = lines on the receipt (one per service or add-on), so kilos
 // and pieces are never added together.
-import { PAYMENT_METHODS, roundMoney, salePayments } from "./cart";
+import { roundMoney, salePayments } from "./cart";
+import { SEED_METHODS, type PayMethod } from "./payment-methods";
 import type { Sale } from "./data/sales";
 import { addDays, formatHour, formatMonth, formatShortDay, getShopHour, getShopToday } from "./date";
 import type { DateRange, PaymentTotal, SalesPoint, SalesView, Stat } from "./types";
@@ -34,7 +35,12 @@ export type DashboardStock = {
  * days. Without `stock`, Cost of Goods Used is 0 and there is no Low Stock
  * card.
  */
-export function summarizeDashboard(sales: Sale[], stock?: DashboardStock): DashboardSummary {
+export function summarizeDashboard(
+  sales: Sale[],
+  stock?: DashboardStock,
+  /** Payment Types: one row per method in the list (on or off), with its name now */
+  methods: readonly PayMethod[] = SEED_METHODS,
+): DashboardSummary {
   const kept = sales.filter((s) => !s.refund);
   const refunded = sales.filter((s) => s.refund);
   const sum = (list: Sale[], pick: (s: Sale) => number) => roundMoney(list.reduce((t, s) => t + pick(s), 0));
@@ -96,11 +102,12 @@ export function summarizeDashboard(sales: Sale[], stock?: DashboardStock): Dashb
 
   // Same rule as Net Sales, so the methods add up to the Net Sales card. A
   // split sale counts each part under its own method.
-  const payments = PAYMENT_METHODS.map((method) => ({
-    method,
+  const payments = methods.map(({ id, name }) => ({
+    method: id,
+    name,
     amount: sum(kept, (s) =>
       salePayments(s)
-        .filter((p) => p.method === method)
+        .filter((p) => p.method === id)
         .reduce((t, p) => t + p.amount, 0),
     ),
   }));

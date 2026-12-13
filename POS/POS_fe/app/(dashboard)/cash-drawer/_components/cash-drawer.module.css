@@ -463,3 +463,102 @@
   gap: 6px;
   margin-top: 8px;
 }
+
+/* ----- Phones (under 600px wide), screens only -----
+   The two panels fit the screen (they needed 320px, more than a 320px
+   phone has inside the page edges), the five small cards are squares two
+   per row (the fifth, and one being edited, take the whole row), the big
+   card is smaller, and long entry names wrap. 600px and wider unchanged. */
+@media screen and (max-width: 599px) {
+  .bigCard {
+    padding: 18px 14px;
+  }
+
+  .bigTitle {
+    font-size: 20px;
+  }
+
+  .nonCashRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .nonCashBox {
+    min-width: 0;
+    padding: 8px 10px;
+  }
+
+  .nonCashLabel {
+    font-size: 13px;
+  }
+
+  .nonCashValue {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* Squares; the amount shrinks with the card (₱12,345.00 fits at 320px) */
+  .card {
+    container-type: inline-size;
+    aspect-ratio: 1;
+    min-height: 0;
+    padding: 10px;
+  }
+
+  .cardLabel {
+    font-size: 13px;
+  }
+
+  .cardValue {
+    flex-wrap: wrap;
+    font-size: min(22px, 13cqi);
+  }
+
+  .cardSub {
+    font-size: 11px;
+  }
+
+  .cards > .card:last-child:nth-child(odd),
+  .cards > .cardEditing {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    min-height: 96px;
+  }
+
+  .cards > .card:last-child:nth-child(odd) .cardValue {
+    font-size: 22px;
+  }
+
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panelHeader {
+    padding: 12px 14px;
+  }
+
+  .panelBody {
+    padding: 14px;
+  }
+
+  .tabs {
+    flex-wrap: wrap;
+  }
+
+  .entryName {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* 16px text, so phones don't zoom in while typing */
+  .input,
+  .cardInput {
+    font-size: 16px;
+  }
+}

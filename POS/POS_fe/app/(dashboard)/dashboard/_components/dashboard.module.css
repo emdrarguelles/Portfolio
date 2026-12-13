@@ -7,6 +7,16 @@
   margin-bottom: 24px;
 }
 
+/* Phones (under 600px): square number cards, at least 100px (3 a row on
+   most phones; StatCard.module.css). Screens only. */
+@media screen and (max-width: 599px) {
+  .statsGrid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+}
+
 .greeting {
   margin: 0;
   font-family: var(--font-title);
@@ -89,6 +99,14 @@
 
 .skeletonCard {
   min-height: 124px;
+}
+
+/* Phones: the loading cards are squares too, like the cards they stand for */
+@media screen and (max-width: 599px) {
+  .skeletonCard {
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+  }
 }
 
 .skeletonPanel {

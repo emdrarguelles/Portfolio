@@ -11,6 +11,7 @@
 import { findItem, findOption, type CatalogItem, type CatalogOption, type Unit } from "./items";
 import type { CustomerRef } from "./customers";
 import type { PaymentMethod } from "./types";
+import { CASH_ID, SEED_METHODS, methodById, methodDetail, type PayMethod } from "./payment-methods";
 
 // ---------- Types ----------
 
@@ -46,8 +47,6 @@ export type Totals = {
   discount: number;
   total: number;
 };
-
-export const PAYMENT_METHODS: PaymentMethod[] = ["Cash", "GCash", "Maya", "Card"];
 
 // ---------- Money and quantity ----------
 
@@ -345,16 +344,22 @@ export type SaleMethod = PaymentMethod | "Split";
 
 /** One part of a split payment */
 export type SalePart = {
+  /** The method's id (lib/payment-methods.ts) */
   method: PaymentMethod;
+  /** Its name when the sale was made (missing on older sales: the id is the name) */
+  name?: string;
   amount: number;
-  /** GCash / Maya part */
+  /** A part whose method needs a reference number */
   paymentRef?: string;
   /** Card part */
   cardLast4?: string;
 };
 
 export type SaleDraft = OrderDraft & {
+  /** One method's id, or "Split" */
   method: SaleMethod;
+  /** One method: its name when the sale was made (missing on older sales: the id is the name) */
+  methodName?: string;
   /** Split only: the two parts, adding up to the total */
   parts?: SalePart[];
   /**
@@ -369,7 +374,7 @@ export type SaleDraft = OrderDraft & {
    * for those, a parked order's notes (parked.notes) are shown instead.
    */
   notes?: string;
-  /** GCash / Maya reference number (required for those; missing on older sales) */
+  /** Reference number, for a method that needs one (missing on older sales) */
   paymentRef?: string;
   /** Card: last 4 digits of the card (required for Card; missing on older sales) */
   cardLast4?: string;
@@ -432,7 +437,13 @@ export function buildOrder(input: unknown, catalog: readonly CatalogItem[], staf
 }
 
 /** Checks a sale (order + payment) sent from the browser. Used by checkout. */
-export function buildSale(input: unknown, catalog: readonly CatalogItem[], staffNames?: readonly string[]): CheckResult {
+export function buildSale(
+  input: unknown,
+  catalog: readonly CatalogItem[],
+  staffNames?: readonly string[],
+  /** The saved payment method list (only methods that are on can be used) */
+  methods: readonly PayMethod[] = SEED_METHODS,
+): CheckResult {
   const checked = buildOrder(input, catalog, staffNames);
   if (!checked.ok) return checked;
   const order = checked.order;
@@ -442,7 +453,7 @@ export function buildSale(input: unknown, catalog: readonly CatalogItem[], staff
   if (notes.length > NOTES_MAX) return { ok: false, error: `Keep the notes under ${NOTES_MAX} characters.` };
 
   if (raw.method === "Split") {
-    const split = buildSplit(raw.parts, order.total, raw.cashReceived);
+    const split = buildSplit(raw.parts, order.total, raw.cashReceived, methods);
     if (!split.ok) return split;
     return {
       ok: true,
@@ -450,19 +461,20 @@ export function buildSale(input: unknown, catalog: readonly CatalogItem[], staff
     };
   }
 
-  const method = raw.method as PaymentMethod;
-  if (!PAYMENT_METHODS.includes(method)) return { ok: false, error: "Pick a payment method." };
+  const picked = usableMethod(methods, raw.method);
+  if (!picked.ok) return picked;
+  const method = picked.method;
 
-  // Only cash needs money handed over; GCash, Maya and Card pay the exact total.
+  // Only cash needs money handed over; every other method pays the exact total.
   let cashReceived = order.total;
-  if (method === "Cash") {
+  if (method.id === CASH_ID) {
     cashReceived = roundMoney(Number(raw.cashReceived));
     if (!Number.isFinite(cashReceived) || cashReceived < order.total) {
       return { ok: false, error: "Cash received is less than the total." };
     }
   }
 
-  // GCash / Maya: reference number; Card: last 4 digits
+  // Reference number, or Card's last 4 digits
   const detail = paymentDetail(method, raw);
   if (!detail.ok) return detail;
 
@@ -470,7 +482,8 @@ export function buildSale(input: unknown, catalog: readonly CatalogItem[], staff
     ok: true,
     sale: {
       ...order,
-      method,
+      method: method.id,
+      methodName: method.name,
       cashReceived,
       change: roundMoney(cashReceived - order.total),
       notes,
@@ -480,19 +493,36 @@ export function buildSale(input: unknown, catalog: readonly CatalogItem[], staff
 }
 
 /**
- * The detail a method needs, checked: GCash / Maya → reference number,
- * Card → last 4 digits (never the full number), Cash → nothing.
+ * A method from the browser, checked against the saved list: it must be in
+ * it and turned on (one turned off since the page loaded is refused).
+ */
+function usableMethod(
+  methods: readonly PayMethod[],
+  raw: unknown,
+  missing = "Pick a payment method.",
+): { ok: true; method: PayMethod } | { ok: false; error: string } {
+  const method = typeof raw === "string" ? methodById(methods, raw) : undefined;
+  if (!method) return { ok: false, error: missing };
+  if (method.off) return { ok: false, error: `${method.name} was turned off. Pick another way to pay.` };
+  return { ok: true, method };
+}
+
+/**
+ * The detail a method needs, checked: "Needs a reference number" → the
+ * reference number, Card → last 4 digits (never the full number), others →
+ * nothing.
  */
 function paymentDetail(
-  method: PaymentMethod,
+  method: PayMethod,
   raw: Record<string, unknown>,
 ): { ok: true; detail: { paymentRef?: string; cardLast4?: string } } | { ok: false; error: string } {
-  if (needsPaymentRef(method)) {
+  const kind = methodDetail(method);
+  if (kind === "ref") {
     const paymentRef = tidyPaymentRef(raw.paymentRef);
-    const problem = paymentRefProblem(paymentRef, method);
+    const problem = paymentRefProblem(paymentRef, method.name);
     return problem ? { ok: false, error: problem } : { ok: true, detail: { paymentRef } };
   }
-  if (method === "Card") {
+  if (kind === "card") {
     const cardLast4 = tidyCardLast4(raw.cardLast4);
     const problem = cardLast4Problem(cardLast4);
     return problem ? { ok: false, error: problem } : { ok: true, detail: { cardLast4 } };
@@ -511,27 +541,29 @@ function toMoney(value: unknown): number | null {
 
 /**
  * Checks a split: exactly 2 parts, two different methods, each more than ₱0,
- * adding up to the total exactly. Each GCash/Maya/Card part needs its
- * detail. With a Cash part, the cash handed over must cover it (change is
+ * adding up to the total exactly. Both methods must be on. Each part
+ * needs its method's detail (reference number, card digits). With a Cash part, the cash handed over must cover it (change is
  * worked out on the Cash part only).
  */
 export function buildSplit(
   rawParts: unknown,
   total: number,
   rawCashReceived: unknown,
+  methods: readonly PayMethod[] = SEED_METHODS,
 ): { ok: true; parts: SalePart[]; cashReceived: number; change: number } | { ok: false; error: string } {
   if (!Array.isArray(rawParts) || rawParts.length !== 2 || !rawParts.every(isRecord)) {
     return { ok: false, error: "A split payment has two parts. Please try again." };
   }
   const parts: SalePart[] = [];
   for (const raw of rawParts as Record<string, unknown>[]) {
-    const method = raw.method as PaymentMethod;
-    if (!PAYMENT_METHODS.includes(method)) return { ok: false, error: "Pick a payment method for each part." };
+    const picked = usableMethod(methods, raw.method, "Pick a payment method for each part.");
+    if (!picked.ok) return picked;
+    const method = picked.method;
     const amount = toMoney(raw.amount);
-    if (amount === null || amount <= 0) return { ok: false, error: `Enter the ${method} amount (more than ₱0).` };
+    if (amount === null || amount <= 0) return { ok: false, error: `Enter the ${method.name} amount (more than ₱0).` };
     const detail = paymentDetail(method, raw);
     if (!detail.ok) return detail;
-    parts.push({ method, amount, ...detail.detail });
+    parts.push({ method: method.id, name: method.name, amount, ...detail.detail });
   }
   if (parts[0].method === parts[1].method) return { ok: false, error: "Pick two different payment methods." };
   const sum = roundMoney(parts[0].amount + parts[1].amount);
@@ -539,7 +571,7 @@ export function buildSplit(
     return { ok: false, error: `The two parts add up to ${sum.toFixed(2)}, but the total is ${total.toFixed(2)}.` };
   }
 
-  const cashPartAmount = parts.find((p) => p.method === "Cash")?.amount ?? 0;
+  const cashPartAmount = parts.find((p) => p.method === CASH_ID)?.amount ?? 0;
   if (cashPartAmount === 0) return { ok: true, parts, cashReceived: 0, change: 0 };
   const cashReceived = toMoney(rawCashReceived);
   if (cashReceived === null || cashReceived < cashPartAmount) {
@@ -548,23 +580,33 @@ export function buildSplit(
   return { ok: true, parts, cashReceived, change: roundMoney(cashReceived - cashPartAmount) };
 }
 
-/** What a sale was paid with, as parts: a one-method sale is one part (its total). */
+/** A part with its name filled in (the name it had when the sale was made) */
+export type PaidPart = SalePart & { name: string };
+
+/**
+ * What a sale was paid with, as parts: a one-method sale is one part (its
+ * total). Each part carries the method's name from the sale itself, so a
+ * method renamed since doesn't change it; older sales' ids are their names.
+ */
 export function salePayments(sale: {
   method: SaleMethod;
+  methodName?: string;
   total: number;
   parts?: SalePart[];
   paymentRef?: string;
   cardLast4?: string;
-}): SalePart[] {
-  if (sale.method === "Split" && sale.parts?.length) return sale.parts;
+}): PaidPart[] {
+  if (sale.method === "Split" && sale.parts?.length) return sale.parts.map((p) => ({ ...p, name: p.name ?? p.method }));
   const method = sale.method as PaymentMethod;
-  return [{ method, amount: sale.total, paymentRef: sale.paymentRef, cardLast4: sale.cardLast4 }];
+  return [
+    { method, name: sale.methodName ?? method, amount: sale.total, paymentRef: sale.paymentRef, cardLast4: sale.cardLast4 },
+  ];
 }
 
-/** "Cash" or "Cash + GCash" */
+/** "Cash" or "Cash + GCash" (names as saved on the sale) */
 export function saleMethodLabel(sale: Parameters<typeof salePayments>[0]): string {
   return salePayments(sale)
-    .map((p) => p.method)
+    .map((p) => p.name)
     .join(" + ");
 }
 
@@ -572,7 +614,7 @@ export function saleMethodLabel(sale: Parameters<typeof salePayments>[0]): strin
 export function cashPart(sale: Parameters<typeof salePayments>[0]): number {
   return roundMoney(
     salePayments(sale)
-      .filter((p) => p.method === "Cash")
+      .filter((p) => p.method === CASH_ID)
       .reduce((t, p) => t + p.amount, 0),
   );
 }
@@ -590,11 +632,7 @@ export function cardLast4Problem(digits: string): string | null {
   return /^\d{4}$/.test(digits) ? null : "Enter only the last 4 digits of the card (4 numbers).";
 }
 
-// ---------- Payment reference (GCash, Maya) ----------
-
-/** Methods whose reference number must be typed before the sale is saved */
-export const REF_METHODS: readonly PaymentMethod[] = ["GCash", "Maya"];
-export const needsPaymentRef = (method: PaymentMethod) => REF_METHODS.includes(method);
+// ---------- Payment reference (methods with "Needs a reference number") ----------
 
 export const PAYMENT_REF_MIN = 4;
 export const PAYMENT_REF_MAX = 30;
@@ -608,7 +646,7 @@ export function tidyPaymentRef(value: unknown): string {
  * Why a reference number can't be used, or null. Kept loose on purpose
  * (GCash and Maya numbers differ in length): letters, numbers and dashes.
  */
-export function paymentRefProblem(ref: string, method: PaymentMethod): string | null {
+export function paymentRefProblem(ref: string, method: string): string | null {
   if (!ref) return `Enter the ${method} reference number.`;
   if (ref.length < PAYMENT_REF_MIN || ref.length > PAYMENT_REF_MAX || !/^[A-Z0-9-]+$/.test(ref)) {
     return `Check the ${method} reference number: ${PAYMENT_REF_MIN}–${PAYMENT_REF_MAX} letters or numbers, as shown on the payment screen.`;

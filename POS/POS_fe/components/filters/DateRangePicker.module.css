@@ -42,3 +42,18 @@
   padding-bottom: 8px;
   color: var(--text-muted);
 }
+
+/* Smallest phones (under 380px, e.g. 320px), screens only: From – To in
+   one row doesn't fit, so From and To stack, centered; the box fits its
+   boxes, as on other screens (not full width), no dash. Also the Branch picker (same styles). Wider phones, tablets and
+   laptops unchanged (developer, 2026-12-13). */
+@media screen and (max-width: 379px) {
+  .picker {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dash {
+    display: none;
+  }
+}

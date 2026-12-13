@@ -12,6 +12,7 @@ import type { CatalogItem } from "@/lib/items";
 import type { ParkedOrder } from "@/lib/data/parked";
 import { lineToReplace, type CartLine } from "@/lib/cart";
 import type { StaffMember, StaffRef } from "@/lib/staff-rules";
+import type { PayMethod } from "@/lib/payment-methods";
 import { newLineId, useCart } from "./CartProvider";
 import { RegisterViewContext, type PanelView } from "./RegisterView";
 import CatalogPanel from "./catalog/CatalogPanel";
@@ -37,6 +38,8 @@ type RegisterShellProps = {
   staffNames: string[];
   /** Active managers, for approvals */
   managers: StaffRef[];
+  /** Payment methods that are on (Settings → Sales & Inventory) */
+  payMethods: PayMethod[];
 };
 
 export default function RegisterShell({
@@ -48,14 +51,15 @@ export default function RegisterShell({
   parkBranchOptions,
   staffNames,
   managers,
+  payMethods,
 }: RegisterShellProps) {
   const { dispatch, catalog, state } = useCart();
   const [panel, setPanel] = useState<"catalog" | "summary">("catalog");
   const [picker, setPicker] = useState<Picker>(null);
   const [view, setView] = useState<PanelView>({ name: "order" });
   const viewValue = useMemo(
-    () => ({ view, show: setView, staffNames, managers }),
-    [view, staffNames, managers],
+    () => ({ view, show: setView, staffNames, managers, payMethods }),
+    [view, staffNames, managers, payMethods],
   );
 
   // A tile was tapped. If a slip or Saved Park is showing, tapping an item

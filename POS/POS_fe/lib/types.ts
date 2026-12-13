@@ -27,10 +27,13 @@ export type Stat = {
   href?: string;
 };
 
-export type PaymentMethod = "Cash" | "GCash" | "Maya" | "Card";
+/** A payment method's id (lib/payment-methods.ts): "Cash", "GCash", "Maya", "Card", "BankTransfer" or "m6", "m7", … */
+export type PaymentMethod = string;
 
 export type PaymentTotal = {
   method: PaymentMethod;
+  /** The method's name now */
+  name: string;
   amount: number;
 };
 

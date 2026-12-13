@@ -1,6 +1,7 @@
 "use client";
-// PayButtons (client): Cash, Split (two payment methods, one transaction),
-// GCash, Maya, Card, and Park (pay later).
+// PayButtons (client): one button per payment method that is on (Settings →
+// Sales & Inventory; Cash always first), Split (two methods, one
+// transaction) right after Cash, and Park (pay later).
 // Paying calls the checkout Server Action, then shows the receipt in this
 // same panel. When a parked order is open, paying pays THAT order (claimNo
 // is sent along).
@@ -9,10 +10,11 @@
 // useTransition gives `pending` while the server works, so the buttons can't
 // be tapped twice and save the same sale twice.
 import { useState, useTransition } from "react";
-import { Banknote, CreditCard, PauseCircle, Smartphone, Split, type LucideIcon } from "lucide-react";
-import { customerRefOf, isWalkIn, PAYMENT_METHODS } from "@/lib/cart";
+import { PauseCircle, Split } from "lucide-react";
+import { customerRefOf, isWalkIn } from "@/lib/cart";
 import { formatClaimNo } from "@/lib/format";
-import type { PaymentMethod } from "@/lib/types";
+import { CASH_ID, type PayMethod } from "@/lib/payment-methods";
+import { methodIcon } from "@/components/payments/method-icon";
 import { checkout } from "../../actions";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
@@ -22,13 +24,6 @@ import SplitPayDialog, { type SplitPayment } from "./SplitPayDialog";
 import HoverTip from "@/components/ui/HoverTip";
 import styles from "../register.module.css";
 
-const ICONS: Record<PaymentMethod, LucideIcon> = {
-  Cash: Banknote,
-  GCash: Smartphone,
-  Maya: Smartphone,
-  Card: CreditCard,
-};
-
 type PayButtonsProps = {
   /** Is the Change tab open (ActionTabs)? */
   changeOpen: boolean;
@@ -37,13 +32,13 @@ type PayButtonsProps = {
 };
 
 export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) {
-  const { show } = useRegisterView();
+  const { show, payMethods } = useRegisterView();
   const { state, dispatch, totals } = useCart();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [parking, setParking] = useState(false);
-  // GCash / Maya / Card ask "Charge ₱X by …?" first (ConfirmPayDialog)
-  const [confirming, setConfirming] = useState<PaymentMethod | null>(null);
+  // Every method but Cash asks "Charge ₱X by …?" first (ConfirmPayDialog)
+  const [confirming, setConfirming] = useState<PayMethod | null>(null);
   const [splitting, setSplitting] = useState(false);
 
   const empty = state.lines.length === 0;
@@ -64,10 +59,11 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
   }
 
   /**
-   * detail: GCash/Maya reference number or Card last 4 digits, from the
-   * confirm prompt. split: the two parts and cash received (Split pop-up).
+   * method: the method's id. detail: reference number or Card last 4
+   * digits, from the confirm prompt. split: the two parts and cash received
+   * (Split pop-up).
    */
-  function pay(method: PaymentMethod | "Split", detail: PaymentDetail = {}, split?: SplitPayment) {
+  function pay(method: string, detail: PaymentDetail = {}, split?: SplitPayment) {
     setError(null);
     startTransition(async () => {
       const result = await checkout({
@@ -88,7 +84,7 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
         return;
       }
       dispatch({ type: "clear" });
-      // The receipt shows in this panel; New sale (or tapping an item) moves on
+      // The receipt shows in this panel; Back to Register (or tapping an item) moves on
       show({ name: "slip", slip: { kind: "receipt", sale: result.sale }, back: "order" });
     });
   }
@@ -96,35 +92,36 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
   return (
     <div>
       <div className={styles.payButtons}>
-        {PAYMENT_METHODS.map((method) => {
-          const Icon = ICONS[method];
+        {payMethods.map((method) => {
+          const Icon = methodIcon(method.id);
+          const isCash = method.id === CASH_ID;
           // Cash with the cash received not entered yet: opens Change instead
           // of paying (it never pays short; the server checks too)
-          const needsCash = method === "Cash" && cashShort;
+          const needsCash = isCash && cashShort;
           const disabled = pending || empty || noCustomer || (needsCash && changeOpen);
           const reason = disabled ? offReason(needsCash) : null;
           return (
             // HoverTip draws the label on top of every panel, so nothing cuts it off
-            <HoverTip key={method} className={styles.tipWrap} tip={reason}>
+            <HoverTip key={method.id} className={styles.tipWrap} tip={reason}>
             <button
               type="button"
-              className={method === "Cash" ? `${styles.payButton} ${styles.payButtonCash}` : styles.payButton}
+              className={isCash ? `${styles.payButton} ${styles.payButtonCash}` : styles.payButton}
               disabled={disabled}
               onClick={() => {
                 if (needsCash) onNeedCash();
-                else if (method === "Cash") pay(method); // cash: the cash received was already entered
+                else if (isCash) pay(method.id); // cash: the cash received was already entered
                 else setConfirming(method);
               }}
             >
               <Icon size={20} aria-hidden="true" />
-              {method}
+              {method.name}
               {reason && <span className="sr-only"> ({reason})</span>}
             </button>
             </HoverTip>
           );
         }).flatMap((button, i) =>
-          // Split sits right after Cash
-          i === 0
+          // Split sits right after Cash (only with two or more methods on)
+          i === 0 && payMethods.length >= 2
             ? [
                 button,
                 <HoverTip key="Split" className={styles.tipWrap} tip={pending || empty || noCustomer ? offReason() : null}>
@@ -179,6 +176,7 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
           total={totals.total}
           lineCount={state.lines.length}
           customerName={isWalkIn(state.customer) ? "Walk-in" : (customerRefOf(state.customer)?.name ?? null)}
+          methods={payMethods}
           onProceed={(split) => pay("Split", {}, split)}
           onCancel={() => setSplitting(false)}
         />
@@ -189,7 +187,7 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
           total={totals.total}
           lineCount={state.lines.length}
           customerName={isWalkIn(state.customer) ? "Walk-in" : (customerRefOf(state.customer)?.name ?? null)}
-          onProceed={(detail) => pay(confirming, detail)}
+          onProceed={(detail) => pay(confirming.id, detail)}
           onCancel={() => setConfirming(null)}
         />
       )}

@@ -5,7 +5,8 @@
 // message (SlipBottom). No hooks or server-only code, so it works inside
 // both server and client components. "print-area" = the only part printed
 // (see globals.css). `header` = Settings → Receipts + Business Details.
-import { cashPart, salePayments } from "@/lib/cart";
+import { cashPart, saleMethodLabel, salePayments } from "@/lib/cart";
+import { CASH_ID } from "@/lib/payment-methods";
 import type { Sale } from "@/lib/data/sales";
 import { formatClaimNo } from "@/lib/format";
 import type { ReceiptHeader } from "@/lib/receipt-settings";
@@ -13,12 +14,15 @@ import { slipDateTime, slipMoney } from "@/lib/slip";
 import { saleNotes } from "@/lib/transactions";
 import { SlipBottom, SlipRow, SlipTitle, SlipTop } from "./SlipBrand";
 import SlipLines from "./SlipLines";
+import SlipPaper from "./SlipPaper";
 import styles from "./receipt.module.css";
 
 export default function ReceiptView({ sale, header }: { sale: Sale; header: ReceiptHeader }) {
   const notes = saleNotes(sale);
   return (
-    <article className={`${styles.slip} print-area`} aria-label={`Receipt number ${sale.receiptNo}`}>
+    <article className={`${styles.slip} print-area`} data-slip="" aria-label={`Receipt number ${sale.receiptNo}`}>
+      {/* Prints on 58mm paper, the page as long as the slip */}
+      <SlipPaper />
       <SlipTop header={header} branchId={sale.branchId} branchName={sale.branchName} />
       <SlipTitle>RECEIPT</SlipTitle>
       {sale.refund && (
@@ -69,8 +73,8 @@ export default function ReceiptView({ sale, header }: { sale: Sale; header: Rece
           <>
             {salePayments(sale).map((part) => (
               <div key={part.method}>
-                <SlipRow label={`PAID BY ${part.method.toUpperCase()}`} value={slipMoney(part.amount)} />
-                {part.paymentRef && <SlipRow label={`${part.method.toUpperCase()} REF. NO.`} value={part.paymentRef} />}
+                <SlipRow label={`PAID BY ${part.name.toUpperCase()}`} value={slipMoney(part.amount)} />
+                {part.paymentRef && <SlipRow label={`${part.name.toUpperCase()} REF. NO.`} value={part.paymentRef} />}
                 {part.cardLast4 && <SlipRow label="CARD ENDING" value={part.cardLast4} />}
               </div>
             ))}
@@ -83,9 +87,10 @@ export default function ReceiptView({ sale, header }: { sale: Sale; header: Rece
           </>
         ) : (
           <>
-            <SlipRow label={`PAID BY ${sale.method.toUpperCase()}`} value={slipMoney(sale.cashReceived)} />
-            {sale.method === "Cash" && <SlipRow label="CHANGE" value={slipMoney(sale.change)} />}
-            {sale.paymentRef && <SlipRow label={`${sale.method.toUpperCase()} REF. NO.`} value={sale.paymentRef} />}
+            {/* The method's name as saved on the sale (a rename since doesn't change it) */}
+            <SlipRow label={`PAID BY ${saleMethodLabel(sale).toUpperCase()}`} value={slipMoney(sale.cashReceived)} />
+            {sale.method === CASH_ID && <SlipRow label="CHANGE" value={slipMoney(sale.change)} />}
+            {sale.paymentRef && <SlipRow label={`${saleMethodLabel(sale).toUpperCase()} REF. NO.`} value={sale.paymentRef} />}
             {sale.cardLast4 && <SlipRow label="CARD ENDING" value={sale.cardLast4} />}
           </>
         )}

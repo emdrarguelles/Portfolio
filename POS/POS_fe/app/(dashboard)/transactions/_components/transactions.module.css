@@ -506,3 +506,244 @@
   align-items: flex-end;
   gap: 12px;
 }
+
+/* ----- Phones (under 600px wide): cards instead of tables -----
+   Details (.cards): each sale is a card. Top: Receipt No. · Total, then
+   the date and the Paid / Refunded badge, then "Label: value" lines
+   (Customer, Items, Method, Staff, Branch) from each cell's data-label.
+   Tapping a card opens its details under it, as on a row. The search boxes
+   sit behind a Search button (ColumnSearchRow) and stack with labels.
+   Summary (.summaryCards): each period is a card, "Label … value" lines,
+   the Total card last in bold. Screens only; 600px and wider unchanged. */
+.searchToggle {
+  display: none;
+}
+
+@media screen and (max-width: 599px) {
+  .tableWrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .cards,
+  .summaryCards {
+    min-width: 0;
+    table-layout: auto;
+  }
+
+  .cards,
+  .cards thead,
+  .cards tbody,
+  .cards tr,
+  .cards th,
+  .cards td,
+  .summaryCards,
+  .summaryCards tbody,
+  .summaryCards tr,
+  .summaryCards td {
+    display: block;
+  }
+
+  /* The headings: each value carries its own label instead */
+  .cards thead tr:first-child,
+  .summaryCards thead {
+    display: none;
+  }
+
+  /* Search: one button; the boxes stack, each with its label */
+  .searchRow th {
+    padding: 0;
+    border: 0;
+  }
+
+  .searchRow th:empty,
+  .searchRow[data-open="false"] th:not(.searchToggleCell) {
+    display: none;
+  }
+
+  .searchToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--brand-royal);
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .searchToggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .searchRow[data-open="true"] th[data-label] {
+    padding-top: 10px;
+  }
+
+  .searchRow th[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-navy);
+  }
+
+  /* 16px text, so phones don't zoom in while typing */
+  .searchInput {
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .cards tbody,
+  .summaryCards tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cards tbody {
+    margin-top: 12px;
+  }
+
+  /* One sale */
+  .cards tr.row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+
+  .cards tr.row td,
+  .cards tr.row:hover td {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .cExpand {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .cReceipt {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand-navy);
+  }
+
+  .cReceipt::before {
+    content: "Receipt No. ";
+  }
+
+  .cTotal {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand-navy);
+  }
+
+  .cDate {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .cStatus {
+    grid-column: 3;
+    grid-row: 2;
+    text-align: right;
+  }
+
+  .cLine {
+    grid-column: 2 / -1;
+  }
+
+  .cLine::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--brand-navy);
+  }
+
+  /* Refunded: greyed, like the row */
+  .cards tr.refundedRow .cReceipt,
+  .cards tr.refundedRow .cTotal,
+  .cards tr.refundedRow .cLine::before {
+    color: var(--text-muted);
+  }
+
+  /* The opened details, and "No sales…", full width under the cards */
+  .cards tbody > tr:not(.row) > td {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  /* No 52px indent (that lines up with the table's first column) */
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .detailCustomer {
+    padding: 12px 12px 0;
+  }
+
+  .detailNotes {
+    padding: 0 12px;
+  }
+
+  /* One period of the Summary */
+  .summaryCards tr {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+
+  .summaryCards td,
+  .summaryCards tr:hover td,
+  .summaryCards .totalRow td {
+    padding: 2px 0;
+    border: 0;
+    background: none;
+  }
+
+  .summaryCards td.sTitle {
+    margin-bottom: 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand-navy);
+  }
+
+  .summaryCards td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .summaryCards td[data-label]::before {
+    content: attr(data-label);
+    color: var(--brand-navy);
+    font-weight: 600;
+  }
+
+  /* Total last, stronger edge */
+  .summaryCards tr.totalRow {
+    border: 2px solid var(--brand-navy);
+  }
+}
