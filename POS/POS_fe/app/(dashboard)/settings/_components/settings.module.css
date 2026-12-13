@@ -1,5 +1,7 @@
 /* Settings: side nav on the left, the chosen section on the right */
 
+/* Side nav + the chosen page, side by side from 600px up (2026-12-13,
+   decision 0045). Phones: the top menu instead (phone block at the end). */
 .layout {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
@@ -7,15 +9,27 @@
   align-items: start;
 }
 
-@media (max-width: 800px) {
+/* The chosen page. Its layouts below switch on ITS width (@container
+   settings), not the screen's: on a laptop the app sidebar and this nav
+   leave it only ~480–740px, so screen-width rules let rows spill over. */
+.content {
+  min-width: 0;
+  container: settings / inline-size;
+}
+
+/* Tablets: a narrower nav so the page has room */
+@media screen and (min-width: 600px) and (max-width: 899px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 20px;
   }
 }
 
 /* ----- Side nav ----- */
 
 .nav {
+  position: sticky;
+  top: 16px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -92,7 +106,7 @@
   align-items: end;
 }
 
-@media (max-width: 900px) {
+@container settings (max-width: 720px) {
   .addForm {
     grid-template-columns: 1fr 1fr;
   }
@@ -295,7 +309,7 @@
   gap: 12px;
 }
 
-@media (max-width: 600px) {
+@container settings (max-width: 460px) {
   .fieldPair {
     grid-template-columns: 1fr;
   }
@@ -349,7 +363,7 @@
   align-items: start;
 }
 
-@media (max-width: 1000px) {
+@container settings (max-width: 700px) {
   .receiptLayout {
     grid-template-columns: 1fr;
   }
@@ -421,7 +435,7 @@
   border-radius: 8px;
 }
 
-@media (max-width: 700px) {
+@container settings (max-width: 560px) {
   .branchRow {
     grid-template-columns: 1fr;
   }
@@ -501,7 +515,7 @@
   border-radius: 8px;
 }
 
-@media (max-width: 760px) {
+@container settings (max-width: 680px) {
   .methodRow {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -517,19 +531,39 @@
   color: var(--text-muted);
 }
 
-/* ----- Top menu, tablets and phones (under 900px, screens only) -----
+/* ----- Top menu, phones only (under 600px, screens only; decision 0045) -----
    (SettingsNav) The group names side by side; tapping one drops its pages
    down under the row; "Group › Page" under it. The side nav is hidden and
-   the content takes the full width below. 900px and wider: side nav as
-   before, no top menu. */
+   the content takes the full width below (rules in the phone block at the
+   end). 600px and wider: side nav, no top menu. */
 .topNav {
   display: none;
 }
 
-@media screen and (max-width: 899px) {
+/* ----- Access Level table (2026-12-13) -----
+   Each tick sits in a label with its role name (permRole), hidden on
+   larger screens where the column heading says it. Phones (under 600px,
+   screens only): each permission is a card, its name on top, then the
+   three ticks each with its role name, wrapping. */
+.permTick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.permRole {
+  display: none;
+}
+
+@media screen and (max-width: 599px) {
+  /* Top menu instead of the side nav */
   .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+
+  .nav {
+    position: static;
   }
 
   .nav {
@@ -611,32 +645,7 @@
   .topWhere strong {
     color: var(--brand-navy);
   }
-}
 
-/* Small phones: the group names may take two lines; a little tighter */
-@media screen and (max-width: 419px) {
-  .topGroup {
-    font-size: 13px;
-    padding: 6px 4px;
-  }
-}
-
-/* ----- Access Level table (2026-12-13) -----
-   Each tick sits in a label with its role name (permRole), hidden on
-   larger screens where the column heading says it. Phones (under 600px,
-   screens only): each permission is a card, its name on top, then the
-   three ticks each with its role name, wrapping. */
-.permTick {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.permRole {
-  display: none;
-}
-
-@media screen and (max-width: 599px) {
   .permTable,
   .permTable tbody,
   .permTable tr,
@@ -684,5 +693,13 @@
 
   .permTick {
     min-height: 36px;
+  }
+
+  /* Small phones: the top menu's group names may take two lines; a little tighter */
+  @media screen and (max-width: 419px) {
+    .topGroup {
+      font-size: 13px;
+      padding: 6px 4px;
+    }
   }
 }

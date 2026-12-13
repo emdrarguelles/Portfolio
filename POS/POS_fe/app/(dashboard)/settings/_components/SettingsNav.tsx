@@ -3,7 +3,8 @@
 // usePathname() to highlight the open section. Only "Password & PIN Codes"
 // works so far; the others are placeholders for Phase 7.
 //
-// Tablets and phones (under 900px, 2026-12-13): the side nav is hidden and
+// Phones (under 600px, 2026-12-13; tablets went back to the side nav,
+// decision 0045): the side nav is hidden and
 // a short top menu shows instead: the group names side by side; tapping one
 // drops its pages down under the row (tap again, or pick a page, to close);
 // under it "Group › Page" says where you are. The content starts right
