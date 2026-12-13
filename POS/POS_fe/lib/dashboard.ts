@@ -96,8 +96,7 @@ export function summarizeDashboard(
           },
         ]
       : []),
-    { id: "onlineOrdersTotal", label: "Total Online Orders", value: 0, format: "peso", note: "No online store yet" },
-    { id: "onlineOrdersCount", label: "No. of Online Orders", value: 0, format: "count", note: "No online store yet" },
+    // No online-order cards: online orders were dropped (developer, 2026-12-13)
   ];
 
   // Same rule as Net Sales, so the methods add up to the Net Sales card. A
