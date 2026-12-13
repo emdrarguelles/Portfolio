@@ -544,11 +544,6 @@
 /* Phones (under 600px), screens only: the Staff page's download bar
    (branch, date range, Download CSV) lines up on the left like Time
    Records' filters, instead of the top right. Larger screens unchanged. */
-@media screen and (max-width: 599px) {
-  .downloadBar {
-    justify-content: flex-start;
-  }
-}
 
 /* Day strip (2026-12-13): days after today in the week, greyed, not links */
 .dayTabLater {
@@ -585,4 +580,144 @@
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+}
+
+@media screen and (max-width: 599px) {
+  .downloadBar {
+    justify-content: flex-start;
+  }
+
+  /* Time Records: each record a card (2026-12-13). The name on top, the
+     other cells as "Label  value" lines, the buttons at the bottom; the
+     Fix times / Remove form joins the bottom of its card. */
+  .tableWrap {
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .recordRow {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+
+  .table .recordRow td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 0;
+    background: none;
+  }
+
+  .table .recordRow td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .table .recordRow td[data-label] {
+    text-align: right;
+  }
+
+  .table .recordRow .recordTitle {
+    display: block;
+    padding: 0 0 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+
+  .recordTitle .recordName {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .table .recordRow .recordButtons {
+    display: block;
+    padding-top: 10px;
+  }
+
+  .table .recordRow .recordButtons:empty {
+    display: none;
+  }
+
+  .recordButtons .rowButtons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .recordButtons .rowButtons button {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .removedRow {
+    background: #fbfafa;
+  }
+
+  /* The open form: joined to the bottom of its card */
+  .recordOpen {
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .table .editRow {
+    margin-top: -10px;
+    border: 1px solid var(--border);
+    border-top: 0;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--surface);
+  }
+
+  .table .editRow td {
+    padding: 12px 14px;
+    border-bottom: 0;
+  }
+
+  .editForm {
+    grid-template-columns: 1fr;
+  }
+
+  .formActions {
+    flex-direction: column;
+  }
+
+  .formActions button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .recordsBar {
+    justify-content: stretch;
+  }
+
+  .recordsBar button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .table .recordRow .changedTag,
+  .table .recordRow .removedTag {
+    margin: 4px 6px 0 0;
+  }
 }
