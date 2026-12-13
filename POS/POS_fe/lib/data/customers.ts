@@ -18,6 +18,8 @@ import {
   type CustomerWithStats,
 } from "@/lib/customers";
 import type { StaffRef } from "@/lib/staff-rules";
+import { CUSTOMER_IMPORT_MAX_ROWS, phoneKey } from "@/lib/customer-import";
+import { tidyFileName } from "@/lib/other-expenses";
 import { readSales, type Sale } from "./sales";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
@@ -190,5 +192,79 @@ export function setCustomerPrior(id: unknown, rawOrders: unknown, rawSpent: unkn
     updated[index] = { ...customers[index], prior: { orders: checked.orders, spent: checked.spent, at: now.toISOString(), by } };
     await writeJson(CUSTOMERS_FILE, updated);
     return { ok: true, customer: updated[index] };
+  });
+}
+
+// ---------- Customers → Upload file (decision 0047) ----------
+
+export type ImportCustomersResult = { ok: true; added: number; updated: number } | { ok: false; error: string };
+
+/**
+ * Saves the ticked rows of an upload. All or nothing: every row is checked
+ * and matched again here (same phone, any format = update; otherwise new).
+ * An update fills the customer's EMPTY email and notes and sets Before
+ * this POS when the file gave it; name, phone, location and anything
+ * typed stay. Archived customers are updated and stay archived.
+ */
+export function importCustomers(rawFileName: unknown, rawRows: unknown, by: StaffRef, now: Date = new Date()): Promise<ImportCustomersResult> {
+  return runExclusive<ImportCustomersResult>(async () => {
+    if (!Array.isArray(rawRows) || rawRows.length === 0) return { ok: false, error: "Tick at least one row to save." };
+    if (rawRows.length > CUSTOMER_IMPORT_MAX_ROWS) {
+      return { ok: false, error: `Upload at most ${CUSTOMER_IMPORT_MAX_ROWS} rows at a time.` };
+    }
+    const fileName = tidyFileName(rawFileName);
+    const customers = await readCustomers();
+    const byPhone = new Map(customers.filter((c) => phoneKey(c.phone)).map((c) => [phoneKey(c.phone), c.id]));
+    const at = now.toISOString();
+    const stamp = { fileName, at, by };
+    const updated = customers.slice();
+    const seen = new Set<string>();
+    let added = 0;
+    let changed = 0;
+    for (const [n, raw] of rawRows.entries()) {
+      const r = (raw ?? {}) as Record<string, unknown>;
+      const checked = checkCustomer({ name: r.name, phone: r.phone, location: r.location, email: r.email, notes: r.notes });
+      if (!checked.ok) return { ok: false, error: `Row ${n + 1}: ${checked.error} Nothing was saved.` };
+      let prior: { orders: number; spent: number } | null = null;
+      if ((r.orders !== null && r.orders !== undefined) || (r.spent !== null && r.spent !== undefined)) {
+        const p = checkPrior(r.orders ?? "", r.spent ?? "");
+        if (!p.ok) return { ok: false, error: `Row ${n + 1}: ${p.error} Nothing was saved.` };
+        prior = { orders: p.orders, spent: p.spent };
+      }
+      const f = checked.fields;
+      const key = phoneKey(f.phone);
+      if (key) {
+        if (seen.has(key)) return { ok: false, error: `Row ${n + 1}: the phone ${f.phone} is in the file twice. Nothing was saved.` };
+        seen.add(key);
+      }
+      const matchId = key ? byPhone.get(key) : undefined;
+      if (matchId) {
+        const i = updated.findIndex((c) => c.id === matchId);
+        const c = updated[i];
+        updated[i] = {
+          ...c,
+          email: c.email || f.email,
+          notes: c.notes || f.notes,
+          ...(prior ? { prior: { ...prior, at, by } } : {}),
+          updatedAt: at,
+          updatedBy: by,
+          imported: stamp,
+        };
+        changed++;
+      } else {
+        updated.push({
+          id: randomBytes(8).toString("hex"),
+          ...f,
+          createdAt: at,
+          createdBy: by,
+          updatedAt: at,
+          ...(prior ? { prior: { ...prior, at, by } } : {}),
+          imported: stamp,
+        });
+        added++;
+      }
+    }
+    await writeJson(CUSTOMERS_FILE, updated);
+    return { ok: true, added, updated: changed };
   });
 }

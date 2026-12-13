@@ -45,6 +45,7 @@ export default async function CustomersPage() {
         customers={rows}
         lastUpdated={last ? `Last updated ${formatDateTime(last.at)} by ${last.by}` : "No changes yet"}
         canEdit={canEdit}
+        canUpload={me.role === "admin"}
       />
     </>
   );
