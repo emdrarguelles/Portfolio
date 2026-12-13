@@ -11,11 +11,14 @@ import type { ReceiptHeader } from "@/lib/receipt-settings";
 import { slipDateTime, slipMoney } from "@/lib/slip";
 import { SlipBottom, SlipRow, SlipTitle, SlipTop } from "./SlipBrand";
 import SlipLines from "./SlipLines";
+import SlipPaper from "./SlipPaper";
 import styles from "./receipt.module.css";
 
 export default function ClaimSlipView({ order, header }: { order: ParkedOrder; header: ReceiptHeader }) {
   return (
-    <article className={`${styles.slip} print-area`} aria-label={`Claim slip ${formatClaimNo(order.claimNo)}`}>
+    <article className={`${styles.slip} print-area`} data-slip="" aria-label={`Claim slip ${formatClaimNo(order.claimNo)}`}>
+      {/* Prints on 58mm paper, the page as long as the slip */}
+      <SlipPaper />
       <SlipTop header={header} branchId={order.branchId} branchName={order.branchName} />
       <SlipTitle>BILL REQUEST</SlipTitle>
       {order.status === "paid" && order.paid && (

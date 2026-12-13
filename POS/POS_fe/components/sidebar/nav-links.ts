@@ -17,7 +17,6 @@ import {
   Layers,
   List,
   Settings,
-  ShoppingCart,
   Users,
   Wallet,
   type LucideIcon,
@@ -33,6 +32,8 @@ export type NavLink = {
   access: "all" | "admin" | Permission;
 };
 
+// The Register isn't in this list: it's a button in the top bar, on the
+// left (layout.tsx), on every screen size (developer, 2026-12-13).
 // Homes: Super Admin → Dashboard, everyone else → Staff ("/" sends each there). Register opens
 // full-screen, without this sidebar; its "Back office" button comes back
 // here (to the Dashboard for Super Admins, to Staff for everyone else).
@@ -41,12 +42,12 @@ export type NavLink = {
 export const NAV_LINKS: NavLink[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutGrid, access: "dashboard" },
   { label: "Reports", href: "/reports", icon: BarChart3, access: "reports" },
-  { label: "Register", href: "/register", icon: ShoppingCart, access: "all" },
   { label: "Cash Drawer", href: "/cash-drawer", icon: Wallet, access: "all" },
   { label: "Transactions", href: "/transactions", icon: Layers, access: "all" },
   { label: "Items", href: "/items", icon: List, access: "admin" },
   { label: "Inventory", href: "/inventory", icon: Boxes, access: "all" },
-  { label: "Customers", href: "/customers", icon: Contact, access: "customers" },
+  // Everyone may look; editing needs the Customers tick (or a request)
+  { label: "Customers", href: "/customers", icon: Contact, access: "all" },
   { label: "Staff", href: "/staff", icon: Users, access: "all" },
   { label: "Payroll", href: "/payroll", icon: HandCoins, access: "admin" },
   // 13th month and last payslips (later COEs, contracts); managers only

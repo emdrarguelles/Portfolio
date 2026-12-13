@@ -3,9 +3,12 @@
 // They write to the URL (?receipt=…&method=…&staff=…&item=…&notes=…) and the page
 // filters on the server. Typing waits 400ms after the last key before
 // updating, so the page doesn't reload on every letter.
+// On phones (Transactions cards) the row is hidden behind a Search button
+// in its first cell; the boxes then stack, each with its label (data-label).
+// It starts open while a search is active.
 import { useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PAYMENT_METHODS } from "@/lib/cart";
 import styles from "./transactions.module.css";
 
 type SearchValues = {
@@ -23,10 +26,13 @@ const TYPING_DELAY_MS = 400;
 export default function ColumnSearchRow({
   values,
   staffNames,
+  methods,
   extraColumn = false,
 }: {
   values: SearchValues;
   staffNames: string[];
+  /** Every payment method (on or off, so old sales can be found), names now */
+  methods: { id: string; name: string }[];
   /** All branches: an empty cell under the Branch heading */
   extraColumn?: boolean;
 }) {
@@ -37,6 +43,8 @@ export default function ColumnSearchRow({
   const [item, setItem] = useState(values.item);
   const [notes, setNotes] = useState(values.notes);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Phones: the boxes show after tapping Search (open from the start while searching)
+  const [open, setOpen] = useState(Object.values(values).some((v) => v.trim() !== ""));
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -56,9 +64,14 @@ export default function ColumnSearchRow({
   }
 
   return (
-    <tr className={styles.searchRow}>
-      <th />
-      <th>
+    <tr className={styles.searchRow} data-open={open ? "true" : "false"}>
+      <th className={styles.searchToggleCell}>
+        <button type="button" className={styles.searchToggle} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <Search size={16} aria-hidden="true" />
+          Search
+        </button>
+      </th>
+      <th data-label="Receipt No.">
         <input
           className={styles.searchInput}
           inputMode="numeric"
@@ -72,7 +85,7 @@ export default function ColumnSearchRow({
         />
       </th>
       <th />
-      <th>
+      <th data-label="Customer or notes">
         <input
           className={styles.searchInput}
           placeholder="Notes or customer"
@@ -84,7 +97,7 @@ export default function ColumnSearchRow({
           }}
         />
       </th>
-      <th>
+      <th data-label="Items">
         <input
           className={styles.searchInput}
           placeholder="Item, e.g. Press"
@@ -97,7 +110,7 @@ export default function ColumnSearchRow({
         />
       </th>
       <th />
-      <th>
+      <th data-label="Method">
         <select
           className={styles.searchInput}
           aria-label="Filter by payment method"
@@ -105,14 +118,14 @@ export default function ColumnSearchRow({
           onChange={(e) => update("method", e.target.value)}
         >
           <option value="">All</option>
-          {PAYMENT_METHODS.map((m) => (
-            <option key={m} value={m}>
-              {m}
+          {methods.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
             </option>
           ))}
         </select>
       </th>
-      <th>
+      <th data-label="Staff">
         <select
           className={styles.searchInput}
           aria-label="Filter by staff"

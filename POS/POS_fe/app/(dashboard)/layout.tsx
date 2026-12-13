@@ -10,13 +10,24 @@
 //
 // The page title is not in this header: a layout does not know which page
 // is showing, so each page (or section layout) renders its own <PageTitle>.
+//
+// The header's left: the Register button on every screen size (the
+// Register isn't in the sidebar). Under 900px wide the sidebar becomes a
+// slide-out menu, so ☰ and the logo (no name: the menu shows it) come
+// first, then Register; MenuBackdrop dims the page while the menu is open.
+import Link from "next/link";
+import Image from "next/image";
+import { ShoppingCart } from "lucide-react";
 import Sidebar from "@/components/sidebar/Sidebar";
+import { MenuBackdrop, MenuButton } from "@/components/sidebar/MobileMenu";
+import { BACK_OFFICE_HOME } from "@/components/sidebar/nav-links";
 import HeaderActions from "@/components/header/HeaderActions";
 import { requireStaff } from "@/lib/auth";
 import { branchIdsFor, pickBranchView } from "@/lib/branch-view";
 import { readBranches, readTabletBranch } from "@/lib/data/branches";
 import { readInventory } from "@/lib/data/inventory";
 import { readGrants } from "@/lib/data/permissions";
+import { waitingCountFor } from "@/lib/data/requests";
 import { listActiveStaff } from "@/lib/data/staff";
 import { lowCount } from "@/lib/inventory";
 import { permissionsOf } from "@/lib/permissions";
@@ -51,10 +62,21 @@ export default async function DashboardLayout({
       />
       <div className={styles.main}>
         <header className={styles.header}>
-          <HeaderActions staff={staff} />
+          <div className={styles.headerLeft}>
+            <MenuButton />
+            <Link href={BACK_OFFICE_HOME[staff.role]} className={styles.headerLogo} aria-label="The Laundry Butler, back office home">
+              <Image src="/logo.jpg" alt="" width={40} height={40} />
+            </Link>
+            <Link href="/register" className={styles.registerButton}>
+              <ShoppingCart size={18} aria-hidden="true" />
+              Register
+            </Link>
+          </div>
+          <HeaderActions staff={staff} requestCount={await waitingCountFor(staff)} />
         </header>
         <main className={styles.content}>{children}</main>
       </div>
+      <MenuBackdrop />
     </div>
   );
 }

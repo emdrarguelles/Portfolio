@@ -5,6 +5,7 @@ import ManagerActionButton from "@/components/ui/ManagerActionButton";
 import { formatPeso } from "@/lib/format";
 import type { StaffRef } from "@/lib/staff-rules";
 import { refundSaleAction } from "../actions";
+import { sendRequestAction } from "@/app/(dashboard)/requests/actions";
 
 type RefundButtonProps = {
   receiptNo: number;
@@ -27,6 +28,7 @@ export default function RefundButton({ receiptNo, total, managers }: RefundButto
       confirmLabel="Refund"
       managers={managers}
       onConfirm={(reason, managerId, pin) => refundSaleAction(receiptNo, reason, managerId, pin)}
+      onRequest={(reason, pin) => sendRequestAction({ kind: "refund", receiptNo }, reason, pin)}
     />
   );
 }

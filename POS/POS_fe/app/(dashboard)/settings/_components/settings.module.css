@@ -489,3 +489,30 @@
   color: var(--text-muted);
   background: rgba(0, 0, 0, 0.03);
 }
+
+/* Settings → Sales & Inventory: Payment Methods (rows like the branch list) */
+.methodRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto minmax(220px, auto) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+@media (max-width: 760px) {
+  .methodRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.methodOff {
+  background: var(--surface);
+}
+
+.methodFixed {
+  font-size: 13px;
+  color: var(--text-muted);
+}

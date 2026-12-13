@@ -181,12 +181,79 @@
   opacity: 0.85;
 }
 
-/* Phone only: the bar that opens the order */
+/*
+  Phones and tablet portrait (under 900px wide): square tiles like app
+  icons, as many per row as fit (at least 100px: 3 on most phones, about
+  4 beside the order on a 768px tablet). Icon on top, name centred
+  under it (up to 3 lines, then "…"; the picker shows it in full), price
+  below; "N choices" left out (tapping shows them). Screens only, and
+  900px and wider keep the tiles above.
+*/
+@media screen and (max-width: 899px) {
+  .itemGrid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+    padding: 4px 12px 12px;
+  }
+
+  .tile {
+    aspect-ratio: 1 / 1;
+    /* Square, but a tile with a long name and a price range may grow a
+       little rather than cut its text off (overflow: hidden would
+       otherwise squeeze it) */
+    min-height: min-content;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .tile::after {
+    top: -24px;
+    right: -24px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .tileIcon {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 2px;
+  }
+
+  .tileIcon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .tileName {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .tilePrice {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .tileMeta {
+    display: none;
+  }
+}
+
+/* Phone only (under 600px, one side at a time): the bar that opens the order */
 .totalBar {
   display: none;
 }
 
-@media (max-width: 899px) {
+@media screen and (max-width: 599px) {
   .totalBar {
     display: flex;
     align-items: center;
@@ -517,9 +584,9 @@
   display: none;
 }
 
-/* "< Back" (to the items): one panel at a time (phones, narrow windows).
+/* "< Back" (to the items): one panel at a time (phones, under 600px).
    Filled navy so it reads as a button to tap. */
-@media (max-width: 899px) {
+@media screen and (max-width: 599px) {
   .backToItems {
     display: inline-flex;
     flex-shrink: 0;
@@ -621,6 +688,101 @@
   padding: 12px 16px 16px;
   border-top: 1px solid var(--border);
   background: var(--white);
+}
+
+/* Folding the pay area on smaller screens (SummaryPanel, lib/pay-area.ts).
+   Larger screens: no bar, no Hide, always open. */
+.payFoldBar,
+.payFoldHide {
+  display: none;
+}
+
+/* Screens only, so printing a receipt never folds or hides anything */
+@media screen and (max-width: 899px), screen and (max-height: 819px) {
+  .payArea[data-open="false"] .payDetails {
+    display: none;
+  }
+
+  .payArea[data-open="false"] .payFoldBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Pay ▼: same look as Pay ▲ (it folds what Pay opened), at the top
+     right, but shorter (36px) so it doesn't crowd the open pay area */
+  .payArea[data-open="true"] .payFoldHide {
+    display: flex;
+    width: fit-content;
+    height: 36px;
+    margin: 0 0 8px auto;
+    padding: 0 16px;
+  }
+
+  /* Open: the order lines step aside (Pay ▼ brings them back) and the pay
+     area takes the order side. Not pinned any more, so it never sits on
+     top of anything; if it's still too tall (Change open on a small
+     phone) the order side scrolls and every button can be reached. */
+  .cartList:has(~ .payArea[data-open="true"]),
+  .emptyCart:has(~ .payArea[data-open="true"]) {
+    display: none;
+  }
+
+  .payArea[data-open="true"] {
+    position: static;
+    flex: 1 0 auto;
+    border-top: 0;
+  }
+
+  /* A little tighter, so more fits without scrolling (.payArea first: the
+     base rules come later in this file) */
+  .payArea .totals {
+    margin: 10px 0;
+  }
+
+  .payArea .payButton {
+    height: 56px;
+  }
+}
+
+.payFoldTotal {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--brand-navy);
+}
+
+.payFoldLines {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Pay and Hide look the same (display is set above: Hide only shows
+   when open on smaller screens) */
+.payFoldOpen {
+  display: inline-flex;
+}
+
+.payFoldOpen,
+.payFoldHide {
+  align-items: center;
+  gap: 4px;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand-navy);
+  color: var(--white);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.payFoldOpen:focus-visible,
+.payFoldHide:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Customer icons / chip beside "Order" in the order header (CustomerButton) */
@@ -727,6 +889,70 @@
 .customerChipTip {
   display: inline-flex;
   min-width: 0;
+}
+
+/* The customer beside "Order" (wide screens: same spot as before, no
+   "Customer" word) */
+.customerRow {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.customerRowLabel {
+  display: none;
+}
+
+/*
+  Phones (under 600px wide): the order header gets two rows, so nothing
+  is squished (tablets keep one row, like the laptop; developer):
+    row 1: ‹ Back (phones) · Order (or "P-3 · name") · Saved Park / Close
+    row 2: Customer · the Add customer / Walk-in icons, or the chip
+  The title row steps aside (display: contents) so its two parts can go
+  on different rows. Screens only.
+*/
+@media screen and (max-width: 599px) {
+  .summaryHeader {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding: 10px 16px;
+  }
+
+  .summaryTitleRow {
+    display: contents;
+  }
+
+  .summaryTitleRow .summaryTitle {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .customerRow {
+    order: 1;
+    flex: 1 0 100%;
+  }
+
+  .customerRowLabel {
+    display: inline;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  /* Saved Park / Close keep their words; "Order" gives way instead */
+  .summaryHeader .headerButton {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* More room for the name before "…" */
+  .customerRow .customerChipName {
+    max-width: 200px;
+  }
 }
 
 .customerWho {
@@ -933,7 +1159,9 @@
 
 .payButtons {
   display: grid;
-  grid-template-columns: repeat(5, 1fr); /* Cash, Split, GCash, Maya, Card */
+  /* As many per row as fit (Cash, Split, then the methods that are on in
+     Settings → Sales & Inventory); the rest wrap to the next row */
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
   gap: 8px;
 }
 
@@ -950,6 +1178,13 @@
   color: var(--white);
   font-size: 14px;
   font-weight: 700;
+}
+
+/* Long method names ("Bank Transfer") go onto two lines inside the button */
+.payButton {
+  padding: 0 4px;
+  text-align: center;
+  line-height: 1.15;
 }
 
 .payButtonCash {

@@ -1,9 +1,13 @@
-// /customers (server): the Customers page, managers only. A spreadsheet of
-// every customer (CustomersSheet), with Orders and Total spent from their
-// linked, non-refunded sales. Cashiers still add and link customers at the
-// Register; this page is for looking after the list.
+// /customers (server): the Customers page. Everyone signed in may look
+// (developer, 2026-12-13); Super Admins and roles ticked for Customers edit,
+// archive and set totals; everyone else asks with Request change (change
+// requests, lib/requests.ts). A spreadsheet of every customer
+// (CustomersSheet), with Orders and Total spent from their linked,
+// non-refunded sales. Cashiers still add and link customers at the Register.
 import PageTitle from "@/components/header/PageTitle";
-import { requirePermission } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
+import { readGrants } from "@/lib/data/permissions";
+import { can } from "@/lib/permissions";
 import { lastChange, listCustomersWithStats } from "@/lib/data/customers";
 import { formatDateTime } from "@/lib/date";
 import CustomersSheet, { type CustomerSheetRow } from "./_components/CustomersSheet";
@@ -11,7 +15,8 @@ import CustomersSheet, { type CustomerSheetRow } from "./_components/CustomersSh
 export const metadata = { title: "Customers" };
 
 export default async function CustomersPage() {
-  await requirePermission("customers");
+  const me = await requireStaff();
+  const canEdit = can(me, await readGrants(), "customers");
   const customers = await listCustomersWithStats();
   const last = lastChange(customers);
 
@@ -39,6 +44,7 @@ export default async function CustomersPage() {
       <CustomersSheet
         customers={rows}
         lastUpdated={last ? `Last updated ${formatDateTime(last.at)} by ${last.by}` : "No changes yet"}
+        canEdit={canEdit}
       />
     </>
   );

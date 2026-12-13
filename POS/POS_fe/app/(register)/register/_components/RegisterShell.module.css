@@ -1,14 +1,21 @@
 /*
   Register layout.
-  Tablet / desktop (900px and up): catalog on the left, order on the right.
-  Phone: one panel at a time. RegisterShell sets data-panel on .shell, and
+  Tablet / desktop (600px and up): catalog on the left, order on the right
+  (600–899px: square tiles and the folded pay area, register.module.css).
+  Phone (under 600px): one panel at a time. RegisterShell sets data-panel on .shell, and
   the rules at the bottom hide the other panel.
+  Screens only: printing lays the page out at paper width (under 900px),
+  and hiding the order side there hid the receipt (a blank print).
 */
 
 .shell {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
   height: calc(100vh - var(--topbar-height)); /* the bar with Back office and the logo */
+  /* The screen you can see: on phones / tablets 100vh also counts the
+     space behind the browser's address bar and toolbar, which hid the
+     pay buttons. Browsers without dvh keep the line above. */
+  height: calc(100dvh - var(--topbar-height));
   overflow: hidden;
 }
 
@@ -30,7 +37,7 @@
   overflow-y: auto;
 }
 
-@media (max-width: 899px) {
+@media screen and (max-width: 599px) {
   .shell {
     grid-template-columns: 1fr;
   }

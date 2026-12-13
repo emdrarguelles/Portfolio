@@ -17,6 +17,8 @@ import { readBranchView } from "@/lib/data/branches";
 import { ENTRY_FIELD_LABEL, PAID_WITH_LABEL, type DrawerEntry, type EntryChange } from "@/lib/cash-drawer";
 import { getDrawerView, startingCashHistory } from "@/lib/data/cash-drawer";
 import { listActiveStaff } from "@/lib/data/staff";
+import { readPaymentMethods } from "@/lib/data/payment-methods";
+import { currentName, inListOrder } from "@/lib/payment-methods";
 import { formatDateTime, formatShortDay, getShopToday } from "@/lib/date";
 import { firstParam, parseDateRange, type RawSearchParams } from "@/lib/date-range";
 import { formatPeso } from "@/lib/format";
@@ -79,10 +81,11 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
   const tabletBranchId = shown.tabletBranchId;
   const viewed = branch === "all" ? undefined : shown.branches.find((b) => b.id === branch);
 
-  const [{ summary, entries }, startHistory, staff] = await Promise.all([
+  const [{ summary, entries }, startHistory, staff, methods] = await Promise.all([
     getDrawerView(from, to, branch, shown.branches),
     startingCashHistory(from, branch),
     listActiveStaff(),
+    readPaymentMethods(),
   ]);
   // Who can approve changing or deleting an entry here (the server checks each entry's branch again)
   const managers = approversFor(staff, grants, branch === "all" ? null : branch).map(({ id, name }) => ({ id, name }));
@@ -129,7 +132,10 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
       <CashInDrawer
         amount={formatPeso(summary.cashInDrawer)}
         notes={notes}
-        nonCash={summary.nonCashSales.map((x) => ({ method: x.method, amount: formatPeso(x.amount) }))}
+        nonCash={inListOrder(summary.nonCashSales, methods).map((x) => ({
+          method: currentName(methods, x.method),
+          amount: formatPeso(x.amount),
+        }))}
       />
 
       <SummaryCards

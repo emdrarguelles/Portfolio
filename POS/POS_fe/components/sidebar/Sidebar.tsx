@@ -1,6 +1,8 @@
 // Sidebar (server): static shell — logo, nav, Sign out (with Change user).
 // The interactive parts are small client components placed inside it.
 // `role` and `perms` (ticked in Settings → Access Level) decide which links show; `role` where the logo goes.
+// Under 900px wide it is a slide-out menu (☰ Menu in the top bar,
+// MobileMenu.tsx): hidden until opened, with ✕ to close it.
 import Link from "next/link";
 import Image from "next/image";
 import type { Permission } from "@/lib/permissions";
@@ -8,6 +10,7 @@ import type { Role, StaffMember } from "@/lib/staff-rules";
 import { BACK_OFFICE_HOME } from "./nav-links";
 import SidebarNav from "./SidebarNav";
 import SidebarToggle from "./SidebarToggle";
+import { MenuClose, SIDEBAR_ID } from "./MobileMenu";
 import SignOutMenu from "./SignOutMenu";
 import styles from "./sidebar.module.css";
 
@@ -25,7 +28,7 @@ export default function Sidebar({
   others: StaffMember[];
 }) {
   return (
-    <aside className={styles.sidebar}>
+    <aside id={SIDEBAR_ID} className={styles.sidebar} aria-label="Menu">
       <Link href={BACK_OFFICE_HOME[role]} className={styles.logo} aria-label="The Laundry Butler, back office home">
         {/* The logo is a JPG with a white background, so this whole area is
             white too and the logo blends in without a visible box. */}
@@ -33,6 +36,7 @@ export default function Sidebar({
         <span className={styles.logoText}>The Laundry Butler</span>
       </Link>
 
+      <MenuClose />
       <SidebarToggle />
 
       <nav className={styles.nav} aria-label="Main">

@@ -1,7 +1,8 @@
 // Transactions rules: reading the URL, searching, pages, period totals, CSV.
 // Plain functions (no React, no files), used by the Transactions pages and
 // the CSV export route, so the table and the download always agree.
-import { PAYMENT_METHODS, roundMoney, saleMethodLabel, salePayments } from "./cart";
+import { roundMoney, saleMethodLabel, salePayments } from "./cart";
+import { SEED_METHODS, type PayMethod } from "./payment-methods";
 import type { Sale } from "./data/sales";
 import { formatHour, formatMonth, formatShortDay, getShopHour, getShopToday } from "./date";
 import { firstParam, parseDateRange, type RawSearchParams } from "./date-range";
@@ -33,11 +34,16 @@ export type TransactionFilters = {
 /** The URL keys for the search boxes, so pages and links use the same names */
 export const SEARCH_KEYS = ["receipt", "method", "staff", "item", "notes"] as const;
 
-export function parseTransactionParams(raw: RawSearchParams, today?: string): TransactionFilters {
+export function parseTransactionParams(
+  raw: RawSearchParams,
+  today?: string,
+  /** The saved payment method list (the Method box takes any of them, on or off) */
+  methods: readonly PayMethod[] = SEED_METHODS,
+): TransactionFilters {
   const { from, to } = parseDateRange(raw, today);
   const text = (key: string, max: number) => (firstParam(raw[key]) ?? "").trim().slice(0, max);
 
-  const method = text("method", 10) as PaymentMethod;
+  const method = text("method", 20);
   const size = Number(firstParam(raw.size));
   const page = Number(firstParam(raw.page));
 
@@ -45,7 +51,7 @@ export function parseTransactionParams(raw: RawSearchParams, today?: string): Tr
     from,
     to,
     receipt: text("receipt", 10).replace(/\D/g, ""),
-    method: PAYMENT_METHODS.includes(method) ? method : "",
+    method: methods.some((m) => m.id === method) ? method : "",
     staff: text("staff", 40),
     item: text("item", 60),
     notes: text("notes", 60),
@@ -126,6 +132,7 @@ export type SummaryRow = {
   count: number;
   discounts: number;
   net: number;
+  /** By method id; a method with no sales in the row is missing (read it as 0) */
   byMethod: Record<PaymentMethod, number>;
 };
 
@@ -135,8 +142,11 @@ const emptyRow = (key: string, label: string): SummaryRow => ({
   count: 0,
   discounts: 0,
   net: 0,
-  byMethod: { Cash: 0, GCash: 0, Maya: 0, Card: 0 },
+  byMethod: {},
 });
+
+/** A row's amount for one method (0 when it had none) */
+export const methodAmount = (row: SummaryRow, method: PaymentMethod) => row.byMethod[method] ?? 0;
 
 function addSale(row: SummaryRow, sale: Sale) {
   row.count += 1;
@@ -144,7 +154,7 @@ function addSale(row: SummaryRow, sale: Sale) {
   row.net = roundMoney(row.net + sale.total);
   // A split sale adds each part to its own method (₱40 Cash + ₱400 GCash)
   for (const part of salePayments(sale)) {
-    row.byMethod[part.method] = roundMoney(row.byMethod[part.method] + part.amount);
+    row.byMethod[part.method] = roundMoney((row.byMethod[part.method] ?? 0) + part.amount);
   }
 }
 
@@ -202,10 +212,10 @@ const timeFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Manila",
 });
 
-/** "Cash 40.00; GCash 400.00 (ref 1012…)" for the CSV: every part with its detail */
+/** "Cash 40.00; GCash 400.00 (ref 1012…)" for the CSV: every part with its detail (names as saved on the sale) */
 function paymentPartsText(sale: Sale): string {
   return salePayments(sale)
-    .map((p) => `${p.method} ${p.amount.toFixed(2)}${p.paymentRef ? ` (ref ${p.paymentRef})` : ""}${p.cardLast4 ? ` (card ending ${p.cardLast4})` : ""}`)
+    .map((p) => `${p.name} ${p.amount.toFixed(2)}${p.paymentRef ? ` (ref ${p.paymentRef})` : ""}${p.cardLast4 ? ` (card ending ${p.cardLast4})` : ""}`)
     .join("; ");
 }
 
@@ -237,14 +247,19 @@ export function salesToCsv(sales: Sale[], withBranch = false): string {
   ]);
 }
 
-/** Hourly / Daily / Monthly tab: the totals table, with its Total row. */
-export function summaryToCsv(summary: { rows: SummaryRow[]; total: SummaryRow }, view: SalesView): string {
+/**
+ * Hourly / Daily / Monthly tab: the totals table, with its Total row. One
+ * column per payment method in the list (on or off), headed with its name now.
+ */
+export function summaryToCsv(
+  summary: { rows: SummaryRow[]; total: SummaryRow },
+  view: SalesView,
+  methods: readonly PayMethod[] = SEED_METHODS,
+): string {
   const first = view === "hourly" ? "Hour" : view === "daily" ? "Day" : "Month";
-  const line = (r: SummaryRow): Cell[] => [
-    r.label, r.count, r.discounts, r.net, r.byMethod.Cash, r.byMethod.GCash, r.byMethod.Maya, r.byMethod.Card,
-  ];
+  const line = (r: SummaryRow): Cell[] => [r.label, r.count, r.discounts, r.net, ...methods.map((m) => methodAmount(r, m.id))];
   return toCsv([
-    [first, "Sales", "Discounts", "Net Sales", "Cash", "GCash", "Maya", "Card"],
+    [first, "Sales", "Discounts", "Net Sales", ...methods.map((m) => m.name)],
     ...summary.rows.map(line),
     line(summary.total),
   ]);

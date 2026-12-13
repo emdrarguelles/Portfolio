@@ -8,7 +8,8 @@
 // through CartProvider), the last
 // receipt number, the unpaid parked orders, the active staff (for
 // "Handled by", manager approvals and Switch), and the receipt header
-// (Settings → Receipts + Business Details) for receipts and claim slips.
+// (Settings → Receipts + Business Details) for receipts and claim slips,
+// and the payment methods that are on (Settings → Sales & Inventory).
 //
 // await connection(): render on every visit, so nothing saved is stale.
 // Paying, parking, cancelling and switching re-run this page; the cart
@@ -26,6 +27,8 @@ import { readItemsFile } from "@/lib/data/items";
 import { sellableCatalog, type CatalogItem } from "@/lib/items";
 import { listActiveStaff } from "@/lib/data/staff";
 import { readReceiptHeader } from "@/lib/data/receipt-settings";
+import { readPaymentMethods } from "@/lib/data/payment-methods";
+import { onMethods } from "@/lib/payment-methods";
 import ReceiptHeaderProvider from "@/components/receipts/ReceiptHeaderProvider";
 import CartProvider from "./_components/CartProvider";
 import RegisterShell from "./_components/RegisterShell";
@@ -44,7 +47,7 @@ export default async function RegisterPage() {
       </div>
     );
   }
-  const [lastReceiptNo, openParked, staff, itemsFile, receiptHeader, grants] = await Promise.all([
+  const [lastReceiptNo, openParked, staff, itemsFile, receiptHeader, grants, methods] = await Promise.all([
     getLastReceiptNo(),
     // Saved Park: this branch's open orders; Super Admins also get the others' (look only)
     listOpenParked("", picksBranch(me) ? null : [tablet.id]),
@@ -52,6 +55,7 @@ export default async function RegisterPage() {
     readItemsFile(),
     readReceiptHeader(),
     readGrants(),
+    readPaymentMethods(),
   ]);
   // Items under a hidden step count as hidden (neither shown nor sold)
   const catalog: CatalogItem[] = sellableCatalog(
@@ -70,6 +74,7 @@ export default async function RegisterPage() {
         tabletBranchId={tablet.id}
         parkBranchOptions={picksBranch(me) ? branchViewOptions(await readBranches(), tablet.id) : null}
         staffNames={staff.map((s) => s.name)}
+        payMethods={onMethods(methods)}
         managers={approversFor(staff, grants, tablet.id).map(({ id, name }) => ({ id, name }))}
       />
       </ReceiptHeaderProvider>

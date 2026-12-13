@@ -16,6 +16,7 @@ POS_fe/data/
 # kept on this machine only
 /Progress.md
 /CLAUDE.md
+/docs/
 
 # Build output and installs
 POS_fe/.next/
