@@ -3,7 +3,10 @@
 // (grouped by Register header, Add-ons first): the products and pieces it
 // takes per kilo, load or piece sold. Edit opens the option's list: pick a
 // product and the pieces per row (up to 10), Save. Checked again on the
-// server (lib/inventory.ts).
+// server (lib/inventory.ts). Only headers ticked "Link to products"
+// (decision 0044); links saved earlier under other headers are listed at
+// the bottom ("Linked under other headers"): they still take stock until
+// cleared (Clear asks first).
 import { Fragment, useState, useTransition } from "react";
 import { USES_PER_OPTION_MAX, formatPieces, type ProductUse } from "@/lib/inventory";
 import { saveLinkAction } from "../actions";
@@ -25,11 +28,11 @@ export type LinkOptionRow = {
 /** "Ariel 58ml" in `label` */
 type ProductChoice = { id: string; sku: string; label: string; hidden: boolean };
 
-type Props = { rows: LinkOptionRow[]; products: ProductChoice[] };
+type Props = { rows: LinkOptionRow[]; oldRows: LinkOptionRow[]; products: ProductChoice[] };
 
 type EditRow = { productId: string; pieces: string };
 
-export default function LinkAddOns({ rows, products }: Props) {
+export default function LinkAddOns({ rows, oldRows, products }: Props) {
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<EditRow[]>([]);
@@ -60,6 +63,14 @@ export default function LinkAddOns({ rows, products }: Props) {
     });
   }
 
+  function clear(row: LinkOptionRow) {
+    if (!window.confirm(`Clear ${row.title}? Its sales will stop taking ${label(row.uses)} off stock.`)) return;
+    startTransition(async () => {
+      const result = await saveLinkAction(row.itemId, row.optionId, []);
+      setMessage({ key: row.key, ok: result.ok, text: result.ok ? result.message : result.error });
+    });
+  }
+
   if (products.length === 0) {
     return <p className={styles.note}>No products yet. Add them on the Inventory tab first, then link them here.</p>;
   }
@@ -72,6 +83,9 @@ export default function LinkAddOns({ rows, products }: Props) {
         branch&apos;s stock and a refund puts them back. Options with nothing linked take nothing, e.g. Wash &amp; Dry when the
         customer brings their own detergent. Sales from before a link was saved don&apos;t change.
       </p>
+      {rows.length === 0 && (
+        <p className={styles.note}>No header is set to Link to products. Tick it on Items → headers.</p>
+      )}
       <ul className={styles.options}>
         {rows.map((row) => {
           const header = row.header !== lastHeader ? row.header : null;
@@ -162,6 +176,38 @@ export default function LinkAddOns({ rows, products }: Props) {
           );
         })}
       </ul>
+      {oldRows.length > 0 && (
+        <>
+          <h3 className={styles.cardTitle} style={{ paddingTop: 16 }}>
+            Linked under other headers
+          </h3>
+          <p className={styles.note}>
+            Saved before only some headers could be linked. They still take stock at every sale. Clear them, or tick their
+            header &quot;Link to products&quot; on Items → headers to edit them here.
+          </p>
+          <ul className={styles.options}>
+            {oldRows.map((row) => {
+              const msg = message?.key === row.key ? message : null;
+              return (
+                <li key={row.key} className={styles.optionRow}>
+                  <span className={styles.optionName}>
+                    {row.title} <span className={styles.label}>({row.header} · {row.perUnit})</span>
+                  </span>
+                  <span className={styles.optionUses}>{label(row.uses)}</span>
+                  <button type="button" className={`${styles.button} ${styles.small}`} disabled={pending} onClick={() => clear(row)}>
+                    Clear
+                  </button>
+                  {msg && (
+                    <p className={msg.ok ? styles.done : styles.error} role={msg.ok ? "status" : "alert"} style={{ flexBasis: "100%" }}>
+                      {msg.text}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

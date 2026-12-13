@@ -12,7 +12,7 @@
 // without a `products` list is that old one: it reads as empty.
 import { randomBytes } from "node:crypto";
 import type { Branch } from "@/lib/branches";
-import type { CatalogItem } from "@/lib/items";
+import type { CatalogItem, RegisterStep } from "@/lib/items";
 import {
   REASON_MAX,
   checkOptionLink,
@@ -188,9 +188,15 @@ export function recordStock(
 
 // ---------- Link Add-ons ----------
 
-export function saveOptionLink(itemId: unknown, optionId: unknown, uses: unknown, catalog: readonly CatalogItem[]): Promise<InventoryResult> {
+export function saveOptionLink(
+  itemId: unknown,
+  optionId: unknown,
+  uses: unknown,
+  catalog: readonly CatalogItem[],
+  steps: readonly RegisterStep[],
+): Promise<InventoryResult> {
   return change((data) => {
-    const checked = checkOptionLink(itemId, optionId, uses, catalog, data);
+    const checked = checkOptionLink(itemId, optionId, uses, catalog, data, steps);
     if (!checked.ok) return checked;
     const { link } = checked;
     const others = data.links.filter((l) => !(l.itemId === link.itemId && l.optionId === link.optionId));

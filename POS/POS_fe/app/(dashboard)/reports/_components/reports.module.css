@@ -1,0 +1,588 @@
+/* Reports → Profit & Loss (PlStatement) */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card {
+  max-width: 760px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.head {
+  margin-bottom: 12px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--brand-navy);
+}
+
+.sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.statement {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.statement th,
+.statement td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.statement th {
+  text-align: left;
+  font-weight: 400;
+}
+
+.statement td {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A heading row: Sales, Expenses, Salaries */
+.section th {
+  padding-top: 18px;
+  border-bottom: 2px solid var(--brand-navy);
+  font-weight: 700;
+  color: var(--brand-navy);
+}
+
+/* Other expenses: a section's name and its subtotal (decision 0043) */
+.subSection th {
+  padding-top: 12px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--brand-royal);
+}
+
+.subTotal th,
+.subTotal td {
+  font-weight: 600;
+  background: #f4f6fa;
+}
+
+.strong th,
+.strong td {
+  font-weight: 700;
+}
+
+/* Net profit */
+.total th,
+.total td {
+  padding-top: 14px;
+  border-top: 2px solid var(--brand-navy);
+  border-bottom: 0;
+  font-size: 16px;
+}
+
+.loss {
+  color: #c0392b;
+}
+
+.note {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* Notes and "nothing here" lines, full width */
+.empty td {
+  text-align: left;
+  white-space: normal;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.aside {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.asideTitle {
+  margin: 0;
+  font-size: 15px;
+  color: var(--brand-navy);
+}
+
+.asideHint {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Phones: a little tighter; amounts stay on one line beside the labels */
+@media screen and (max-width: 599px) {
+  .card {
+    padding: 14px;
+  }
+
+  .statement th,
+  .statement td {
+    padding: 8px 2px;
+  }
+}
+
+/* ----- Other expenses panel (OtherExpenses, 2026-12-13) ----- */
+.otherCard {
+  margin-top: 20px;
+}
+
+.otherHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.button,
+.buttonPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button {
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--brand-royal);
+}
+
+.buttonPrimary {
+  border: 0;
+  background: var(--brand-royal);
+  color: var(--white);
+}
+
+.buttonDanger {
+  color: #c0392b;
+}
+
+.buttonDangerFill {
+  background: #c0392b;
+}
+
+.button:disabled,
+.buttonPrimary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button:focus-visible,
+.buttonPrimary:focus-visible,
+.input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.done,
+.error {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.done {
+  background: #e3f4e8;
+  color: #1e7b3c;
+}
+
+.error {
+  background: #fdecea;
+  color: #c0392b;
+}
+
+.otherForm,
+.removeBox {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f4f6fa;
+}
+
+.removeBox {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 8px 0 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-navy);
+}
+
+.fieldWide {
+  grid-column: span 2;
+}
+
+.removeBox .fieldWide {
+  grid-column: auto;
+}
+
+.input {
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.formButtons,
+.rowButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.otherForm .formButtons {
+  grid-column: 1 / -1;
+}
+
+.otherList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.otherRow {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.otherRow .otherForm {
+  margin: 0;
+}
+
+.otherMain {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.otherName {
+  font-weight: 600;
+  color: var(--brand-navy);
+  overflow-wrap: anywhere;
+}
+
+.otherAmount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.otherMeta {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.rowButtons {
+  margin-top: 8px;
+}
+
+/* Phones: one field per line, 16px boxes (no zoom), buttons side by side */
+@media screen and (max-width: 599px) {
+  .otherForm,
+  .removeBox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fieldWide {
+    grid-column: auto;
+  }
+
+  .input {
+    font-size: 16px;
+  }
+
+  .formButtons > *,
+  .rowButtons > * {
+    flex: 1 1 120px;
+  }
+
+  .otherHead > .buttonPrimary {
+    width: 100%;
+  }
+}
+
+/* ----- Upload file (UploadExpenses, 2026-12-13) ----- */
+.headButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.upload {
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f4f6fa;
+}
+
+.uploadPick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 10px 12px;
+  align-items: end;
+}
+
+.fileInput {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.previewList {
+  max-height: 420px;
+  overflow: auto;
+  margin: 8px 0 12px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  list-style: none;
+}
+
+.previewRow {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.previewRow:last-child {
+  border-bottom: 0;
+}
+
+.previewTick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.previewTick input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.previewMain {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.previewRow .otherMeta {
+  margin-left: 28px;
+}
+
+.status_deposit .otherMeta strong,
+.status_duplicate .otherMeta strong {
+  color: #7a4b00;
+}
+
+.status_problem {
+  opacity: 0.75;
+}
+
+.status_problem .otherMeta strong {
+  color: #c0392b;
+}
+
+@media screen and (max-width: 599px) {
+  .uploadPick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .headButtons {
+    width: 100%;
+  }
+
+  .headButtons > * {
+    flex: 1 1 140px;
+  }
+
+  .otherHead > .buttonPrimary {
+    width: auto;
+  }
+}
+
+/* ----- Reports → Expenses sheet (ExpensesSheet, ManageSections; 2026-12-13) ----- */
+.sheetBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sheetToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+  max-width: 360px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text-muted);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.sheetTotal {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.sheetTotal strong {
+  color: var(--brand-navy);
+}
+
+.rowButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--brand-royal);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sectionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.sectionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px auto;
+  align-items: center;
+  gap: 10px;
+}
+
+@media screen and (max-width: 599px) {
+  .searchBox {
+    max-width: none;
+  }
+
+  .sectionRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sectionRow .formButtons {
+    grid-column: 1 / -1;
+  }
+
+  .searchInput {
+    font-size: 16px;
+  }
+}
+
+/* ----- Expenses: your own order (2026-12-13, decision 0042) ----- */
+.rowActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+/* ↑ ↓: phones and touch screens only (a mouse drags the ⋮⋮ handle) */
+.phoneOnly {
+  display: none;
+}
+
+@media (hover: none) {
+  .phoneOnly {
+    display: inline-flex;
+  }
+}
+
+@media screen and (max-width: 599px) {
+  .phoneOnly {
+    display: inline-flex;
+  }
+
+  .rowActions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  .rowActions .rowButton {
+    height: 36px;
+    min-width: 44px;
+  }
+}
