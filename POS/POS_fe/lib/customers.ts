@@ -33,6 +33,8 @@ export type Customer = {
    * these PLUS this POS's own linked sales. Missing = 0 and 0.
    */
   prior?: { orders: number; spent: number; at: string; by: StaffRef };
+  /** The last upload that added or updated this customer (Customers → Upload file, decision 0047) */
+  imported?: { fileName: string; at: string; by: StaffRef };
 };
 
 export const PRIOR_ORDERS_MAX = 100_000;
