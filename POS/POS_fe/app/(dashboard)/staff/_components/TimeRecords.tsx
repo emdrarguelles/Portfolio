@@ -11,6 +11,9 @@
 // (addShiftAction / correctShiftAction / removeShiftAction).
 // Hand-built table on purpose: it was moved to the shared DataTable and
 // back (developer, 2026-12-03: this layout reads better here).
+// Phones (under 600px, staff.module.css): each record is a card, the name
+// on top, the other cells as labelled lines (data-label), the buttons at
+// the bottom; Fix times / Remove open inside the card (2026-12-13).
 import { Fragment, useState, useTransition } from "react";
 import { REASON_MAX } from "@/lib/timeclock";
 import { addShiftAction, correctShiftAction, removeShiftAction, type StaffActionResult } from "../actions";
@@ -214,8 +217,8 @@ export default function TimeRecords({ rows, staff, maxInput, showBranch }: TimeR
                 const editing = open?.id === row.id ? open.kind : null;
                 return (
                   <Fragment key={row.id}>
-                    <tr className={gone ? styles.removedRow : undefined}>
-                      <td>
+                    <tr className={`${styles.recordRow} ${gone ? styles.removedRow : ""} ${editing ? styles.recordOpen : ""}`}>
+                      <td className={styles.recordTitle}>
                         <span className={styles.recordName}>{row.name}</span>
                         {row.added && <span className={styles.changedTag}>Added, not clocked</span>}
                         {row.history.length > 0 && <span className={styles.changedTag}>Changed</span>}
@@ -230,13 +233,17 @@ export default function TimeRecords({ rows, staff, maxInput, showBranch }: TimeR
                           </ul>
                         )}
                       </td>
-                      {showBranch && <td>{row.branch}</td>}
-                      <td className={styles.recordTime}>{row.clockIn}</td>
-                      <td className={styles.recordTime}>
+                      {showBranch && <td data-label="Branch">{row.branch}</td>}
+                      <td className={styles.recordTime} data-label="Clock in">
+                        {row.clockIn}
+                      </td>
+                      <td className={styles.recordTime} data-label="Clock out">
                         {row.clockOut ?? (gone ? "—" : <span className={styles.open}>Still clocked in</span>)}
                       </td>
-                      <td className={styles.recordTime}>{row.worked ?? "—"}</td>
-                      <td>
+                      <td className={styles.recordTime} data-label="Hours worked">
+                        {row.worked ?? "—"}
+                      </td>
+                      <td className={styles.recordButtons}>
                         {!gone && editing === null && (
                           <div className={styles.rowButtons}>
                             <button type="button" className={styles.buttonSmall} onClick={() => startFix(row)}>
