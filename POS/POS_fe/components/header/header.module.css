@@ -39,6 +39,28 @@
   color: var(--brand-royal);
 }
 
+/* The bell: a link to the Requests page, red number on its corner */
+.bell {
+  position: relative;
+}
+
+.bellCount {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--white);
+  border-radius: 999px;
+  background: #d32f2f;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
 .iconButton:hover {
   background: var(--surface);
 }

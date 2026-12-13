@@ -16,7 +16,7 @@
   position: relative;
   z-index: 5; /* keeps the shadow above the page content */
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   gap: 12px;
   height: var(--topbar-height);
@@ -33,13 +33,17 @@
   padding: 24px 24px 40px;
 }
 
-/* ☰ Menu + logo on the header's left: small screens only (below) */
+/* Header left: Register on every screen size; ☰ and the logo before it
+   only under 900px (the sidebar has the logo on wider screens) */
 .headerLeft {
-  display: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
 .headerLogo {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -50,25 +54,40 @@
   flex-shrink: 0;
 }
 
-.headerLogoText {
-  font-family: var(--font-title);
-  font-size: 16px;
-  white-space: nowrap;
+/* Register: filled royal, like the Register's own "Back office" button */
+.registerButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--brand-royal);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.registerButton:hover {
+  background: var(--brand-navy);
+}
+
+.registerButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Under 900px wide: the sidebar is a slide-out menu (sidebar.module.css),
-   so the header carries ☰ Menu + logo, and the page gets less padding */
+   so the header carries ☰ + logo before Register, and the page gets less padding */
 @media screen and (max-width: 899px) {
   .header {
-    justify-content: space-between;
     padding: 0 16px;
   }
 
-  .headerLeft {
+  .headerLogo {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
   }
 
   .content {
@@ -81,9 +100,21 @@
   }
 }
 
-/* Small phones: logo only, so the buttons keep their room (like the Register) */
-@media screen and (max-width: 419px) {
-  .headerLogoText {
-    display: none;
+
+/* Very small phones (under 380px, e.g. 320px): a little tighter so ☰,
+   logo, Register, the bell and the profile all fit on one line */
+@media screen and (max-width: 379px) {
+  .header {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .headerLeft {
+    gap: 8px;
+  }
+
+  .registerButton {
+    gap: 6px;
+    padding: 0 10px;
   }
 }

@@ -70,24 +70,35 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
         className={`${styles.row} ${styles.clickable} ${refunded ? styles.refundedRow : ""}`}
         onClick={toggleFromRow}
       >
-        <td>
+        {/* data-label + c… classes: on phones the row is a card (transactions.module.css) */}
+        <td className={styles.cExpand}>
           <RowExpandButton open={open} onToggle={() => setOpen((o) => !o)} receiptNo={sale.receiptNo} />
         </td>
-        <td>{sale.receiptNo}</td>
-        <td>{formatDateTime(sale.createdAt)}</td>
-        <td className={styles.ellipsis}>
+        <td className={styles.cReceipt}>{sale.receiptNo}</td>
+        <td className={styles.cDate}>{formatDateTime(sale.createdAt)}</td>
+        <td className={`${styles.ellipsis} ${styles.cLine}`} data-label="Customer">
           {sale.customer ? sale.customer.name : sale.walkIn ? <span className={styles.muted}>Walk-in</span> : "—"}
         </td>
-        <td>{sale.lines.length}</td>
-        <td className={styles.num}>{formatPeso(sale.total)}</td>
-        <td className={styles.ellipsis}>{saleMethodLabel(sale)}</td>
-        <td className={styles.ellipsis}>{saleStaff(sale).join(", ") || "—"}</td>
-        <td>
+        <td className={styles.cLine} data-label="Items">
+          {sale.lines.length}
+        </td>
+        <td className={`${styles.num} ${styles.cTotal}`}>{formatPeso(sale.total)}</td>
+        <td className={`${styles.ellipsis} ${styles.cLine}`} data-label="Method">
+          {saleMethodLabel(sale)}
+        </td>
+        <td className={`${styles.ellipsis} ${styles.cLine}`} data-label="Staff">
+          {saleStaff(sale).join(", ") || "—"}
+        </td>
+        <td className={styles.cStatus}>
           <span className={`${styles.badge} ${refunded ? styles.badgeRefunded : styles.badgePaid}`}>
             {refunded ? "Refunded" : "Paid"}
           </span>
         </td>
-        {showBranch && <td className={styles.ellipsis}>{sale.branchName}</td>}
+        {showBranch && (
+          <td className={`${styles.ellipsis} ${styles.cLine}`} data-label="Branch">
+            {sale.branchName}
+          </td>
+        )}
       </tr>
 
       {open && (

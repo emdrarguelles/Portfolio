@@ -132,6 +132,11 @@ export async function entryBranchId(id: unknown): Promise<number | null> {
   return entry ? (entry.branchId ?? OLDEST_BRANCH_ID) : null;
 }
 
+/** One entry (deleted ones too), e.g. to check a change request; undefined = not found */
+export async function getEntry(id: unknown): Promise<DrawerEntry | undefined> {
+  return (await readDrawer()).entries.find((e) => e.id === id);
+}
+
 export function editEntry(
   id: unknown,
   input: EntryInput,

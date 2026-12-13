@@ -4,6 +4,7 @@
 import ManagerActionButton from "@/components/ui/ManagerActionButton";
 import { formatClaimNo, formatPeso } from "@/lib/format";
 import { cancelParkedAction } from "../actions";
+import { sendRequestAction } from "@/app/(dashboard)/requests/actions";
 import { useRegisterView } from "./RegisterView";
 
 export default function CancelParkedButton({ claimNo, total }: { claimNo: number; total: number }) {
@@ -22,6 +23,7 @@ export default function CancelParkedButton({ claimNo, total }: { claimNo: number
       confirmLabel="Cancel order"
       managers={managers}
       onConfirm={(reason, managerId, pin) => cancelParkedAction(claimNo, reason, managerId, pin)}
+      onRequest={(reason, pin) => sendRequestAction({ kind: "cancelParked", claimNo }, reason, pin)}
     />
   );
 }

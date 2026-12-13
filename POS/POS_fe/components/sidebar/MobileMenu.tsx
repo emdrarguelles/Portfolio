@@ -4,7 +4,7 @@
 // collapse (SidebarToggle), so the Sidebar stays a Server Component and the
 // CSS (sidebar.module.css, layout.module.css) does the showing and hiding.
 // On 900px and wider none of this shows (the CSS hides it).
-//   MenuButton   → ☰ Menu in the top bar: opens it
+//   MenuButton   → ☰ in the top bar (no word; screen readers say "Open the menu"): opens it
 //   MenuClose    → ✕ at the top of the menu
 //   MenuBackdrop → the dimmed page behind it (tap = close); also closes the
 //                  menu when a new page opens, a menu link is tapped, or Esc
@@ -49,6 +49,7 @@ export function MenuButton() {
       className={styles.menuButton}
       aria-controls={SIDEBAR_ID}
       aria-expanded={open}
+      aria-label="Open the menu"
       onClick={() => {
         setMenuOpen(true);
         // Move the focus into the menu (its ✕), so the keyboard follows
@@ -56,7 +57,6 @@ export function MenuButton() {
       }}
     >
       <Menu size={20} aria-hidden="true" />
-      Menu
     </button>
   );
 }

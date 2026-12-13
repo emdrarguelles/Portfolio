@@ -20,12 +20,18 @@ type SummaryTableProps = {
 function Cells({ row, methods }: { row: SummaryRow; methods: SummaryTableProps["methods"] }) {
   return (
     <>
-      <td>{row.label}</td>
-      <td className={styles.num}>{row.count}</td>
-      <td className={styles.num}>{formatPeso(row.discounts)}</td>
-      <td className={styles.num}>{formatPeso(row.net)}</td>
+      <td className={styles.sTitle}>{row.label}</td>
+      <td className={styles.num} data-label="Sales">
+        {row.count}
+      </td>
+      <td className={styles.num} data-label="Discounts">
+        {formatPeso(row.discounts)}
+      </td>
+      <td className={styles.num} data-label="Net sales">
+        {formatPeso(row.net)}
+      </td>
       {methods.map((m) => (
-        <td key={m.id} className={styles.num}>
+        <td key={m.id} className={styles.num} data-label={m.name}>
           {formatPeso(methodAmount(row, m.id))}
         </td>
       ))}
@@ -36,7 +42,8 @@ function Cells({ row, methods }: { row: SummaryRow; methods: SummaryTableProps["
 export default function SummaryTable({ view, rows, total, methods }: SummaryTableProps) {
   return (
     <div className={styles.tableWrap}>
-      <table className={styles.table}>
+      {/* .summaryCards: on phones each period is a card (transactions.module.css) */}
+      <table className={`${styles.table} ${styles.summaryCards}`}>
         <thead>
           <tr>
             <th>{FIRST_HEADING[view]}</th>

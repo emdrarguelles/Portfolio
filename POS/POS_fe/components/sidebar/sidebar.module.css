@@ -217,11 +217,13 @@
   display: none;
 }
 
+/* ☰ only: a square like the bell */
 .menuButton {
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  width: 40px;
   height: 40px;
-  padding: 0 12px;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--white);

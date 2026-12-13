@@ -14,6 +14,11 @@
 // - Archive / Restore saves straight away (after asking). Archived customers
 //   are hidden unless "Show archived".
 // Sorting and search use the SAVED values, so rows don't jump while typing.
+//
+// Everyone signed in sees this list. `canEdit` = Super Admin or a role
+// ticked for Customers: everything above. Everyone else: read-only (no
+// cell editing, no Add Row / Save), and each row has "Request change"
+// (RequestCustomerDialog): an approver does it from the Requests page.
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { Plus, Search } from "lucide-react";
 import SheetTable, { type SheetColumn, type SheetRow, type SheetSort } from "@/components/sheet/SheetTable";
@@ -21,6 +26,7 @@ import { CUSTOMER_FIELD_MAX, phoneDigits } from "@/lib/customers";
 import { formatCount, formatPeso } from "@/lib/format";
 import { archiveCustomerAction, saveCustomersAction } from "../actions";
 import EditTotalsDialog from "./EditTotalsDialog";
+import RequestCustomerDialog from "./RequestCustomerDialog";
 import styles from "./customers.module.css";
 
 export type CustomerSheetRow = {
@@ -67,7 +73,12 @@ function matches(c: CustomerSheetRow, q: string): boolean {
   return digits.length >= 3 && phoneDigits(c.phone).includes(digits);
 }
 
-export default function CustomersSheet({ customers, lastUpdated }: { customers: CustomerSheetRow[]; lastUpdated: string }) {
+/** Same columns, nothing editable (people who can only ask for changes) */
+const READ_ONLY_COLUMNS: SheetColumn[] = COLUMNS.map((c) => ({ ...c, editable: false }));
+
+type CustomersSheetProps = { customers: CustomerSheetRow[]; lastUpdated: string; canEdit: boolean };
+
+export default function CustomersSheet({ customers, lastUpdated, canEdit }: CustomersSheetProps) {
   const [drafts, setDrafts] = useState<Record<string, Partial<Values>>>({});
   const [newRows, setNewRows] = useState<{ key: string; values: Values }[]>([]);
   const [nextNew, setNextNew] = useState(1);
@@ -81,6 +92,8 @@ export default function CustomersSheet({ customers, lastUpdated }: { customers: 
   const [pending, startTransition] = useTransition();
   // Edit (orders and amount spent before this POS): the customer being edited
   const [editing, setEditing] = useState<CustomerSheetRow | null>(null);
+  // Request change (read-only people): the customer it's about
+  const [asking, setAsking] = useState<CustomerSheetRow | null>(null);
 
   const byId = useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
   const valueOf = (c: CustomerSheetRow, f: Field) => drafts[c.id]?.[f] ?? c[f];
@@ -244,18 +257,27 @@ export default function CustomersSheet({ customers, lastUpdated }: { customers: 
           />
           Show archived
         </label>
-        <div className={styles.actions}>
-          <button type="button" className={styles.button} onClick={addRow} disabled={pending}>
-            <Plus size={16} aria-hidden="true" /> Add Row
-          </button>
-          <button type="button" className={styles.button} onClick={discard} disabled={pending || !dirty}>
-            Discard
-          </button>
-          <button type="button" className={styles.buttonPrimary} onClick={save} disabled={pending || !dirty}>
-            {pending ? "Saving…" : changeCount ? `Save Changes (${changeCount})` : "Save Changes"}
-          </button>
-        </div>
+        {canEdit && (
+          <div className={styles.actions}>
+            <button type="button" className={styles.button} onClick={addRow} disabled={pending}>
+              <Plus size={16} aria-hidden="true" /> Add Row
+            </button>
+            <button type="button" className={styles.button} onClick={discard} disabled={pending || !dirty}>
+              Discard
+            </button>
+            <button type="button" className={styles.buttonPrimary} onClick={save} disabled={pending || !dirty}>
+              {pending ? "Saving…" : changeCount ? `Save Changes (${changeCount})` : "Save Changes"}
+            </button>
+          </div>
+        )}
       </div>
+
+      {!canEdit && (
+        <p className={styles.readOnlyNote}>
+          You can look up customers here. To change one, tap Request change on its row: an approver does it from the
+          Requests page.
+        </p>
+      )}
 
       <p className={styles.meta}>
         {lastUpdated}
@@ -277,7 +299,7 @@ export default function CustomersSheet({ customers, lastUpdated }: { customers: 
       )}
 
       <SheetTable
-        columns={COLUMNS}
+        columns={canEdit ? COLUMNS : READ_ONLY_COLUMNS}
         rows={rows}
         sort={sort}
         onSort={(key) => {
@@ -302,6 +324,13 @@ export default function CustomersSheet({ customers, lastUpdated }: { customers: 
             );
           }
           const c = byId.get(row.key)!;
+          if (!canEdit) {
+            return (
+              <button type="button" className={styles.rowButton} onClick={() => setAsking(c)}>
+                Request change
+              </button>
+            );
+          }
           return (
             <div className={styles.rowActions}>
               <button
@@ -332,6 +361,8 @@ export default function CustomersSheet({ customers, lastUpdated }: { customers: 
             : "No customers yet. Use Add Row, or add them at the Register."
         }
       />
+
+      {asking && <RequestCustomerDialog customer={asking} onClose={() => setAsking(null)} />}
 
       {editing && (
         <EditTotalsDialog

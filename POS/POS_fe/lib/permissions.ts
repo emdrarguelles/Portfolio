@@ -13,7 +13,7 @@ export const PERMISSIONS = [
   { key: "dashboard", label: "Dashboard" },
   { key: "reports", label: "Reports" },
   { key: "inventory", label: "Inventory: cost and stock value, used / waste, stock counts, products and Low at, Link Add-ons" },
-  { key: "customers", label: "Customers (see, edit, archive; customers are shared by all branches)" },
+  { key: "customers", label: "Customers (edit, archive; everyone can see them and ask for changes; shared by all branches)" },
   { key: "transactionsCsv", label: "Transactions: Download CSV" },
   { key: "linkWalkIns", label: "Transactions: link Walk-in sales to a customer, and undo it" },
   { key: "drawerCsv", label: "Cash Drawer: Download CSVs" },

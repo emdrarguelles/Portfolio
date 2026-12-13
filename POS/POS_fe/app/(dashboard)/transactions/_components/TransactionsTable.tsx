@@ -40,7 +40,8 @@ export default function TransactionsTable({
 
   return (
     <div className={styles.tableWrap}>
-      <table className={styles.table}>
+      {/* .cards: on phones each sale is a card (transactions.module.css) */}
+      <table className={`${styles.table} ${styles.cards}`}>
         {/* Fixed widths: each heading and its search box / drop-down share the same edges */}
         <colgroup>
           <col style={{ width: 52 }} />
