@@ -6,6 +6,10 @@
 // The Date Filter and the view tabs only change the URL; this page reads it
 // again and the parts below fetch for the new range.
 //
+// Order (2026-12-13): title, greeting, the cards, then a row with Last
+// synced + Refresh on the left and the Branch picker / dates on the right
+// (where the greeting used to be), then the charts.
+//
 // Streaming: each slow part sits in its own <Suspense>. The page shell
 // (title, greeting, filter) shows at once; each part replaces its
 // skeleton as soon as its own data arrives.
@@ -26,6 +30,7 @@ import { getShopToday } from "@/lib/date";
 import { parseDashboardParams } from "./params";
 import StatsGrid from "./_components/StatsGrid";
 import Greeting from "./_components/Greeting";
+import LastSynced from "./_components/LastSynced";
 import SalesByDate from "./_components/SalesByDate";
 import PaymentTypes from "./_components/PaymentTypes";
 import { PanelSkeleton, StatsSkeleton } from "./_components/Skeletons";
@@ -53,12 +58,16 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     <>
       <PageTitle title="Dashboard" />
 
+      <div className={styles.greetingTop}>
+        <Greeting />
+      </div>
+
       <Suspense key={`stats-${range}`} fallback={<StatsSkeleton />}>
         <StatsGrid from={from} to={to} branch={branch} />
       </Suspense>
 
       <div className={styles.greetingRow}>
-        <Greeting />
+        <LastSynced />
         <div className={styles.filters}>
           {picksBranch(me) && (
             <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />

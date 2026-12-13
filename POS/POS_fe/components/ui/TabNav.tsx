@@ -9,7 +9,9 @@
 // read the URL (useSearchParams), so the others can stay static pages.
 //
 // action (optional): shown at the right end of the tab row, level with the
-// tabs (e.g. Payroll's Edit Cut-off button).
+// tabs (e.g. Payroll's Edit Cut-off button). Only the tabs scroll sideways
+// (tabList), so the action stays in view on narrow screens; on phones it
+// sits on its own line above the tabs (2026-12-13).
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import styles from "./TabNav.module.css";
@@ -49,6 +51,7 @@ function TabLinks({ tabs, query, action }: { tabs: Tab[]; query: string; action?
 
   return (
     <nav className={styles.tabs} aria-label="Section tabs">
+      <div className={styles.tabList}>
       {tabs.map((tab) => {
         const active = pathname === tab.href;
         return (
@@ -62,6 +65,7 @@ function TabLinks({ tabs, query, action }: { tabs: Tab[]; query: string; action?
           </Link>
         );
       })}
+      </div>
       {action && <div className={styles.action}>{action}</div>}
     </nav>
   );

@@ -12,9 +12,12 @@ export default function Loading() {
   return (
     <>
       <PageTitle title="Dashboard" />
+      <div className={styles.greetingTop}>
+        <PanelSkeleton height={32} />
+      </div>
       <StatsSkeleton />
       <div className={styles.greetingRow}>
-        <PanelSkeleton height={32} />
+        <PanelSkeleton height={40} />
       </div>
       <div className={styles.bottomRow}>
         <PanelSkeleton height={420} />

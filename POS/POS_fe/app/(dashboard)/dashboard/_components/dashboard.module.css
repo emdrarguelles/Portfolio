@@ -161,3 +161,71 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* ----- Last synced + Refresh, under the cards (2026-12-13) ----- */
+.lastSynced {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.lastSyncedText {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.refreshButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--brand-royal);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.refreshButton:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.refreshButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+  }
+}
+
+/* Phones: the button goes under the time */
+@media screen and (max-width: 599px) {
+  .lastSynced {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .refreshButton {
+    min-height: 40px;
+  }
+}
