@@ -5,7 +5,6 @@
 // updating, so the page doesn't reload on every letter.
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PAYMENT_METHODS } from "@/lib/cart";
 import styles from "./transactions.module.css";
 
 type SearchValues = {
@@ -23,10 +22,13 @@ const TYPING_DELAY_MS = 400;
 export default function ColumnSearchRow({
   values,
   staffNames,
+  methods,
   extraColumn = false,
 }: {
   values: SearchValues;
   staffNames: string[];
+  /** Every payment method (on or off, so old sales can be found), names now */
+  methods: { id: string; name: string }[];
   /** All branches: an empty cell under the Branch heading */
   extraColumn?: boolean;
 }) {
@@ -105,9 +107,9 @@ export default function ColumnSearchRow({
           onChange={(e) => update("method", e.target.value)}
         >
           <option value="">All</option>
-          {PAYMENT_METHODS.map((m) => (
-            <option key={m} value={m}>
-              {m}
+          {methods.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
             </option>
           ))}
         </select>

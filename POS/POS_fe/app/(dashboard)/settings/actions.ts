@@ -1,6 +1,7 @@
 "use server";
 // Server Actions for Settings (Password & PIN Codes, Users, Business
-// Details, Receipts, Branches, and Reset demo data on the demo site).
+// Details, Receipts, Branches, Payment Methods, and Reset demo data on the
+// demo site).
 // Super Admin only: each action checks that whoever sent it is a signed-in
 // Super Admin.
 //
@@ -13,6 +14,7 @@ import { readBranches, saveBranches, setTabletBranch } from "@/lib/data/branches
 import { saveGrants } from "@/lib/data/permissions";
 import { saveBusinessDetails } from "@/lib/data/company";
 import { saveReceiptSettings } from "@/lib/data/receipt-settings";
+import { savePaymentMethods } from "@/lib/data/payment-methods";
 import { deleteSessionsFor } from "@/lib/data/sessions";
 import { isDemo, resetDemo } from "@/lib/data/demo";
 import { addStaff, getStaff, resetPin, updateStaff } from "@/lib/data/staff";
@@ -128,6 +130,15 @@ export async function saveBranchesAction(raw: unknown): Promise<SettingsResult> 
   const manager = await staffForAction("admin");
   if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await saveBranches(raw, { id: manager.id, name: manager.name });
+  if (result.ok) revalidatePath("/", "layout");
+  return result;
+}
+
+/** Payment Methods (Settings → Sales & Inventory); the Register, Transactions, Cash Drawer and Dashboard re-read it. */
+export async function savePaymentMethodsAction(raw: unknown): Promise<SettingsResult> {
+  const manager = await staffForAction("admin");
+  if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
+  const result = await savePaymentMethods(raw, { id: manager.id, name: manager.name });
   if (result.ok) revalidatePath("/", "layout");
   return result;
 }

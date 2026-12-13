@@ -180,7 +180,7 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
                   .filter((part) => sale.method === "Split" || part.paymentRef || part.cardLast4)
                   .map((part) => (
                     <p key={part.method} className={styles.parkedNote}>
-                      {sale.method === "Split" ? `${part.method}: ${formatPeso(part.amount)}` : part.method}
+                      {sale.method === "Split" ? `${part.name}: ${formatPeso(part.amount)}` : part.name}
                       {part.paymentRef && ` · ref. no. ${part.paymentRef}`}
                       {part.cardLast4 && ` · card ending ${part.cardLast4}`}
                     </p>

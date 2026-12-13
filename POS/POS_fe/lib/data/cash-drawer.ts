@@ -24,6 +24,7 @@ import {
   type StartingCashSet,
 } from "@/lib/cash-drawer";
 import { cashPart, salePayments } from "@/lib/cart";
+import { CASH_ID } from "@/lib/payment-methods";
 import { getShopToday, isValidDateString } from "@/lib/date";
 import type { StaffRef } from "@/lib/staff-rules";
 import { readSales, type Sale } from "./sales";
@@ -39,11 +40,9 @@ const readDrawer = () => readJson<DrawerFile>(DRAWER_FILE, { entries: [], starti
 
 const toDrawerSale = (s: Sale): DrawerSale => ({
   cash: cashPart(s),
-  nonCash: Object.fromEntries(
-    salePayments(s)
-      .filter((p) => p.method !== "Cash")
-      .map((p) => [p.method, p.amount]),
-  ),
+  nonCash: salePayments(s)
+    .filter((p) => p.method !== CASH_ID)
+    .reduce<Record<string, number>>((by, p) => ({ ...by, [p.method]: (by[p.method] ?? 0) + p.amount }), {}),
   createdAt: s.createdAt,
   refundAt: s.refund?.at,
 });

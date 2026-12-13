@@ -1,31 +1,30 @@
 "use client";
-// ConfirmPayDialog (client): "Charge ₱871.00 by GCash?" before a GCash,
-// Maya or Card payment is saved, so a mis-tap doesn't complete a sale.
+// ConfirmPayDialog (client): "Charge ₱871.00 by GCash?" before any payment
+// other than Cash is saved, so a mis-tap doesn't complete a sale.
 // It also asks for the payment detail, required before Proceed works (the
 // server checks again, lib/cart.ts):
-//   GCash / Maya → the reference number
-//   Card         → the last 4 digits of the card (never the full number)
+//   "Needs a reference number" ticked → the reference number
+//   Card → the last 4 digits of the card (never the full number)
 // Proceed (green, left) pays; Cancel (red, right), Esc or tapping outside
 // goes back with nothing saved. The detail box has the focus, so Enter on
 // an empty box can't pay.
 import { useEffect, useRef, useState } from "react";
 import {
   cardLast4Problem,
-  needsPaymentRef,
   PAYMENT_REF_MAX,
   paymentRefProblem,
   tidyCardLast4,
   tidyPaymentRef,
 } from "@/lib/cart";
 import { formatPeso } from "@/lib/format";
-import type { PaymentMethod } from "@/lib/types";
+import { methodDetail, type PayMethod } from "@/lib/payment-methods";
 import styles from "../register.module.css";
 
 /** What the prompt collected, tidied; only the one for this method is set */
 export type PaymentDetail = { paymentRef?: string; cardLast4?: string };
 
 type ConfirmPayDialogProps = {
-  method: PaymentMethod;
+  method: PayMethod;
   total: number;
   lineCount: number;
   customerName: string | null;
@@ -33,10 +32,11 @@ type ConfirmPayDialogProps = {
   onCancel: () => void;
 };
 
-export default function ConfirmPayDialog({ method, total, lineCount, customerName, onProceed, onCancel }: ConfirmPayDialogProps) {
+export default function ConfirmPayDialog({ method: payMethod, total, lineCount, customerName, onProceed, onCancel }: ConfirmPayDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const isCard = method === "Card";
-  const needsRef = needsPaymentRef(method);
+  const method = payMethod.name;
+  const isCard = methodDetail(payMethod) === "card";
+  const needsRef = methodDetail(payMethod) === "ref";
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
 

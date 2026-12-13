@@ -14,6 +14,7 @@ import { requireStaff } from "@/lib/auth";
 import { getSalesInRange } from "@/lib/data/sales";
 import { readReceiptHeader } from "@/lib/data/receipt-settings";
 import { listStaff } from "@/lib/data/staff";
+import { readPaymentMethods } from "@/lib/data/payment-methods";
 import ReceiptHeaderProvider from "@/components/receipts/ReceiptHeaderProvider";
 import { getShopToday } from "@/lib/date";
 import { filterSales, paginate, parseTransactionParams } from "@/lib/transactions";
@@ -33,7 +34,8 @@ export default async function TransactionsPage({ searchParams }: PageProps) {
   const me = await requireStaff();
   const today = getShopToday();
   const raw = await searchParams;
-  const filters = parseTransactionParams(raw, today);
+  const methods = await readPaymentMethods();
+  const filters = parseTransactionParams(raw, today, methods);
   const shown = await readBranchView(raw.branch, me);
   const grants = await readGrants();
   if (shown.view === null) return <NoBranchNotice isAdmin={false} what="Transactions" />;
@@ -59,6 +61,7 @@ export default async function TransactionsPage({ searchParams }: PageProps) {
           rows={page.rows}
           filters={filters}
           staffNames={staff.map((s) => s.name)}
+          methods={methods.map(({ id, name }) => ({ id, name }))}
           managers={managers}
           canLink={can(me, grants, "linkWalkIns")}
           showBranch={branch === "all"}

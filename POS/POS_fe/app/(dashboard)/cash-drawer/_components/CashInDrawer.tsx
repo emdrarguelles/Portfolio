@@ -1,6 +1,7 @@
 "use client";
 // CashInDrawer (client): the big card. Under the amount, one small box per
-// non-cash method that had sales in these dates (GCash, Maya, Card), with an
+// non-cash method that had sales in these dates (GCash, Maya, Card, any
+// method added in Settings → Sales & Inventory; names now), with an
 // (i) label on hover: for reference only, they are not in the drawer.
 // The (i) beside the title shows how Cash In Drawer is worked out. Notes
 // (a Starting Cash change, …) show only when they apply.
@@ -12,7 +13,7 @@ import styles from "./cash-drawer.module.css";
 type CashInDrawerProps = {
   amount: string;
   notes: string[];
-  /** GCash / Maya / Card sales in these dates (only methods with any), already formatted */
+  /** Sales by each non-cash method in these dates (only methods with any, list order), already formatted */
   nonCash: { method: string; amount: string }[];
 };
 

@@ -10,6 +10,7 @@ import { NOT_TICKED_ERROR, staffWithPermission } from "@/lib/auth";
 import { inBranchView } from "@/lib/branch-view";
 import { readBranchView } from "@/lib/data/branches";
 import { getSalesInRange } from "@/lib/data/sales";
+import { readPaymentMethods } from "@/lib/data/payment-methods";
 import { filterSales, parseTransactionParams, salesToCsv, summarizeSales, summaryToCsv } from "@/lib/transactions";
 import type { SalesView } from "@/lib/types";
 
@@ -27,7 +28,8 @@ export async function GET(request: NextRequest) {
     return new Response("Unknown tab. Use details, hourly, daily or monthly.", { status: 400 });
   }
 
-  const filters = parseTransactionParams(raw);
+  const methods = await readPaymentMethods();
+  const filters = parseTransactionParams(raw, undefined, methods);
   // Same branch as the page (?branch=<id>|all for Super Admin; Branch Supervisor: home branch)
   const branch = (await readBranchView(raw.branch, me)).view;
   if (branch === null) return new Response("This tablet has no branch yet.", { status: 400 });
@@ -35,7 +37,7 @@ export async function GET(request: NextRequest) {
   const csv =
     tab === "details"
       ? salesToCsv(filterSales(inRange, filters), branch === "all")
-      : summaryToCsv(summarizeSales(inRange, tab as SalesView), tab as SalesView);
+      : summaryToCsv(summarizeSales(inRange, tab as SalesView), tab as SalesView, methods);
 
   const filename = `transactions-${tab}-${branch === "all" ? "all-branches" : `branch-${branch}`}-${filters.from}_to_${filters.to}.csv`;
   // "﻿" at the start tells Excel the file is UTF-8 (so names like
