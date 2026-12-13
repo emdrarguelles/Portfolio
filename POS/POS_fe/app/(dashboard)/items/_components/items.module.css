@@ -439,3 +439,76 @@
   color: var(--brand-navy);
   text-align: center;
 }
+
+/* ----- Phones (under 600px wide), screens only -----
+   The top: Add item and Edit Register Header side by side, the hint
+   under them. Add / edit form: one column. Each option: name on its own
+   line, Price and Charged side by side, Remove under them. Register header
+   editor: each header a small card (drag handle, number and name on top,
+   the rest wrapping under). 600px and wider unchanged. */
+@media screen and (max-width: 599px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .toolbar > button {
+    flex: 1 1 140px;
+    min-height: 40px;
+  }
+
+  .toolbar > .hint {
+    flex-basis: 100%;
+  }
+
+  .section {
+    padding: 12px;
+  }
+
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .payWide {
+    grid-column: 1 / -1;
+  }
+
+  .optionRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .optionRow > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .optionRow > :nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+
+  .stepRow {
+    grid-template-columns: 40px 24px minmax(0, 1fr);
+    padding: 8px;
+  }
+
+  .stepRow > :nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+
+  .slipButtons {
+    flex-wrap: wrap;
+  }
+
+  .payActions {
+    flex-wrap: wrap;
+  }
+
+  .payActions > button {
+    flex: 1 1 120px;
+    min-height: 40px;
+  }
+
+  .input {
+    font-size: 16px;
+  }
+}

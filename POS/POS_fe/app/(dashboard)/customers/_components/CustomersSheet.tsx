@@ -20,7 +20,7 @@
 // cell editing, no Add Row / Save), and each row has "Request change"
 // (RequestCustomerDialog): an approver does it from the Requests page.
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import SheetTable, { type SheetColumn, type SheetRow, type SheetSort } from "@/components/sheet/SheetTable";
 import { CUSTOMER_FIELD_MAX, phoneDigits } from "@/lib/customers";
 import { formatCount, formatPeso } from "@/lib/format";
@@ -378,14 +378,29 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit }: Cust
           {!showArchived && customers.some((c) => c.archived) && " (archived ones hidden)"}
         </span>
         <div className={styles.pagerButtons}>
-          <button type="button" className={styles.button} onClick={() => setPage(current - 1)} disabled={current <= 1}>
-            Previous
+          {/* Phones: only the arrows show (the words are hidden; screen readers still say them) */}
+          <button
+            type="button"
+            className={`${styles.button} ${styles.pageButton}`}
+            aria-label="Previous page"
+            onClick={() => setPage(current - 1)}
+            disabled={current <= 1}
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+            <span className={styles.pageWord}>Previous</span>
           </button>
           <span>
             Page {current} of {pageCount}
           </span>
-          <button type="button" className={styles.button} onClick={() => setPage(current + 1)} disabled={current >= pageCount}>
-            Next
+          <button
+            type="button"
+            className={`${styles.button} ${styles.pageButton}`}
+            aria-label="Next page"
+            onClick={() => setPage(current + 1)}
+            disabled={current >= pageCount}
+          >
+            <span className={styles.pageWord}>Next</span>
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

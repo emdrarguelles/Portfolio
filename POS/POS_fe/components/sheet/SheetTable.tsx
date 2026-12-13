@@ -16,6 +16,10 @@
 // - Drag the right edge of a header to change a column: from then on every
 //   column keeps a px width (the table may scroll). Kept until the page
 //   reloads (developer's choice, 2026-12-03).
+// - Phones (under 600px wide, SheetTable.module.css): each row is a card,
+//   the first column large on top, the others as labelled lines (boxes
+//   with their label above when editable), the row's buttons at the
+//   bottom; headings hidden, so the last sort stays (2026-12-13).
 // - Text too long for its column ends in "…". The arrow at the start of a
 //   row opens a panel under it with every field in full (still editable
 //   there, in bigger boxes), like Transactions' expanded row.
@@ -318,13 +322,17 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
                       <span>{row.number ?? "New"}</span>
                     </button>
                   </td>
-                  {columns.map((col) => {
+                  {columns.map((col, i) => {
                     const changed = row.changed?.has(col.key);
                     const value = row.values[col.key] ?? "";
+                    // Phones: the row is a card; the first column is its title,
+                    // the others show their label (data-label) before the value
+                    const cellClass = [i === 0 && styles.cardTitle, changed && styles.cellChanged].filter(Boolean).join(" ");
                     return (
                       <td
                         key={col.key}
-                        className={changed ? styles.cellChanged : undefined}
+                        className={cellClass || undefined}
+                        data-label={col.label}
                         style={{ textAlign: col.align ?? "left" }}
                         title={value.length > 0 ? value : undefined}
                       >

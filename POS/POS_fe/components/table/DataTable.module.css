@@ -196,3 +196,124 @@
 .chosen td.pinned {
   background: #e3f3fb; /* the chosen tint, solid so nothing shows through */
 }
+
+/* ----- Phones (under 600px wide), screens only: each row is a card -----
+   (Items, Inventory, Payroll, Documents, Time Records: every DataTable.)
+   First column large on top; other columns "Heading: value" from
+   data-label; a column with a hidden heading (the row's buttons) at the
+   bottom, buttons side by side; the panel under a row and the footer
+   (totals) as cards too. Headings hidden; empty cells left out. 600px and
+   wider unchanged. */
+@media screen and (max-width: 599px) {
+  .wrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .table {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  .table,
+  .table tbody,
+  .table tfoot,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table thead,
+  .table colgroup {
+    display: none;
+  }
+
+  .table tbody,
+  .table tfoot {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .table tfoot {
+    margin-top: 10px;
+  }
+
+  .table tr.dataRow,
+  .panelRow,
+  .table tbody > tr:only-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+
+  .table tr.footRow {
+    border: 2px solid var(--brand-navy);
+    font-weight: 700;
+  }
+
+  /* .pinned: no sticky first column and no line on its right on a card */
+  .table th,
+  .table td,
+  .pinned {
+    position: static !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+  }
+
+  .table td:empty {
+    display: none;
+  }
+
+  .cardTitle {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand-navy);
+  }
+
+  .table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--brand-navy);
+  }
+
+  /* The row's buttons: bottom of the card, side by side, easy to tap */
+  .cardActions {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 6px !important;
+  }
+
+  .cardActions > * {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  .cardActions button,
+  .cardActions a {
+    flex: 1 1 110px;
+    min-height: 40px;
+  }
+
+  /* 16px boxes so phones don't zoom in */
+  .table input,
+  .table select,
+  .table textarea {
+    max-width: 100%;
+    font-size: 16px;
+  }
+}

@@ -289,3 +289,149 @@
   color: var(--text-muted);
   text-align: center;
 }
+
+/* ----- Phones (under 600px wide), screens only: each row is a card -----
+   Row number + first column (the name) large on top; every other column a
+   line with its label (data-label): "Label: value", or the label above the
+   box when editable; the row's buttons at the bottom; errors and the full
+   view under the card. Headings hidden (the last sort stays). 600px and
+   wider unchanged. */
+@media screen and (max-width: 599px) {
+  /* No height cap (65vh on larger screens): the cards stay inside the box,
+     so what comes after it (the page arrows) sits below them */
+  .wrap {
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
+  .table {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table thead,
+  .table colgroup {
+    display: none;
+  }
+
+  .table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* One card */
+  .table tbody > tr:not(.errorRow):not(.fullRow) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+
+  .table td,
+  .table th:last-child,
+  .table td:last-child {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    text-align: left !important;
+  }
+
+  /* Not pinned on a card, and no line on its right (that line is for the
+     sticky column on larger screens) */
+  .numberCell {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    box-shadow: none;
+  }
+
+  .cardTitle {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand-navy);
+  }
+
+  .cardTitle .cellInput {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .table td[data-label]:not(.cardTitle) {
+    grid-column: 1 / -1;
+  }
+
+  .table td[data-label]:not(.cardTitle)::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--brand-navy);
+  }
+
+  /* Editable: the label above its box */
+  .table td[data-label]:not(.cardTitle):has(.cellInput)::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+
+  .cellText {
+    display: inline;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Boxes: full width, a border, 16px so phones don't zoom in */
+  .cellInput {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    text-align: left !important;
+  }
+
+  .actionsCell {
+    grid-column: 1 / -1;
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 4px !important;
+    white-space: normal;
+  }
+
+  /* Under the card: the problem message and the full view */
+  .errorRow td,
+  .fullRow td,
+  .empty {
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius);
+  }
+
+  .fullGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fullInput {
+    font-size: 16px;
+  }
+}
