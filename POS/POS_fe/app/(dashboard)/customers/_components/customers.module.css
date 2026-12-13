@@ -316,3 +316,59 @@
   align-items: center;
   gap: 10px;
 }
+
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The arrows only show on phones (below); larger screens keep the words */
+.pageButton svg {
+  display: none;
+}
+
+/* Phones (under 600px), screens only: the toolbar buttons wrap; on the
+   customer cards the row buttons sit side by side (not stacked in 76px) */
+@media screen and (max-width: 599px) {
+  .actions {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+
+  /* Pages: arrows only, centred under the cards; the count on its own line */
+  .pager {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .pageWord {
+    display: none;
+  }
+
+  .pageButton svg {
+    display: inline;
+  }
+
+  .pageButton {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 40px;
+  }
+
+  /* Full card width, so Edit and Archive fit side by side (a box that
+     shrinks to its buttons stacks them again) */
+  .rowActions {
+    flex: 1 1 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 0;
+  }
+
+  .rowActions > *,
+  .rowButton {
+    flex: 1 1 120px;
+    min-height: 40px;
+  }
+}

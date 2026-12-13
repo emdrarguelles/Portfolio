@@ -540,3 +540,49 @@
   outline: 3px solid var(--brand-sky);
   outline-offset: -3px;
 }
+
+/* Phones (under 600px), screens only: the Staff page's download bar
+   (branch, date range, Download CSV) lines up on the left like Time
+   Records' filters, instead of the top right. Larger screens unchanged. */
+@media screen and (max-width: 599px) {
+  .downloadBar {
+    justify-content: flex-start;
+  }
+}
+
+/* Day strip (2026-12-13): days after today in the week, greyed, not links */
+.dayTabLater {
+  color: var(--border);
+  cursor: default;
+}
+
+.dayTabLater:hover {
+  background: none;
+}
+
+/* A picked range: the days wrap onto more rows instead of scrolling */
+.dayListWrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.stripNote {
+  margin: -8px 0 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* "This week" beside the download range: back to the default */
+.thisWeek {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--brand-royal);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}

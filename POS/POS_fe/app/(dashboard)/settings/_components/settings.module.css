@@ -516,3 +516,173 @@
   font-size: 13px;
   color: var(--text-muted);
 }
+
+/* ----- Top menu, tablets and phones (under 900px, screens only) -----
+   (SettingsNav) The group names side by side; tapping one drops its pages
+   down under the row; "Group › Page" under it. The side nav is hidden and
+   the content takes the full width below. 900px and wider: side nav as
+   before, no top menu. */
+.topNav {
+  display: none;
+}
+
+@media screen and (max-width: 899px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .topNav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .topGroups {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 8px;
+  }
+
+  .topGroup {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--brand-navy);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .topGroup svg {
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+
+  /* The group holding the open page */
+  .topGroupCurrent {
+    border-color: var(--brand-royal);
+    color: var(--brand-royal);
+  }
+
+  .topGroupOpen {
+    background: var(--brand-navy);
+    border-color: var(--brand-navy);
+    color: var(--white);
+  }
+
+  .topGroupOpen svg {
+    transform: rotate(180deg);
+  }
+
+  .topGroup:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .topLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .topWhere {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .topWhere strong {
+    color: var(--brand-navy);
+  }
+}
+
+/* Small phones: the group names may take two lines; a little tighter */
+@media screen and (max-width: 419px) {
+  .topGroup {
+    font-size: 13px;
+    padding: 6px 4px;
+  }
+}
+
+/* ----- Access Level table (2026-12-13) -----
+   Each tick sits in a label with its role name (permRole), hidden on
+   larger screens where the column heading says it. Phones (under 600px,
+   screens only): each permission is a card, its name on top, then the
+   three ticks each with its role name, wrapping. */
+.permTick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.permRole {
+  display: none;
+}
+
+@media screen and (max-width: 599px) {
+  .permTable,
+  .permTable tbody,
+  .permTable tr,
+  .permTable th,
+  .permTable td {
+    display: block;
+  }
+
+  .permTable thead {
+    display: none;
+  }
+
+  .permTable tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .permTable tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .permTable th,
+  .permTable td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .permTable th[scope="row"] {
+    flex-basis: 100%;
+    font-weight: 600;
+    color: var(--brand-navy);
+  }
+
+  .permRole {
+    display: inline;
+    font-size: 14px;
+  }
+
+  .permTick {
+    min-height: 36px;
+  }
+}

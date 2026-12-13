@@ -236,6 +236,12 @@ export default function DataTable<R>({
   }
 
   const pin = (i: number) => (pinFirst && i === 0 ? styles.pinned : "");
+  // Phones (DataTable.module.css): each row is a card. The first column is
+  // its title, a column with a hidden heading (buttons) goes to the bottom,
+  // the others show their heading before the value (data-label).
+  const cardCell = (i: number, col: DataColumn<R>) =>
+    [pin(i), i === 0 && styles.cardTitle, col.hideLabel && styles.cardActions].filter(Boolean).join(" ") || undefined;
+  const cardLabel = (i: number, col: DataColumn<R>) => (i === 0 || col.hideLabel ? undefined : col.label);
 
   return (
     <div className={styles.wrap} ref={wrapRef}>
@@ -346,7 +352,7 @@ export default function DataTable<R>({
               return (
                 <Fragment key={key}>
                   <tr
-                    className={classes || undefined}
+                    className={`${styles.dataRow} ${classes}`}
                     onClick={
                       onRowClick
                         ? (e) => {
@@ -358,7 +364,12 @@ export default function DataTable<R>({
                     }
                   >
                     {columns.map((col, i) => (
-                      <td key={col.key} className={pin(i)} style={{ textAlign: col.align ?? "center" }}>
+                      <td
+                        key={col.key}
+                        className={cardCell(i, col)}
+                        data-label={cardLabel(i, col)}
+                        style={{ textAlign: col.align ?? "center" }}
+                      >
                         {col.cell(row)}
                       </td>
                     ))}
@@ -375,9 +386,14 @@ export default function DataTable<R>({
         </tbody>
         {footer && shown.length > 0 && (
           <tfoot>
-            <tr>
+            <tr className={`${styles.dataRow} ${styles.footRow}`}>
               {columns.map((col, i) => (
-                <td key={col.key} className={pin(i)} style={{ textAlign: col.align ?? "center" }}>
+                <td
+                  key={col.key}
+                  className={cardCell(i, col)}
+                  data-label={footer[col.key] == null ? undefined : cardLabel(i, col)}
+                  style={{ textAlign: col.align ?? "center" }}
+                >
                   {footer[col.key] ?? null}
                 </td>
               ))}
