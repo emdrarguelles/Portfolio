@@ -77,6 +77,6 @@ export async function hideProductAction(id: unknown, hidden: unknown): Promise<I
 /** Link Add-ons: the products and pieces one item option takes per kilo, load or piece sold */
 export async function saveLinkAction(itemId: unknown, optionId: unknown, uses: unknown): Promise<InventoryResult> {
   if (!(await staffWithPermission("inventory"))) return { ok: false, error: NOT_TICKED_ERROR };
-  const { items } = await readItemsFile();
-  return refresh(await saveOptionLink(itemId, optionId, uses, items));
+  const { items, steps } = await readItemsFile();
+  return refresh(await saveOptionLink(itemId, optionId, uses, items, steps));
 }

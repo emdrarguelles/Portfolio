@@ -15,7 +15,7 @@
 // - Low: below zero, or at / under its "Low at" for that branch (0 = no
 //   warning). Hidden products never count.
 // Store: lib/data/inventory.ts (data/inventory.json).
-import type { CatalogItem, Unit } from "./items";
+import { linkableStepIds, type CatalogItem, type RegisterStep, type Unit } from "./items";
 import type { StaffRef } from "./staff-rules";
 import { getShopToday } from "./date";
 
@@ -233,11 +233,16 @@ export function checkOptionLink(
   rawUses: unknown,
   catalog: readonly CatalogItem[],
   data: InventoryData,
+  steps: readonly RegisterStep[],
 ): { ok: true; link: OptionLink } | { ok: false; error: string } {
   const item = catalog.find((i) => i.id === itemId);
   const option = item?.options.find((o) => o.id === optionId);
   if (!item || !option) return { ok: false, error: "That item or option was not found. Reload the page." };
   if (!Array.isArray(rawUses)) return { ok: false, error: "Something went wrong. Reload the page and try again." };
+  // Its header must be ticked "Link to products" (decision 0044); clearing (no rows) is always allowed
+  if (rawUses.length > 0 && !linkableStepIds(steps).has(item.step)) {
+    return { ok: false, error: "This item's header isn't set to Link to products. Tick it on Items → headers first." };
+  }
   if (rawUses.length > USES_PER_OPTION_MAX) return { ok: false, error: `Link up to ${USES_PER_OPTION_MAX} products per option.` };
   const before = data.links.find((l) => l.itemId === item.id && l.optionId === option.id)?.uses ?? [];
   const uses: ProductUse[] = [];
@@ -298,5 +303,5 @@ export function costOfGoods(
   return roundMoney(total);
 }
 
-/** The Register header whose items Link Add-ons lists first: any header with "Add-ons", "Add ons" or "Addon" in it */
-export const isAddOnsHeader = (label: string) => /\badd[\s-]?ons?\b/i.test(label);
+/** A header named like Add-ons (in lib/items.ts now: it starts as "Link to products", decision 0044) */
+export { isAddOnsHeader } from "./items";

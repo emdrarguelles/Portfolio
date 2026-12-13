@@ -230,3 +230,22 @@ export async function startingCashHistory(day: string, view: BranchView): Promis
     .filter((s) => s.day === day && inBranchView(view)(s))
     .sort((a, b) => a.at.localeCompare(b.at));
 }
+
+/**
+ * Reports → P&L: the expenses (cash and non-cash) added on these days for
+ * this branch view, not deleted, at their current amount and name.
+ */
+export async function listDrawerExpenses(
+  from: string,
+  to: string,
+  view: BranchView,
+): Promise<{ name: string; amount: number }[]> {
+  const file = await readDrawer();
+  return file.entries
+    .filter((e) => e.kind === "expense" && !e.deleted && inBranchView(view)(e))
+    .filter((e) => {
+      const day = getShopToday(new Date(e.at));
+      return day >= from && day <= to;
+    })
+    .map((e) => ({ name: e.name, amount: e.amount }));
+}

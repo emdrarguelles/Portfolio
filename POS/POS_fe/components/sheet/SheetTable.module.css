@@ -296,6 +296,57 @@
    box when editable; the row's buttons at the bottom; errors and the full
    view under the card. Headings hidden (the last sort stays). 600px and
    wider unchanged. */
+
+
+/* ----- Your own order (onMove; Reports → Expenses, 2026-12-13) ----- */
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 40px;
+  vertical-align: top;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:hover {
+  color: var(--brand-royal);
+}
+
+.expandWithHandle {
+  width: calc(100% - 24px);
+  vertical-align: top;
+}
+
+.rowDragging td {
+  opacity: 0.45;
+}
+
+/* The row or heading a dragged row is over: a line where it will go */
+.dropOver td,
+.dropOver th {
+  box-shadow: inset 0 3px 0 var(--brand-royal);
+}
+
+/* Moved, not saved yet: a mark on the left of the row */
+.rowMoved .numberCell {
+  box-shadow: inset 4px 0 0 var(--brand-sky, #69c8ef), 1px 0 0 var(--border);
+}
+
+.headingRow th {
+  position: static;
+  height: 36px;
+  padding: 0 12px;
+  background: #eef1f7;
+  color: var(--brand-navy);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  border-top: 1px solid var(--border);
+}
+
 @media screen and (max-width: 599px) {
   /* No height cap (65vh on larger screens): the cards stay inside the box,
      so what comes after it (the page arrows) sits below them */
@@ -433,5 +484,27 @@
 
   .fullInput {
     font-size: 16px;
+  }
+
+  /* Your own order (onMove) */
+  .table .headingRow,
+  .table .headingRow th {
+    display: block;
+    border: 0;
+    background: none;
+    padding: 8px 2px 0;
+    height: auto;
+  }
+
+  .dragHandle {
+    display: none;
+  }
+
+  .expandWithHandle {
+    width: 100%;
+  }
+
+  .rowMoved {
+    box-shadow: inset 4px 0 0 var(--brand-sky, #69c8ef);
   }
 }

@@ -55,7 +55,16 @@ export type RegisterStep = {
   hidden?: boolean;
   /** Its items: quantity 1 only, and one of them per order (e.g. Drop-Off OR Self-Service) */
   onePerOrder?: boolean;
+  /** "Link to products": its items are listed on Inventory → Link Add-ons (decision 0044). Missing = only an Add-ons header. */
+  linkable?: boolean;
 };
+
+/** A header named like Add-ons ("Add-ons", "Add ons", "Addon"): starts as "Link to products" */
+export const isAddOnsHeader = (label: string) => /\badd[\s-]?ons?\b/i.test(label);
+
+/** The headers ticked "Link to products" (after withStepDefaults) */
+export const linkableStepIds = (steps: readonly RegisterStep[]): Set<StepId> =>
+  new Set(withStepDefaults(steps).filter((s) => s.linkable).map((s) => s.id));
 
 /** The step that starts as "one item per order": Options (Drop-Off / Self-Service) */
 export const ONE_PER_ORDER_START_STEP: StepId = 2;
@@ -75,9 +84,12 @@ export const SEED_STEPS: RegisterStep[] = [
  * kept as they are.
  */
 export function withStepDefaults(steps: readonly RegisterStep[]): RegisterStep[] {
-  return steps.map((s) =>
-    typeof s.onePerOrder === "boolean" ? s : { ...s, onePerOrder: s.id === ONE_PER_ORDER_START_STEP },
-  );
+  return steps.map((s) => ({
+    ...s,
+    onePerOrder: typeof s.onePerOrder === "boolean" ? s.onePerOrder : s.id === ONE_PER_ORDER_START_STEP,
+    // "Link to products" (decision 0044): never saved yet = only an Add-ons header
+    linkable: typeof s.linkable === "boolean" ? s.linkable : isAddOnsHeader(s.label),
+  }));
 }
 
 export const UNITS: Unit[] = ["load", "kilo", "each"];
@@ -276,7 +288,7 @@ export const STEP_LABEL_MIN = 2;
 export const STEP_LABEL_MAX = 20;
 
 /** One row of the steps editor, in tab order. `id` null = a new step. */
-export type StepDraft = { id: StepId | null; label: string; hidden: boolean; onePerOrder: boolean };
+export type StepDraft = { id: StepId | null; label: string; hidden: boolean; onePerOrder: boolean; linkable: boolean };
 
 type StepsChecked = { ok: true; steps: RegisterStep[] } | { ok: false; error: string };
 
@@ -299,7 +311,7 @@ export function checkStepsDraft(raw: unknown, before: readonly RegisterStep[]): 
     if (steps.some((s) => s.label.toLowerCase() === label.toLowerCase())) {
       return { ok: false, error: `Two headers are called "${label}". Give each a different name.` };
     }
-    if (typeof r.hidden !== "boolean" || typeof r.onePerOrder !== "boolean") {
+    if (typeof r.hidden !== "boolean" || typeof r.onePerOrder !== "boolean" || typeof r.linkable !== "boolean") {
       return { ok: false, error: "Reload the page and try again." };
     }
     let id: number;
@@ -312,7 +324,7 @@ export function checkStepsDraft(raw: unknown, before: readonly RegisterStep[]): 
       }
       id = r.id;
     }
-    steps.push({ id, label, ...(r.hidden ? { hidden: true } : {}), onePerOrder: r.onePerOrder });
+    steps.push({ id, label, ...(r.hidden ? { hidden: true } : {}), onePerOrder: r.onePerOrder, linkable: r.linkable });
   }
   if (before.some((b) => !steps.some((s) => s.id === b.id))) return { ok: false, error: "Reload the page and try again." };
   if (!steps.some((s) => !s.hidden)) return { ok: false, error: "Keep at least one header shown on the Register." };
@@ -333,6 +345,9 @@ export function stepsChanges(before: readonly RegisterStep[], after: readonly Re
     if (old.hidden && !s.hidden) out.push(`${s.label} shown on the Register again`);
     if (Boolean(old.onePerOrder) !== Boolean(s.onePerOrder)) {
       out.push(`${s.label}: one item per order ${s.onePerOrder ? "on" : "off"}`);
+    }
+    if (Boolean(withStepDefaults([old])[0].linkable) !== Boolean(s.linkable)) {
+      out.push(`${s.label}: link to products ${s.linkable ? "on" : "off"}`);
     }
   }
   // Order of the steps that were already there

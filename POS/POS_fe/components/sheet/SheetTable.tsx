@@ -23,8 +23,15 @@
 // - Text too long for its column ends in "…". The arrow at the start of a
 //   row opens a panel under it with every field in full (still editable
 //   there, in bigger boxes), like Transactions' expanded row.
+// - A column with `options` is a dropdown, `type: "date"` a date box
+//   (2026-12-13, Reports → Expenses); Customers uses neither.
+// - Your own order (2026-12-13, Reports → Expenses, decision 0042; only
+//   when the page passes `onMove`): a ⋮⋮ handle in the first column drags
+//   the row; drop it on another row (it takes that row's place) or on a
+//   heading row (`heading` on a row draws one above it: it goes first under
+//   that heading). Moved rows (`moved`) get a mark on the left.
 import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight, GripVertical } from "lucide-react";
 import { fitColumns } from "@/lib/table-fit";
 import styles from "./SheetTable.module.css";
 
@@ -43,7 +50,54 @@ export type SheetColumn = {
   width?: number;
   /** Headers can be tapped to sort (default true) */
   sortable?: boolean;
+  /** Editable as a dropdown of these choices (value → label) */
+  options?: { value: string; label: string }[];
+  /** Editable as a date box ("YYYY-MM-DD") */
+  type?: "date";
+  /** Date box: latest day allowed */
+  max?: string;
 };
+
+/** The box for an editable cell: dropdown, date or text */
+function CellBox({
+  col,
+  value,
+  className,
+  label,
+  onChange,
+}: {
+  col: SheetColumn;
+  value: string;
+  className: string;
+  label?: string;
+  onChange: (v: string) => void;
+}) {
+  if (col.options) {
+    return (
+      <select className={className} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+        {!col.options.some((o) => o.value === value) && <option value={value}>{value || "—"}</option>}
+        {col.options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    );
+  }
+  if (col.type === "date") {
+    return (
+      <input
+        type="date"
+        className={className}
+        aria-label={label}
+        max={col.max}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    );
+  }
+  return null;
+}
 
 export type SheetRow = {
   key: string;
@@ -59,7 +113,14 @@ export type SheetRow = {
   error?: string;
   /** Number in the first column; null shows "New" */
   number: number | null;
+  /** A heading row drawn above this row (e.g. a section: "Rent & utilities · 3 · ₱18,500.00") */
+  heading?: { key: string; label: string };
+  /** Moved and not saved yet (your own order) */
+  moved?: boolean;
 };
+
+/** Where a dragged row was dropped */
+export type MoveTarget = { row: string } | { heading: string };
 
 type SheetTableProps = {
   columns: SheetColumn[];
@@ -70,6 +131,10 @@ type SheetTableProps = {
   /** Extra cell at the end of each row (e.g. Archive), or nothing */
   rowActions?: (row: SheetRow) => React.ReactNode;
   actionsLabel?: string;
+  /** Width in px of the actions column (default 96) */
+  actionsWidth?: number;
+  /** Rows can be dragged by a ⋮⋮ handle (your own order); missing = no handles */
+  onMove?: (rowKey: string, target: MoveTarget) => void;
   empty: string;
 };
 
@@ -78,6 +143,8 @@ const MIN_WIDTH = 60;
 const MAX_WIDTH = 800;
 const NUMBER_WIDTH = 64;
 const ACTIONS_WIDTH = 96; // fits the 76px row buttons with a little room each side
+/** The ⋮⋮ drag handle next to the row number */
+const HANDLE_WIDTH = 24;
 /** Columns shrink to this share of their widths before the box scrolls sideways */
 const FIT_FLOOR = 0.7;
 /** Header padding left + right (10 + 14, .sortButton / .headerPlain), plus 2 px to spare */
@@ -97,7 +164,23 @@ function textWidth(text: string, el: HTMLElement): number {
   return ctx.measureText(text).width;
 }
 
-export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowActions, actionsLabel, empty }: SheetTableProps) {
+export default function SheetTable({
+  columns,
+  rows,
+  sort,
+  onSort,
+  onEdit,
+  rowActions,
+  actionsLabel,
+  actionsWidth = ACTIONS_WIDTH,
+  onMove,
+  empty,
+}: SheetTableProps) {
+  const numberWidth = onMove ? NUMBER_WIDTH + HANDLE_WIDTH : NUMBER_WIDTH;
+  /** Row being dragged, and the row / heading it's over */
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [armed, setArmed] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
   const [widths, setWidths] = useState<Record<string, number>>(() =>
     Object.fromEntries(columns.map((c) => [c.key, c.width ?? DEFAULT_WIDTH])),
   );
@@ -160,7 +243,7 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
   }
 
   const span = columns.length + 1 + (rowActions ? 1 : 0);
-  const fixedWidth = NUMBER_WIDTH + (rowActions ? ACTIONS_WIDTH : 0);
+  const fixedWidth = numberWidth + (rowActions ? actionsWidth : 0);
   const tableWidth = fixedWidth + columns.reduce((t, c) => t + (widths[c.key] ?? DEFAULT_WIDTH), 0);
   // Fit: px per column for the room the fixed columns leave (null before the box is measured)
   const fitted =
@@ -213,6 +296,28 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
     setWidths((prev) => ({ ...prev, [key]: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, (prev[key] ?? DEFAULT_WIDTH) + step)) }));
   }
 
+  // Dragging a row (your own order): the handle arms the row, so typing
+  // and selecting text in the cells still work normally
+  const dropProps = (target: MoveTarget, id: string) =>
+    onMove
+      ? {
+          onDragOver: (e: React.DragEvent) => {
+            if (!dragging) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            if (over !== id) setOver(id);
+          },
+          onDragLeave: () => setOver((o) => (o === id ? null : o)),
+          onDrop: (e: React.DragEvent) => {
+            e.preventDefault();
+            if (dragging) onMove(dragging, target);
+            setDragging(null);
+            setArmed(null);
+            setOver(null);
+          },
+        }
+      : {};
+
   return (
     <div className={styles.wrap} ref={wrapRef}>
       {/* Fit: 100% of the box, columns as shares of it; px and a sideways
@@ -232,11 +337,11 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
         }
       >
         <colgroup>
-          <col style={{ width: colWidth(NUMBER_WIDTH) }} />
+          <col style={{ width: colWidth(numberWidth) }} />
           {columns.map((c, i) => (
             <col key={c.key} style={{ width: colWidth(columnPx(i, c.key)) }} />
           ))}
-          {rowActions && <col style={{ width: colWidth(ACTIONS_WIDTH) }} />}
+          {rowActions && <col style={{ width: colWidth(actionsWidth) }} />}
         </colgroup>
         <thead>
           <tr>
@@ -305,15 +410,71 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
           ) : (
             rows.flatMap((row) => {
               const isOpen = open.has(row.key);
-              const rowClass = [row.isNew && styles.rowNew, row.muted && styles.rowMuted, row.error && styles.rowError]
+              const rowClass = [
+                row.isNew && styles.rowNew,
+                row.muted && styles.rowMuted,
+                row.error && styles.rowError,
+                row.moved && styles.rowMoved,
+                dragging === row.key && styles.rowDragging,
+                over === `row:${row.key}` && dragging !== row.key && styles.dropOver,
+              ]
                 .filter(Boolean)
                 .join(" ");
-              const out = [
-                <tr key={row.key} className={rowClass}>
+              const out: React.ReactNode[] = [];
+              if (row.heading) {
+                const id = `heading:${row.heading.key}`;
+                out.push(
+                  <tr
+                    key={`${row.key}-heading`}
+                    className={`${styles.headingRow} ${over === id ? styles.dropOver : ""}`}
+                    {...dropProps({ heading: row.heading.key }, id)}
+                  >
+                    <th colSpan={span} scope="colgroup">
+                      {row.heading.label}
+                    </th>
+                  </tr>,
+                );
+              }
+              out.push(
+                <tr
+                  key={row.key}
+                  className={rowClass || undefined}
+                  draggable={onMove ? armed === row.key : undefined}
+                  onDragStart={
+                    onMove
+                      ? (e) => {
+                          e.dataTransfer.effectAllowed = "move";
+                          e.dataTransfer.setData("text/plain", row.key);
+                          setDragging(row.key);
+                        }
+                      : undefined
+                  }
+                  onDragEnd={
+                    onMove
+                      ? () => {
+                          setDragging(null);
+                          setArmed(null);
+                          setOver(null);
+                        }
+                      : undefined
+                  }
+                  {...dropProps({ row: row.key }, `row:${row.key}`)}
+                >
                   <td className={styles.numberCell}>
+                    {onMove && (
+                      <span
+                        className={styles.dragHandle}
+                        title="Drag to move this row"
+                        aria-hidden="true"
+                        onPointerDown={() => setArmed(row.key)}
+                        onPointerUp={() => !dragging && setArmed(null)}
+                      >
+                        <GripVertical size={14} />
+                      </span>
+                    )}
                     <button
                       type="button"
-                      className={styles.expandButton}
+                      className={`${styles.expandButton} ${onMove ? styles.expandWithHandle : ""}`}
                       aria-expanded={isOpen}
                       aria-label={isOpen ? `Close row ${row.number ?? "new"}` : `Show row ${row.number ?? "new"} in full`}
                       onClick={() => toggle(row.key)}
@@ -336,7 +497,15 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
                         style={{ textAlign: col.align ?? "left" }}
                         title={value.length > 0 ? value : undefined}
                       >
-                        {col.editable ? (
+                        {col.editable && (col.options || col.type) ? (
+                          <CellBox
+                            col={col}
+                            value={value}
+                            className={styles.cellInput}
+                            label={`${col.label}, row ${row.number ?? "new"}`}
+                            onChange={(v) => onEdit(row.key, col.key, v)}
+                          />
+                        ) : col.editable ? (
                           <input
                             className={styles.cellInput}
                             style={{ textAlign: col.align ?? "left" }}
@@ -355,7 +524,7 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
                   })}
                   {rowActions && <td className={styles.actionsCell}>{rowActions(row)}</td>}
                 </tr>,
-              ];
+              );
               if (row.error) {
                 out.push(
                   <tr key={`${row.key}-error`} className={styles.errorRow}>
@@ -374,7 +543,14 @@ export default function SheetTable({ columns, rows, sort, onSort, onEdit, rowAct
                         {columns.map((col) => (
                           <label key={col.key} className={styles.fullField}>
                             <span className={styles.fullLabel}>{col.label}</span>
-                            {col.editable ? (
+                            {col.editable && (col.options || col.type) ? (
+                              <CellBox
+                                col={col}
+                                value={row.values[col.key] ?? ""}
+                                className={`${styles.fullInput} ${row.changed?.has(col.key) ? styles.cellChanged : ""}`}
+                                onChange={(v) => onEdit(row.key, col.key, v)}
+                              />
+                            ) : col.editable ? (
                               <textarea
                                 className={`${styles.fullInput} ${row.changed?.has(col.key) ? styles.cellChanged : ""}`}
                                 rows={2}
