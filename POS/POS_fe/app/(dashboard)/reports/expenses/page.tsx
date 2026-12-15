@@ -5,11 +5,12 @@
 // it. Same dates (default: this month so far) and branch rule as the P&L:
 // one branch shows its own, All shows everything incl. Whole business.
 // Rows come in your own order (decision 0042).
+// A Super Admin opens it on All branches (decision 0046).
 import BranchPicker from "@/components/filters/BranchPicker";
 import DateRangePicker from "@/components/filters/DateRangePicker";
 import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { requirePermission } from "@/lib/auth";
-import { branchViewLabel, branchViewOptions, picksBranch } from "@/lib/branch-view";
+import { branchViewLabel, branchViewOptions, picksBranch, reportsBranchParam } from "@/lib/branch-view";
 import { readBranchView } from "@/lib/data/branches";
 import { readOtherExpenses, readOtherImports, readSections } from "@/lib/data/other-expenses";
 import { getShopToday, formatShortDateTime } from "@/lib/date";
@@ -32,7 +33,7 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
   const today = getShopToday();
   const raw = await searchParams;
   const { from, to } = raw.from || raw.to ? parseDateRange(raw, today) : monthSoFar(today);
-  const shown = await readBranchView(raw.branch, me);
+  const shown = await readBranchView(reportsBranchParam(raw.branch, me), me);
   if (shown.view === null) return <NoBranchNotice isAdmin={false} what="Reports" />;
   const branch = shown.view;
   const [all, imports, sections] = await Promise.all([readOtherExpenses(), readOtherImports(), readSections()]);

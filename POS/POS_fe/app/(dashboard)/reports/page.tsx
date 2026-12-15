@@ -2,13 +2,14 @@
 // the Reports tick (Super Admins always). The Branch picker (Super Admin)
 // and date range only change the address (?branch=…&from=…&to=…); this
 // page reads it and adds up (lib/data/pl.ts, rules in lib/pl.ts).
-// Default dates: the 1st of this month to today. Under it, the Other
+// Default dates: the 1st of this month to today; default branch for a
+// Super Admin: All branches (decision 0046). Under it, the Other
 // expenses panel (decision 0039): Super Admins add / edit / remove.
 import BranchPicker from "@/components/filters/BranchPicker";
 import DateRangePicker from "@/components/filters/DateRangePicker";
 import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { requirePermission } from "@/lib/auth";
-import { branchViewLabel, branchViewOptions, picksBranch } from "@/lib/branch-view";
+import { branchViewLabel, branchViewOptions, picksBranch, reportsBranchParam } from "@/lib/branch-view";
 import { readBranchView } from "@/lib/data/branches";
 import { getProfitAndLoss } from "@/lib/data/pl";
 import { readOtherExpenses, readOtherImports } from "@/lib/data/other-expenses";
@@ -33,7 +34,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   const today = getShopToday();
   const raw = await searchParams;
   const { from, to } = raw.from || raw.to ? parseDateRange(raw, today) : monthSoFar(today);
-  const shown = await readBranchView(raw.branch, me);
+  const shown = await readBranchView(reportsBranchParam(raw.branch, me), me);
   if (shown.view === null) return <NoBranchNotice isAdmin={false} what="Reports" />;
   const branch = shown.view;
   const [pl, other, imports] = await Promise.all([getProfitAndLoss(from, to, branch), readOtherExpenses(), readOtherImports()]);
