@@ -1,63 +1,78 @@
-// WeekDayTabs (server): the Staff page's day strip
-// ("SUN 22 · MON 23 · … · THU 3"). 12 days ending at `end`; ‹ and › move the
-// strip a week back / forward (never past today). Each day is a link
-// (?day=…&end=…), so refresh and Back keep the chosen day. Today is the
-// default and the only day people clock in on. `keep` carries the
-// managers' download dates (?from=…&to=…) so picking a day doesn't reset them.
+// WeekDayTabs (server): the Staff page's day strip (rules: pickDayStrip in
+// lib/timeclock.ts). Default: one week, Sunday to Saturday
+// ("SUN 13 · MON 14 · … · SAT 19"); days after today are greyed and can't
+// be picked; ‹ and › move a week (never past this week). When a manager has
+// picked a date range, the strip shows those days instead (wrapping onto
+// more rows, at most 31: the last ones, with a note) and no arrows. Each day
+// is a link (?day=…&week=…), so refresh and Back keep it. Today is the only
+// day people clock in on. `keep` carries a picked range (?from=…&to=…).
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { addDays } from "@/lib/date";
-import { STRIP_DAYS } from "@/lib/timeclock";
+import type { DayStrip } from "@/lib/timeclock";
+import { STRIP_MAX_DAYS } from "@/lib/timeclock";
 import styles from "./staff.module.css";
 
-const SHOWN = STRIP_DAYS;
 const DAY = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 type WeekDayTabsProps = {
-  /** The chosen day, "YYYY-MM-DD" */
-  day: string;
-  /** Last day on the strip */
-  end: string;
+  strip: DayStrip;
   today: string;
-  /** Other URL params to keep, e.g. { from, to } */
+  /** A picked range to keep in the links, e.g. { from, to }; empty in week mode */
   keep?: Record<string, string>;
 };
 
-export default function WeekDayTabs({ day, end, today, keep = {} }: WeekDayTabsProps) {
-  const href = (d: string, e: string) => `/staff?${new URLSearchParams({ day: d, end: e, ...keep })}`;
-  const days = Array.from({ length: SHOWN }, (_, i) => addDays(end, i - SHOWN + 1));
-  const back = addDays(end, -7);
-  const forward = addDays(end, 7) > today ? today : addDays(end, 7);
+export default function WeekDayTabs({ strip, today, keep = {} }: WeekDayTabsProps) {
+  const rangeMode = strip.back === null && strip.forward === null && Object.keys(keep).length > 0;
+  const week = strip.days[0];
+  const href = (params: Record<string, string>) => `/staff?${new URLSearchParams({ ...params, ...keep })}`;
+  const dayHref = (d: string) => href(rangeMode ? { day: d } : { day: d, week });
   const label = (d: string) => `${DAY[new Date(`${d}T00:00:00Z`).getUTCDay()]} ${Number(d.slice(8))}`;
 
   return (
-    <nav className={styles.dayStrip} aria-label="Pick a day">
-      <Link className={styles.dayArrow} href={href(day, back)} aria-label="A week earlier" scroll={false}>
-        <ChevronLeft size={18} aria-hidden="true" />
-      </Link>
-      <div className={styles.dayList}>
-        {days.map((d) => (
-          <Link
-            key={d}
-            href={href(d, end)}
-            scroll={false}
-            aria-current={d === day ? "date" : undefined}
-            className={d === day ? `${styles.dayTab} ${styles.dayTabOn}` : styles.dayTab}
-          >
-            {label(d)}
-            {d === today && <span className={styles.dayToday}>Today</span>}
+    <>
+      <nav className={styles.dayStrip} aria-label="Pick a day">
+        {strip.back && (
+          <Link className={styles.dayArrow} href={href({ week: strip.back })} aria-label="A week earlier" scroll={false}>
+            <ChevronLeft size={18} aria-hidden="true" />
           </Link>
-        ))}
-      </div>
-      {end < today ? (
-        <Link className={styles.dayArrow} href={href(day, forward)} aria-label="A week later" scroll={false}>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      ) : (
-        <span className={`${styles.dayArrow} ${styles.dayArrowOff}`} aria-hidden="true">
-          <ChevronRight size={18} />
-        </span>
+        )}
+        <div className={rangeMode ? `${styles.dayList} ${styles.dayListWrap}` : styles.dayList}>
+          {strip.days.map((d) =>
+            d > today ? (
+              // After today: shown so the week is whole, but nothing to pick yet
+              <span key={d} className={`${styles.dayTab} ${styles.dayTabLater}`} aria-disabled="true">
+                {label(d)}
+              </span>
+            ) : (
+              <Link
+                key={d}
+                href={dayHref(d)}
+                scroll={false}
+                aria-current={d === strip.day ? "date" : undefined}
+                className={d === strip.day ? `${styles.dayTab} ${styles.dayTabOn}` : styles.dayTab}
+              >
+                {label(d)}
+                {d === today && <span className={styles.dayToday}>Today</span>}
+              </Link>
+            ),
+          )}
+        </div>
+        {!rangeMode &&
+          (strip.forward ? (
+            <Link className={styles.dayArrow} href={href({ week: strip.forward })} aria-label="A week later" scroll={false}>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
+          ) : (
+            <span className={`${styles.dayArrow} ${styles.dayArrowOff}`} aria-hidden="true">
+              <ChevronRight size={18} />
+            </span>
+          ))}
+      </nav>
+      {strip.cut && (
+        <p className={styles.stripNote}>
+          The strip shows the last {STRIP_MAX_DAYS} days. Download CSV has them all.
+        </p>
       )}
-    </nav>
+    </>
   );
 }

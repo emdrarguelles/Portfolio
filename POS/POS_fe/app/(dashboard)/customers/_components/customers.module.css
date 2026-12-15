@@ -316,3 +316,152 @@
   align-items: center;
   gap: 10px;
 }
+
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The arrows only show on phones (below); larger screens keep the words */
+.pageButton svg {
+  display: none;
+}
+
+/* Phones (under 600px), screens only: the toolbar buttons wrap; on the
+   customer cards the row buttons sit side by side (not stacked in 76px) */
+/* ----- Upload file (UploadCustomers; Super Admin, 2026-12-13) ----- */
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #f4f6fa;
+}
+
+.uploadField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.uploadHint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.uploadList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.uploadRow {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+}
+
+.uploadTick {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.uploadTick input {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+/* "Tick all": lines up with the rows' boxes, at the top left of the list */
+.uploadTickAll {
+  align-items: center;
+  padding: 0 11px;
+  font-weight: 600;
+  color: var(--brand-navy);
+}
+
+.uploadMain {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.uploadMeta {
+  margin: 4px 0 0 26px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.up_update .uploadMeta strong {
+  color: var(--brand-royal);
+}
+
+.up_maybe .uploadMeta strong {
+  color: #7a4b00;
+}
+
+.up_problem {
+  opacity: 0.75;
+}
+
+.up_problem .uploadMeta strong {
+  color: #c0392b;
+}
+
+@media screen and (max-width: 599px) {
+  .actions {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+
+  /* Pages: arrows only, centred under the cards; the count on its own line */
+  .pager {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .pageWord {
+    display: none;
+  }
+
+  .pageButton svg {
+    display: inline;
+  }
+
+  .pageButton {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 40px;
+  }
+
+  /* Full card width, so Edit and Archive fit side by side (a box that
+     shrinks to its buttons stacks them again) */
+  .rowActions {
+    flex: 1 1 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 0;
+  }
+
+  .rowActions > *,
+  .rowButton {
+    flex: 1 1 120px;
+    min-height: 40px;
+  }
+}

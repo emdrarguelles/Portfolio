@@ -306,3 +306,115 @@
     width: 100%;
   }
 }
+
+/* ----- The document shrinks to fit when there isn't room (2026-12-13) -----
+   On every screen the sheet is laid out at the laptop pop-up's width
+   (828px = 860px pop-up minus its padding; PAPER_WIDTH in lib/fit.ts), so
+   labels like "Monthly Rate" never break onto two lines. FitToWidth sets
+   --fit (room ÷ 828px, never above 1): a laptop shows it as before;
+   tablets and phones see the whole payslip shrunk, like a PDF preview.
+   Screen only: printing is unchanged. */
+@media screen {
+  .fitBox {
+    overflow: hidden;
+  }
+
+  /* Shrunk only when there's under 800px of room (FIT_FROM) */
+  .fitPaper[data-fit] {
+    width: 828px;
+    zoom: var(--fit, 1);
+  }
+}
+
+@media screen and (max-width: 759px) {
+  .dialog {
+    padding: 12px;
+  }
+
+  /* The tap boxes inside (open cut-off) stay readable once zoomed in */
+  .fitPaper input {
+    font-size: 16px;
+  }
+}
+
+/* ----- Notes as tags in the bar on narrow screens (2026-12-13) -----
+   DocumentDialog `notes`: wide screens show each note above the document
+   (.noteFull); under 760px a tag each in the bar (NoteTag), hover or tap
+   for the full text in a small box over the document. */
+.noteTags {
+  display: none;
+}
+
+@media screen and (max-width: 759px) {
+  .noteFull {
+    display: none;
+  }
+
+  .noteTags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-right: auto;
+  }
+
+  .bar {
+    flex-wrap: wrap;
+  }
+}
+
+.noteTagBox {
+  position: relative;
+  display: inline-flex;
+}
+
+.noteTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff4e0;
+  color: #7a4b00;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.noteTag:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.notePop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  display: none;
+  width: min(280px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff4e0;
+  box-shadow: 0 6px 20px rgba(17, 36, 72, 0.2);
+  color: #7a4b00;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Tapped / clicked open, or reached with the keyboard (focus-visible:
+   a tap doesn't count, so tapping again really closes it) */
+.noteTagBox[data-open] .notePop,
+.noteTagBox:has(.noteTag:focus-visible) .notePop {
+  display: block;
+}
+
+/* Hover only with a real mouse: on phones a tap leaves a "hover" behind,
+   which would keep the box open */
+@media (hover: hover) {
+  .noteTagBox:hover .notePop {
+    display: block;
+  }
+}

@@ -1,16 +1,27 @@
+/* The row: the tabs (tabList, scrolls sideways when they don't fit) and
+   the action, which never scrolls away (it used to sit inside the
+   scrolling row and was pushed past the right edge on tablets / phones) */
 .tabs {
   display: flex;
-  gap: 4px;
   margin-bottom: 20px;
   border-bottom: 1px solid var(--border);
+}
+
+.tabList {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
   overflow-x: auto;
-  /* overflow-x makes y scrollable too; the tabs' -1px margin (underline on
-     the bar's line) spills 1px, which showed an up / down scroll bar */
+  /* overflow-x makes y scrollable too; hidden stops an up / down scroll bar.
+     The -1px puts the tabs' underline on the row's line. */
   overflow-y: hidden;
+  margin-bottom: -1px;
 }
 
 .action {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   margin-left: auto;
   /* room for the button's focus ring (the row clips what spills out) */
@@ -23,7 +34,6 @@
   align-items: center;
   padding: 10px 16px;
   border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
   font-size: 14px;
   color: var(--text-muted);
   white-space: nowrap;
@@ -37,4 +47,23 @@
   border-bottom-color: var(--accent);
   color: var(--brand-navy);
   font-weight: 600;
+}
+
+/* Phones: the action on its own line above the tabs (the tabs keep the
+   width and the line stays under them) */
+@media screen and (max-width: 599px) {
+  .tabs {
+    flex-wrap: wrap;
+  }
+
+  .tabList {
+    flex-basis: 100%;
+  }
+
+  .action {
+    order: -1;
+    flex-basis: 100%;
+    margin-left: 0;
+    padding: 5px 5px 10px 0;
+  }
 }

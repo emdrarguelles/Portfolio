@@ -5,9 +5,9 @@
 //
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
-import { NOT_TICKED_ERROR, staffWithPermission } from "@/lib/auth";
+import { ADMIN_ONLY_ERROR, NOT_TICKED_ERROR, SIGNED_OUT_ERROR, getCurrentStaff, staffWithPermission } from "@/lib/auth";
 import type { CustomerChange } from "@/lib/customers";
-import { saveCustomerChanges, setCustomerArchived, setCustomerPrior } from "@/lib/data/customers";
+import { importCustomers, saveCustomerChanges, setCustomerArchived, setCustomerPrior } from "@/lib/data/customers";
 
 export type SaveCustomersActionResult =
   | { ok: true; message: string }
@@ -76,4 +76,16 @@ export async function setPriorTotalsAction(id: unknown, orders: unknown, spent: 
   if (!result.ok) return result;
   revalidatePath("/customers");
   return { ok: true, message: `${result.customer.name}'s earlier orders and amount spent were saved.` };
+}
+
+/** Customers → Upload file (decision 0047): Super Admin only; the rows ticked in the preview */
+export async function importCustomersAction(fileName: unknown, rows: unknown): Promise<SaveCustomersActionResult> {
+  const me = await getCurrentStaff();
+  if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
+  if (me.role !== "admin") return { ok: false, error: ADMIN_ONLY_ERROR };
+  const r = await importCustomers(fileName, rows, { id: me.id, name: me.name });
+  if (!r.ok) return r;
+  revalidatePath("/customers");
+  const parts = [r.added && `${r.added} added`, r.updated && `${r.updated} updated`].filter(Boolean).join(", ");
+  return { ok: true, message: `Upload saved: ${parts}.` };
 }

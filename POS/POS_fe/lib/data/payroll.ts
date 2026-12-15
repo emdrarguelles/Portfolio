@@ -5,7 +5,7 @@
 // (P5c), so a closed cut-off's payslips never change; and (2026-12-04) its
 // pay date and cut-offs a month. Cut-off dates come from the setting
 // (lib/data/cutoff-settings.ts).
-import { getShopToday } from "@/lib/date";
+import { addDays, getShopToday } from "@/lib/date";
 import {
   activeClosure,
   approveOtProblem,
@@ -24,8 +24,8 @@ import {
 } from "@/lib/payroll";
 import { cutoffFor } from "@/lib/cutoff-settings";
 import type { PayFields } from "@/lib/pay-info";
-import { checkExtraAmount, EXTRA_LABEL, NO_EXTRAS, type PayExtras } from "@/lib/payslip";
-import type { StaffRef } from "@/lib/staff-rules";
+import { checkExtraAmount, EXTRA_LABEL, NO_EXTRAS, payslipNumbers, type PayExtras } from "@/lib/payslip";
+import { hasHomeBranch, type StaffRef } from "@/lib/staff-rules";
 import { liveShifts, tidyReason } from "@/lib/timeclock";
 import { readCutoffRules } from "./cutoff-settings";
 import { readPayInfo } from "./pay-info";
@@ -285,3 +285,44 @@ export async function closureHistory(from: string): Promise<ClosedCutoff[]> {
     .sort((a, b) => a.closed.at.localeCompare(b.closed.at));
 }
 
+/**
+ * Reports → P&L: everyone paid by a closed cut-off whose pay date is in
+ * these days (its saved pay date; older closings: worked out from the
+ * setting), with their total earnings as on their payslip and their home
+ * branch now. `open`: cut-offs paid in these days that aren't closed (not
+ * counted).
+ */
+export async function salariesPaidBetween(
+  from: string,
+  to: string,
+): Promise<{ pay: { staffId: string; amount: number; homeBranchId: number | null }[]; open: number }> {
+  const [payroll, rules, staff, current] = await Promise.all([readPayroll(), readCutoffRules(), listStaff(), currentPay()]);
+  const home = new Map(staff.map((p) => [p.id, hasHomeBranch(p.role) ? p.homeBranchId : null]));
+
+  // Every cut-off paid in the dates: walk the cut-offs from well before `from`
+  const periods: { from: string; payDate: string }[] = [];
+  for (let c = cutoffFor(addDays(from, -70), rules); c.from <= to; c = cutoffFor(addDays(c.to, 1), rules)) {
+    periods.push({ from: c.from, payDate: c.payDate });
+  }
+
+  const pay: { staffId: string; amount: number; homeBranchId: number | null }[] = [];
+  let open = 0;
+  for (const period of periods) {
+    const closed = activeClosure(payroll.closures, period.from);
+    const payDate = closed?.payDate ?? period.payDate;
+    if (payDate < from || payDate > to) continue;
+    if (!closed) {
+      open += 1;
+      continue;
+    }
+    const fields = closed.pay ?? current;
+    const extras = closed.extras ?? liveExtras(payroll, closed.from);
+    for (const person of closed.people) {
+      const f = fields[person.id];
+      if (!f) continue;
+      const n = payslipNumbers(person.days, f, extras[person.id] ?? NO_EXTRAS, closed.perMonth ?? 2);
+      pay.push({ staffId: person.id, amount: n.totalEarnings, homeBranchId: home.get(person.id) ?? null });
+    }
+  }
+  return { pay, open };
+}

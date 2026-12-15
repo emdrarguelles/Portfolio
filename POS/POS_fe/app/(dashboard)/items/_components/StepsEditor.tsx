@@ -7,7 +7,9 @@
 // events, so it works on the tablet, no library) or use ↑ / ↓, tick
 // Hidden to take a tab and its items off the Register, tick "One item per
 // order" so the Register sells one item of that tab, once (no − / +; picking
-// another replaces it; e.g. Drop-Off or Self-Service). Nothing saves until
+// another replaces it; e.g. Drop-Off or Self-Service), tick "Link to
+// products" so its items are listed on Inventory → Link Add-ons (decision
+// 0044; an Add-ons header starts ticked). Nothing saves until
 // Save; the whole list is saved at once. Steps are never deleted; a new,
 // unsaved one can be removed. The server checks again (checkStepsDraft).
 import { useRef, useState, useTransition } from "react";
@@ -19,7 +21,7 @@ import styles from "./items.module.css";
 type Row = StepDraft & { key: string };
 
 const toRows = (steps: RegisterStep[]): Row[] =>
-  steps.map((s) => ({ key: `step-${s.id}`, id: s.id, label: s.label, hidden: Boolean(s.hidden), onePerOrder: Boolean(s.onePerOrder) }));
+  steps.map((s) => ({ key: `step-${s.id}`, id: s.id, label: s.label, hidden: Boolean(s.hidden), onePerOrder: Boolean(s.onePerOrder), linkable: Boolean(s.linkable) }));
 
 const sameRows = (a: Row[], b: Row[]) =>
   JSON.stringify(a.map(({ key: _k, ...r }) => r)) === JSON.stringify(b.map(({ key: _k, ...r }) => r));
@@ -85,7 +87,7 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
   function save() {
     setMessage(null);
     startTransition(async () => {
-      const result = await saveStepsAction(rows.map(({ id, label, hidden, onePerOrder }) => ({ id, label, hidden, onePerOrder })));
+      const result = await saveStepsAction(rows.map(({ id, label, hidden, onePerOrder, linkable }) => ({ id, label, hidden, onePerOrder, linkable })));
       if (result.ok) onSaved(result.message);
       else setMessage({ ok: false, text: result.error });
     });
@@ -176,6 +178,15 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
               />
               One item per order
             </label>
+            <label className={styles.checkLabel} title="Its items are listed on Inventory → Link Add-ons, to take products off stock">
+              <input
+                type="checkbox"
+                disabled={pending}
+                checked={row.linkable}
+                onChange={(e) => update(i, { linkable: e.target.checked })}
+              />
+              Link to products
+            </label>
           </li>
         ))}
       </ol>
@@ -184,7 +195,7 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
           type="button"
           className={styles.linkButton}
           disabled={pending || rows.length >= STEPS_MAX}
-          onClick={() => setRows((r) => [...r, { key: `new-${nextKey++}`, id: null, label: "", hidden: false, onePerOrder: false }])}
+          onClick={() => setRows((r) => [...r, { key: `new-${nextKey++}`, id: null, label: "", hidden: false, onePerOrder: false, linkable: false }])}
         >
           + Add header{rows.length >= STEPS_MAX ? ` (${STEPS_MAX} is the most)` : ""}
         </button>

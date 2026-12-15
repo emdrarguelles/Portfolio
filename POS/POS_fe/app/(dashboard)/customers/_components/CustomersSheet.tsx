@@ -19,8 +19,10 @@
 // ticked for Customers: everything above. Everyone else: read-only (no
 // cell editing, no Add Row / Save), and each row has "Request change"
 // (RequestCustomerDialog): an approver does it from the Requests page.
+// Super Admins also get Upload file (UploadCustomers, decision 0047).
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Upload } from "lucide-react";
+import UploadCustomers from "./UploadCustomers";
 import SheetTable, { type SheetColumn, type SheetRow, type SheetSort } from "@/components/sheet/SheetTable";
 import { CUSTOMER_FIELD_MAX, phoneDigits } from "@/lib/customers";
 import { formatCount, formatPeso } from "@/lib/format";
@@ -76,9 +78,15 @@ function matches(c: CustomerSheetRow, q: string): boolean {
 /** Same columns, nothing editable (people who can only ask for changes) */
 const READ_ONLY_COLUMNS: SheetColumn[] = COLUMNS.map((c) => ({ ...c, editable: false }));
 
-type CustomersSheetProps = { customers: CustomerSheetRow[]; lastUpdated: string; canEdit: boolean };
+type CustomersSheetProps = {
+  customers: CustomerSheetRow[];
+  lastUpdated: string;
+  canEdit: boolean;
+  /** Super Admin: Upload file (decision 0047) */
+  canUpload?: boolean;
+};
 
-export default function CustomersSheet({ customers, lastUpdated, canEdit }: CustomersSheetProps) {
+export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpload = false }: CustomersSheetProps) {
   const [drafts, setDrafts] = useState<Record<string, Partial<Values>>>({});
   const [newRows, setNewRows] = useState<{ key: string; values: Values }[]>([]);
   const [nextNew, setNextNew] = useState(1);
@@ -94,6 +102,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit }: Cust
   const [editing, setEditing] = useState<CustomerSheetRow | null>(null);
   // Request change (read-only people): the customer it's about
   const [asking, setAsking] = useState<CustomerSheetRow | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const byId = useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
   const valueOf = (c: CustomerSheetRow, f: Field) => drafts[c.id]?.[f] ?? c[f];
@@ -268,9 +277,31 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit }: Cust
             <button type="button" className={styles.buttonPrimary} onClick={save} disabled={pending || !dirty}>
               {pending ? "Saving…" : changeCount ? `Save Changes (${changeCount})` : "Save Changes"}
             </button>
+            {canUpload && (
+              <button
+                type="button"
+                className={styles.button}
+                aria-expanded={uploading}
+                disabled={pending || dirty}
+                title={dirty ? "Save or discard your changes first" : undefined}
+                onClick={() => setUploading((u) => !u)}
+              >
+                <Upload size={16} aria-hidden="true" /> Upload file
+              </button>
+            )}
           </div>
         )}
       </div>
+
+      {canUpload && uploading && (
+        <UploadCustomers
+          existing={customers.map((c) => ({ id: c.id, name: c.name, phone: c.phone, location: c.location, archived: c.archived }))}
+          onDone={(m) => {
+            setUploading(false);
+            setMessage(m);
+          }}
+        />
+      )}
 
       {!canEdit && (
         <p className={styles.readOnlyNote}>
@@ -378,14 +409,29 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit }: Cust
           {!showArchived && customers.some((c) => c.archived) && " (archived ones hidden)"}
         </span>
         <div className={styles.pagerButtons}>
-          <button type="button" className={styles.button} onClick={() => setPage(current - 1)} disabled={current <= 1}>
-            Previous
+          {/* Phones: only the arrows show (the words are hidden; screen readers still say them) */}
+          <button
+            type="button"
+            className={`${styles.button} ${styles.pageButton}`}
+            aria-label="Previous page"
+            onClick={() => setPage(current - 1)}
+            disabled={current <= 1}
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+            <span className={styles.pageWord}>Previous</span>
           </button>
           <span>
             Page {current} of {pageCount}
           </span>
-          <button type="button" className={styles.button} onClick={() => setPage(current + 1)} disabled={current >= pageCount}>
-            Next
+          <button
+            type="button"
+            className={`${styles.button} ${styles.pageButton}`}
+            aria-label="Next page"
+            onClick={() => setPage(current + 1)}
+            disabled={current >= pageCount}
+          >
+            <span className={styles.pageWord}>Next</span>
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

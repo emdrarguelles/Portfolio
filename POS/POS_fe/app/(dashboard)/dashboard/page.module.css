@@ -29,3 +29,8 @@
   align-items: flex-end;
   gap: 12px;
 }
+
+/* The greeting on its own, right under the title, above the cards */
+.greetingTop {
+  margin-bottom: 16px;
+}

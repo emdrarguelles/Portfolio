@@ -67,18 +67,29 @@ export default function AccessLevelForm({ grants, history }: { grants: Grants; h
             {PERMISSIONS.map((p) => (
               <tr key={p.key}>
                 <th scope="row">{p.label}</th>
+                {/* Phones: each row is a card; the role name shows beside its tick (permRole) */}
                 <td>
-                  <input type="checkbox" checked disabled aria-label={`${ROLE_LABEL.admin}: ${p.label} (always)`} />
+                  <label className={styles.permTick}>
+                    <input type="checkbox" checked disabled aria-label={`${ROLE_LABEL.admin}: ${p.label} (always)`} />
+                    <span className={styles.permRole} aria-hidden="true">
+                      {ROLE_LABEL.admin}
+                    </span>
+                  </label>
                 </td>
                 {GRANTED_ROLES.map((r) => (
                   <td key={r}>
-                    <input
-                      type="checkbox"
-                      disabled={pending}
-                      checked={ticks[r].includes(p.key)}
-                      aria-label={`${ROLE_LABEL[r]}: ${p.label}`}
-                      onChange={() => toggle(r, p.key)}
-                    />
+                    <label className={styles.permTick}>
+                      <input
+                        type="checkbox"
+                        disabled={pending}
+                        checked={ticks[r].includes(p.key)}
+                        aria-label={`${ROLE_LABEL[r]}: ${p.label}`}
+                        onChange={() => toggle(r, p.key)}
+                      />
+                      <span className={styles.permRole} aria-hidden="true">
+                        {ROLE_LABEL[r]}
+                      </span>
+                    </label>
                   </td>
                 ))}
               </tr>
@@ -87,11 +98,21 @@ export default function AccessLevelForm({ grants, history }: { grants: Grants; h
               <tr key={area} className={styles.permAdminOnly}>
                 <th scope="row">{area} (Super Admin only)</th>
                 <td>
-                  <input type="checkbox" checked disabled aria-label={`${ROLE_LABEL.admin}: ${area} (always)`} />
+                  <label className={styles.permTick}>
+                    <input type="checkbox" checked disabled aria-label={`${ROLE_LABEL.admin}: ${area} (always)`} />
+                    <span className={styles.permRole} aria-hidden="true">
+                      {ROLE_LABEL.admin}
+                    </span>
+                  </label>
                 </td>
                 {GRANTED_ROLES.map((r) => (
                   <td key={r}>
-                    <input type="checkbox" checked={false} disabled aria-label={`${ROLE_LABEL[r]}: ${area} (not allowed)`} />
+                    <label className={styles.permTick}>
+                      <input type="checkbox" checked={false} disabled aria-label={`${ROLE_LABEL[r]}: ${area} (not allowed)`} />
+                      <span className={styles.permRole} aria-hidden="true">
+                        {ROLE_LABEL[r]}
+                      </span>
+                    </label>
                   </td>
                 ))}
               </tr>

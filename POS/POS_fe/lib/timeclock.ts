@@ -260,20 +260,80 @@ export function removeShiftProblem(shift: Pick<Shift, "removed">, reason: string
 }
 
 /** Days the Staff page day strip shows at once */
-export const STRIP_DAYS = 12;
+// ---- Staff page day strip: a week, or the managers' picked range (2026-12-13)
+// Default: the week (Sunday to Saturday) holding the chosen day; days after
+// today show but can't be picked; ‹ › step a week (never past this week).
+// When a manager picks a date range (?from / ?to in the address), the strip
+// shows those days instead, at most STRIP_MAX_DAYS (the last ones).
+
+export const STRIP_MAX_DAYS = 31;
+
+/** The Sunday on or before `day` ("YYYY-MM-DD") */
+export function sundayOf(day: string): string {
+  return addDays(day, -new Date(`${day}T00:00:00Z`).getUTCDay());
+}
+
+/** A manager's range is "picked" only when the address has ?from or ?to */
+export function rangePicked(rawFrom: unknown, rawTo: unknown): boolean {
+  return isDay(rawFrom) || isDay(rawTo);
+}
+
+/** The download range's default: this week so far (Sunday to today) */
+export const weekSoFar = (today: string) => ({ from: sundayOf(today), to: today });
+
+export type DayStrip = {
+  /** The chosen day (never after today) */
+  day: string;
+  /** Every day on the strip, oldest first (in week mode, some may be after today) */
+  days: string[];
+  /** Week mode: the Sunday to go to with ‹ and ›; null = no arrow. Range mode: both null */
+  back: string | null;
+  forward: string | null;
+  /** Range mode: the range was longer than STRIP_MAX_DAYS, so only its last days show */
+  cut: boolean;
+};
+
+/**
+ * Staff page ?day=…&week=… (week mode) or the picked range → the strip.
+ * `week` is the Sunday the strip starts on; bad or future values fall back
+ * to the week of the chosen day.
+ */
+export function pickDayStrip(
+  rawDay: unknown,
+  rawWeek: unknown,
+  today: string,
+  range: { from: string; to: string } | null,
+): DayStrip {
+  const wanted = isDay(rawDay) && rawDay <= today ? rawDay : today;
+  if (range) {
+    const to = range.to > today ? today : range.to;
+    let from = range.from > to ? to : range.from;
+    let cut = false;
+    if (daysBetweenIso(from, to) + 1 > STRIP_MAX_DAYS) {
+      from = addDays(to, -(STRIP_MAX_DAYS - 1));
+      cut = true;
+    }
+    const days = Array.from({ length: daysBetweenIso(from, to) + 1 }, (_, i) => addDays(from, i));
+    const day = wanted >= from && wanted <= to ? wanted : to;
+    return { day, days, back: null, forward: null, cut };
+  }
+  const thisWeek = sundayOf(today);
+  const picked = isDay(rawDay) && rawDay <= today ? rawDay : null;
+  // The week asked for (‹ ›), else the picked day's week, else this week
+  let start = isDay(rawWeek) && sundayOf(rawWeek) <= thisWeek ? sundayOf(rawWeek) : sundayOf(wanted);
+  // A picked day outside that week moves the strip to the picked day's week
+  if (picked && (picked < start || picked > addDays(start, 6))) start = sundayOf(picked);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  // No day picked in this week: today in this week, else that week's Saturday
+  const day = picked && picked >= start && picked <= addDays(start, 6) ? picked : start === thisWeek ? today : addDays(start, 6);
+  const forward = addDays(start, 7) <= thisWeek ? addDays(start, 7) : null;
+  return { day, days, back: addDays(start, -7), forward, cut: false };
+}
+
+function daysBetweenIso(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
 
 const isDay = (v: unknown): v is string =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 
-/**
- * Staff page ?day=…&end=… → the chosen day and the strip's last day. Bad or
- * future values fall back to today. If the chosen day isn't on the strip,
- * the strip moves so it ends on that day.
- */
-export function pickStripDays(rawDay: unknown, rawEnd: unknown, today: string): { day: string; end: string } {
-  const day = isDay(rawDay) && rawDay <= today ? rawDay : today;
-  let end = isDay(rawEnd) && rawEnd <= today ? rawEnd : today;
-  const start = addDays(end, -(STRIP_DAYS - 1));
-  if (day < start || day > end) end = day;
-  return { day, end };
-}

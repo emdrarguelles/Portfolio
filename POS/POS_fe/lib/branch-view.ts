@@ -40,6 +40,17 @@ export function pickBranchView(
   return tabletBranchId ?? "all";
 }
 
+/**
+ * Reports (P&L, Expenses; 2026-12-13, decision 0046): a Super Admin opens
+ * them on All branches; a branch is picked from the Branch picker (which
+ * always writes ?branch=). Everyone else: unchanged (their own branch).
+ * Returns what to give pickBranchView / readBranchView.
+ */
+export function reportsBranchParam(raw: unknown, viewer: Pick<StaffMember, "role">): unknown {
+  const text = Array.isArray(raw) ? raw[0] : raw;
+  return picksBranch(viewer) && (text === undefined || text === "") ? "all" : raw;
+}
+
 /** Keeps the records of the shown branch (all of them for "all") */
 export const inBranchView =
   (view: BranchView) =>

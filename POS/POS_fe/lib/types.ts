@@ -12,9 +12,7 @@ export type StatId =
   | "items"
   | "profit"
   | "refunds"
-  | "lowStock"
-  | "onlineOrdersTotal"
-  | "onlineOrdersCount";
+  | "lowStock";
 
 export type Stat = {
   id: StatId;

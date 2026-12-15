@@ -4,11 +4,13 @@
 // EARNINGS | DEDUCTIONS side by side, Total Pay | Total Deductions, then the
 // hand-signed blocks (Signatures). Used by Payroll → Cut-off payslips and
 // Documents (13th Month, Last Payslip). No hooks: works inside client parents.
+// On narrow screens the whole sheet shrinks to fit (FitToWidth); print unchanged.
 import Image from "next/image";
 import type { Company } from "@/lib/company";
 import type { DocPayslipNumbers } from "@/lib/documents";
 import { formatPeso } from "@/lib/format";
 import { basicPayLabel } from "@/lib/payslip";
+import FitToWidth from "./FitToWidth";
 import styles from "./documents.module.css";
 
 /** One printed row: earning label, earning amount, deduction label, deduction amount */
@@ -94,57 +96,59 @@ type PayslipSheetProps = {
 export default function PayslipSheet(props: PayslipSheetProps) {
   const { company, fullName } = props;
   return (
-    <article className={`${styles.sheet} print-area`}>
-      <CompanyHeader company={company} />
+    <FitToWidth>
+      <article className={`${styles.sheet} print-area`}>
+        <CompanyHeader company={company} />
 
-      <p className={styles.period}>
-        {props.titleLabel} <strong>{props.titleDate}</strong>
-      </p>
+        <p className={styles.period}>
+          {props.titleLabel} <strong>{props.titleDate}</strong>
+        </p>
 
-      <div className={styles.info}>
-        <dl>
-          <dt>Name:</dt>
-          <dd>{fullName}</dd>
-          <dt>Position:</dt>
-          <dd>{props.position}</dd>
-        </dl>
-        <dl>
-          <dt>Monthly Rate</dt>
-          <dd className={styles.right}>{formatPeso(props.monthly)}</dd>
-          <dt>{props.rightLabel}</dt>
-          <dd className={styles.right}>{props.rightValue}</dd>
-        </dl>
-      </div>
+        <div className={styles.info}>
+          <dl>
+            <dt>Name:</dt>
+            <dd>{fullName}</dd>
+            <dt>Position:</dt>
+            <dd>{props.position}</dd>
+          </dl>
+          <dl>
+            <dt>Monthly Rate</dt>
+            <dd className={styles.right}>{formatPeso(props.monthly)}</dd>
+            <dt>{props.rightLabel}</dt>
+            <dd className={styles.right}>{props.rightValue}</dd>
+          </dl>
+        </div>
 
-      <table className={styles.lines}>
-        <thead>
-          <tr>
-            <th colSpan={2}>EARNINGS</th>
-            <th colSpan={2}>DEDUCTIONS</th>
-          </tr>
-        </thead>
-        <tbody>
-          {props.rows.map(([eLabel, eAmount, dLabel, dAmount], i) => (
-            <tr key={i}>
-              <td>{eLabel}</td>
-              <td className={styles.earnAmount}>{eAmount}</td>
-              <td className={styles.dedLabel}>{dLabel}</td>
-              <td className={styles.right}>{dAmount}</td>
+        <table className={styles.lines}>
+          <thead>
+            <tr>
+              <th colSpan={2}>EARNINGS</th>
+              <th colSpan={2}>DEDUCTIONS</th>
             </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <td>Total Pay</td>
-            <td className={styles.earnAmount}>{formatPeso(props.totalPay)}</td>
-            <td className={styles.dedLabel}>Total Deductions</td>
-            <td className={styles.right}>{formatPeso(props.totalDeductions)}</td>
-          </tr>
-        </tfoot>
-      </table>
+          </thead>
+          <tbody>
+            {props.rows.map(([eLabel, eAmount, dLabel, dAmount], i) => (
+              <tr key={i}>
+                <td>{eLabel}</td>
+                <td className={styles.earnAmount}>{eAmount}</td>
+                <td className={styles.dedLabel}>{dLabel}</td>
+                <td className={styles.right}>{dAmount}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total Pay</td>
+              <td className={styles.earnAmount}>{formatPeso(props.totalPay)}</td>
+              <td className={styles.dedLabel}>Total Deductions</td>
+              <td className={styles.right}>{formatPeso(props.totalDeductions)}</td>
+            </tr>
+          </tfoot>
+        </table>
 
-      <Signatures company={company} fullName={fullName} ackText={PAYSLIP_ACK} />
-    </article>
+        <Signatures company={company} fullName={fullName} ackText={PAYSLIP_ACK} />
+      </article>
+    </FitToWidth>
   );
 }
 

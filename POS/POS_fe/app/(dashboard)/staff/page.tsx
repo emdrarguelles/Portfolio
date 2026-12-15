@@ -1,9 +1,10 @@
 // /staff (server): one card per active staff member. A day strip at the top
-// (?day=…&end=…, default today) picks the day; each card shows that day's
+// (this week by default, ?day=…&week=…; WeekDayTabs) picks the day; each card shows that day's
 // hours worked, first In and last Out. Today is the only day people clock
 // in or out: tap your card and enter your own PIN. Earlier days are for
 // looking only. Cashiers land here after signing in. Managers also get a
-// date range (?from=…&to=…, default today) with Download CSV (staff hours,
+// date range (?from=…&to=…, default this week so far; once picked, the
+// strip shows those days) with Download CSV (staff hours,
 // /staff/export) at the top. The title and tabs come from staff/layout.tsx.
 import { can } from "@/lib/permissions";
 import { readGrants } from "@/lib/data/permissions";
@@ -15,7 +16,7 @@ import { branchViewOptions, picksBranch } from "@/lib/branch-view";
 import { parseDateRange, type RawSearchParams } from "@/lib/date-range";
 import { listClockStatus, listDayWork } from "@/lib/data/timeclock";
 import { formatShortDateTime, getShopToday } from "@/lib/date";
-import { clockTimeLabel, formatHoursMins, pickStripDays } from "@/lib/timeclock";
+import { clockTimeLabel, formatHoursMins, pickDayStrip, rangePicked, weekSoFar } from "@/lib/timeclock";
 import DownloadHours from "./_components/DownloadHours";
 import FreshOnShow from "./_components/FreshOnShow";
 import StaffGrid, { type StaffCardData } from "./_components/StaffGrid";
@@ -30,12 +31,17 @@ export default async function StaffPage({ searchParams }: PageProps) {
   const now = new Date();
   const today = getShopToday(now);
   const params = await searchParams;
-  const { day, end } = pickStripDays(params.day, params.end, today);
+  // Download dates (Super Admin, or a role ticked for staff hours). Not
+  // picked yet: this week so far, and the strip shows the week. Picked
+  // (?from / ?to): the strip shows those days.
+  const mayDownload = can(me, await readGrants(), "staffHours");
+  const picked = mayDownload && rangePicked(params.from, params.to);
+  const range = mayDownload ? (picked ? parseDateRange(params, today) : weekSoFar(today)) : null;
+  const strip = pickDayStrip(params.day, params.week, today, picked ? range : null);
+  const day = strip.day;
   const isToday = day === today;
   // No branch on this tablet: cards look-only until one is picked
   const branch = await readTabletBranch();
-  // Download dates (Super Admin, or a role ticked for staff hours); kept when a day is picked on the strip
-  const range = can(me, await readGrants(), "staffHours") ? parseDateRange(params, today) : null;
   const hoursView = range ? await readBranchView(params.branch, me) : null;
   // This branch's people (home branch here, Super Admins, no home branch yet), plus anyone who worked that day / is clocked in
   const shows = (person: StaffMember, worked: boolean) => !branch || worked || worksAt(person, branch.id);
@@ -87,11 +93,12 @@ export default async function StaffPage({ searchParams }: PageProps) {
         <DownloadHours
           {...range}
           today={today}
+          picked={picked}
           branch={String(hoursView.view)}
           branchOptions={picksBranch(me) ? branchViewOptions(hoursView.branches, hoursView.tabletBranchId) : null}
         />
       )}
-      <WeekDayTabs day={day} end={end} today={today} keep={range ?? undefined} />
+      <WeekDayTabs strip={strip} today={today} keep={picked && range ? range : undefined} />
       {!branch && <NoBranchNotice isAdmin={me.role === "admin"} what="Clocking in and out" />}
       <StaffGrid cards={cards} readOnly={!isToday || !branch} />
     </>

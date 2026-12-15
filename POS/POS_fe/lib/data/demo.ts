@@ -86,9 +86,9 @@ async function seedDemo(now: Date): Promise<DemoResult> {
     }
   }
 
-  const { items } = await readItemsFile();
+  const { items, steps } = await readItemsFile();
   for (const l of DEMO_LINKS) {
-    const linked = await saveOptionLink(l.itemId, l.optionId, [{ productId: products[l.product]?.id, pieces: String(l.pieces) }], items);
+    const linked = await saveOptionLink(l.itemId, l.optionId, [{ productId: products[l.product]?.id, pieces: String(l.pieces) }], items, steps);
     if (!linked.ok) return fail(`Link Add-ons ${l.itemId}`, linked.error);
   }
 
