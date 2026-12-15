@@ -38,7 +38,7 @@ export type DashboardStock = {
 export function summarizeDashboard(
   sales: Sale[],
   stock?: DashboardStock,
-  /** Payment Types: one row per method in the list (on or off), with its name now */
+  /** Payment Types: one row per method turned on, plus any turned off that took money in these dates; with its name now */
   methods: readonly PayMethod[] = SEED_METHODS,
 ): DashboardSummary {
   const kept = sales.filter((s) => !s.refund);
@@ -96,21 +96,27 @@ export function summarizeDashboard(
           },
         ]
       : []),
-    { id: "onlineOrdersTotal", label: "Total Online Orders", value: 0, format: "peso", note: "No online store yet" },
-    { id: "onlineOrdersCount", label: "No. of Online Orders", value: 0, format: "count", note: "No online store yet" },
+    // No online-order cards: online orders were dropped (developer, 2026-12-13)
   ];
 
   // Same rule as Net Sales, so the methods add up to the Net Sales card. A
-  // split sale counts each part under its own method.
-  const payments = methods.map(({ id, name }) => ({
-    method: id,
-    name,
-    amount: sum(kept, (s) =>
-      salePayments(s)
-        .filter((p) => p.method === id)
-        .reduce((t, p) => t + p.amount, 0),
-    ),
-  }));
+  // split sale counts each part under its own method. A method turned off
+  // in Settings is left out when it took ₱0 in these dates (e.g. Bank
+  // Transfer); if it did take money it stays, so the rows still add up
+  // (developer, 2026-12-15, decision 0048).
+  const payments = methods
+    .map(({ id, name, off }) => ({
+      method: id,
+      name,
+      off: Boolean(off),
+      amount: sum(kept, (s) =>
+        salePayments(s)
+          .filter((p) => p.method === id)
+          .reduce((t, p) => t + p.amount, 0),
+      ),
+    }))
+    .filter((p) => !p.off || p.amount !== 0)
+    .map(({ method, name, amount }) => ({ method, name, amount }));
 
   return { stats, payments };
 }

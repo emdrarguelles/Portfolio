@@ -7,12 +7,10 @@
 import {
   BadgePercent,
   ChartColumn,
-  Globe,
   List,
   Package,
   PackageX,
   ReceiptText,
-  ShoppingBag,
   TrendingUp,
   Undo2,
   type LucideIcon,
@@ -35,8 +33,6 @@ const LOOK: Record<StatId, { icon: LucideIcon; tone: StatTone }> = {
   profit: { icon: TrendingUp, tone: "royal" },
   refunds: { icon: Undo2, tone: "sky" },
   lowStock: { icon: PackageX, tone: "sky" },
-  onlineOrdersTotal: { icon: Globe, tone: "royal" },
-  onlineOrdersCount: { icon: ShoppingBag, tone: "navy" },
 };
 
 export default async function StatsGrid({ from, to, branch }: { from: string; to: string; branch: BranchView }) {
