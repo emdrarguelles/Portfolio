@@ -18,6 +18,7 @@ import {
 } from "@/lib/cart";
 import { formatPeso } from "@/lib/format";
 import { methodDetail, type PayMethod } from "@/lib/payment-methods";
+import { isTouchScreen, openDialog } from "@/lib/touch-keyboard";
 import styles from "../register.module.css";
 
 /** What the prompt collected, tidied; only the one for this method is set */
@@ -41,7 +42,7 @@ export default function ConfirmPayDialog({ method: payMethod, total, lineCount, 
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   const tidied = isCard ? tidyCardLast4(value) : tidyPaymentRef(value);
@@ -95,7 +96,7 @@ export default function ConfirmPayDialog({ method: payMethod, total, lineCount, 
               maxLength={isCard ? 4 : PAYMENT_REF_MAX + 10}
               autoComplete="off"
               autoCapitalize={isCard ? undefined : "characters"}
-              autoFocus
+              autoFocus={!isTouchScreen()}
               placeholder={isCard ? "e.g. 1234" : "As shown on the payment screen"}
               value={value}
               onChange={(e) => {

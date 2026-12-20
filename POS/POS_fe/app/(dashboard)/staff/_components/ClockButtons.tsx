@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import type { ClockDirection } from "@/lib/timeclock";
 import { clockAction } from "../actions";
 import type { StaffCardData } from "./StaffGrid";
+import { isTouchScreen } from "@/lib/touch-keyboard";
 import styles from "./staff.module.css";
 import { PIN_BOX_MAX } from "@/lib/staff-rules";
 
@@ -72,7 +73,7 @@ export default function ClockButtons({ card, direction, onCancel, onDone }: Cloc
         autoComplete="off"
         maxLength={PIN_BOX_MAX}
         aria-label={`${card.name}'s PIN`}
-        autoFocus
+        autoFocus={!isTouchScreen()}
         value={pin}
         onChange={(e) => {
           setPin(e.target.value.replace(/\D/g, ""));

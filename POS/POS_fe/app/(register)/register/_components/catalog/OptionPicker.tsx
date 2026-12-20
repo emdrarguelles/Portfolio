@@ -12,6 +12,7 @@ import { Minus, Plus } from "lucide-react";
 import type { CatalogItem } from "@/lib/items";
 import { formatPeso } from "@/lib/format";
 import { lineProblem, lineToReplace, QTY_LIMITS, roundMoney, type CartLine } from "@/lib/cart";
+import { openDialog } from "@/lib/touch-keyboard";
 import { newLineId, useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
 import styles from "../register.module.css";
@@ -37,7 +38,7 @@ export default function OptionPicker({ item, line, onClose }: OptionPickerProps)
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   const option = item.options.find((o) => o.id === optionId) ?? item.options[0];

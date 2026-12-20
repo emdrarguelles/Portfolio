@@ -24,6 +24,7 @@ import type { ParkedOrder } from "@/lib/data/parked";
 import type { CartLine as CartLineType } from "@/lib/cart";
 import { formatClaimNo, formatPeso } from "@/lib/format";
 import { payAreaOpenAfter } from "@/lib/pay-area";
+import { isTextBox } from "@/lib/touch-keyboard";
 import type { StaffMember } from "@/lib/staff-rules";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
@@ -169,7 +170,15 @@ function PanelBody({ lastReceiptNo, openParked, tabletBranchId, parkBranchOption
 
       {state.lines.length === 0 ? <EmptyCart /> : <CartList onEditLine={onEditLine} />}
 
-      <div className={styles.payArea} data-open={payOpen ? "true" : "false"}>
+      {/* Typing here keeps the pay area open: the keyboard can make a large
+          screen short enough to fold it, which would hide the box being typed in */}
+      <div
+        className={styles.payArea}
+        data-open={payOpen ? "true" : "false"}
+        onFocusCapture={(e) => {
+          if (isTextBox(e.target as HTMLInputElement)) setPayOpen(true);
+        }}
+      >
         {/* Smaller screens, folded: Total + Pay (hidden on larger screens) */}
         <div className={styles.payFoldBar}>
           <p className={styles.payFoldTotal}>

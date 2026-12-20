@@ -17,6 +17,7 @@ import {
   setLowAtAction,
   useStockAction,
 } from "../actions";
+import { isTouchScreen } from "@/lib/touch-keyboard";
 import styles from "./inventory.module.css";
 
 export type InventoryRow = {
@@ -233,7 +234,7 @@ function RestockForm({ row, branchId, onDone }: FormProps) {
     >
       <label className={styles.field}>
         <span className={styles.label}>Pieces received</span>
-        <input className={styles.input} inputMode="numeric" autoFocus value={amount} disabled={pending} onChange={(e) => setAmount(e.target.value)} />
+        <input className={styles.input} inputMode="numeric" autoFocus={!isTouchScreen()} value={amount} disabled={pending} onChange={(e) => setAmount(e.target.value)} />
       </label>
       <label className={styles.field}>
         <span className={styles.label}>Paid (₱, optional)</span>
@@ -260,7 +261,7 @@ function UseForm({ row, branchId, onDone }: FormProps) {
     >
       <label className={styles.field}>
         <span className={styles.label}>Pieces used or wasted</span>
-        <input className={styles.input} inputMode="numeric" autoFocus value={amount} disabled={pending} onChange={(e) => setAmount(e.target.value)} />
+        <input className={styles.input} inputMode="numeric" autoFocus={!isTouchScreen()} value={amount} disabled={pending} onChange={(e) => setAmount(e.target.value)} />
       </label>
       <label className={`${styles.field} ${styles.fieldWide}`}>
         <span className={styles.label}>Reason</span>
@@ -294,7 +295,7 @@ function CountForm({ row, branchId, onDone }: FormProps) {
     >
       <label className={styles.field}>
         <span className={styles.label}>Pieces on the shelf now</span>
-        <input className={styles.input} inputMode="numeric" autoFocus value={counted} disabled={pending} onChange={(e) => setCounted(e.target.value)} />
+        <input className={styles.input} inputMode="numeric" autoFocus={!isTouchScreen()} value={counted} disabled={pending} onChange={(e) => setCounted(e.target.value)} />
       </label>
       <label className={`${styles.field} ${styles.fieldWide}`}>
         <span className={styles.label}>Note (optional)</span>

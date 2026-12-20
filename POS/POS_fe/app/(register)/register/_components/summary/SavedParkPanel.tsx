@@ -18,6 +18,7 @@ import type { ParkedOrder } from "@/lib/data/parked";
 import { formatDateTime } from "@/lib/date";
 import { formatClaimNo, formatPeso } from "@/lib/format";
 import { matchesParkedSearch } from "@/lib/parked-search";
+import { isTouchScreen } from "@/lib/touch-keyboard";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
 import CancelParkedButton from "../CancelParkedButton";
@@ -97,7 +98,7 @@ export default function SavedParkPanel({ orders, tabletBranchId, branchOptions, 
           aria-label="Search parked orders"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          autoFocus
+          autoFocus={!isTouchScreen()} // tablet: the keyboard opens when the box is tapped
         />
       </div>
 

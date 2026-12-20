@@ -20,6 +20,7 @@
 // so nothing here can be skipped by someone poking at the browser.
 import { useRef, useState, useTransition } from "react";
 import { PIN_BOX_MAX, type StaffRef } from "@/lib/staff-rules";
+import { openDialog } from "@/lib/touch-keyboard";
 import styles from "./ManagerActionButton.module.css";
 
 export type ManagerActionResult = { ok: true } | { ok: false; error: string };
@@ -93,7 +94,7 @@ export default function ManagerActionButton({
     setPin("");
     setError(null);
     onOpen?.();
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }
 
   function confirm() {

@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { switchCashierAction } from "@/app/(auth)/login/actions";
 import { ROLE_LABEL, type StaffMember, PIN_BOX_MAX } from "@/lib/staff-rules";
+import { isTouchScreen, openDialog } from "@/lib/touch-keyboard";
 import styles from "./change-user.module.css";
 
 type Props = {
@@ -30,7 +31,7 @@ export default function ChangeUserDialog({ others, onClose }: Props) {
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   const close = () => dialogRef.current?.close();
@@ -92,7 +93,7 @@ export default function ChangeUserDialog({ others, onClose }: Props) {
               autoComplete="off"
               maxLength={PIN_BOX_MAX}
               aria-label="PIN"
-              autoFocus
+              autoFocus={!isTouchScreen()}
               value={pin}
               onChange={(e) => {
                 setPin(e.target.value.replace(/\D/g, ""));

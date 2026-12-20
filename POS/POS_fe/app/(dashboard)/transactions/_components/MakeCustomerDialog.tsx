@@ -16,6 +16,7 @@ import { checkCustomer, CUSTOMER_FIELD_MAX, type CustomerWithStats } from "@/lib
 import { formatCount, formatPeso } from "@/lib/format";
 import { searchCustomersAction } from "@/app/(register)/register/actions";
 import { linkWalkInsAction } from "../actions";
+import { isTouchScreen, openDialog } from "@/lib/touch-keyboard";
 import styles from "./transactions.module.css";
 
 /** The Walk-in sale(s) to link */
@@ -42,7 +43,7 @@ export default function MakeCustomerDialog({ sales, onDone, onClose }: MakeCusto
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   // Existing customer search, a moment after typing stops
@@ -157,7 +158,7 @@ export default function MakeCustomerDialog({ sales, onDone, onClose }: MakeCusto
               className={styles.dialogInput}
               placeholder="Search name or phone"
               aria-label="Search customers"
-              autoFocus
+              autoFocus={!isTouchScreen()}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -192,7 +193,7 @@ export default function MakeCustomerDialog({ sales, onDone, onClose }: MakeCusto
           </>
         ) : (
           <div className={styles.dialogFields}>
-            {field("name", "Name (required)", { autoFocus: true })}
+            {field("name", "Name (required)", { autoFocus: !isTouchScreen() })}
             {field("phone", "Phone (required)", { type: "tel", inputMode: "tel", placeholder: "e.g. 0917 123 4567" })}
             <div className={styles.dialogField}>
               <span className={styles.dialogLabel}>Location (optional)</span>

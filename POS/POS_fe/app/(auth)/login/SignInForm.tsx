@@ -3,9 +3,10 @@
 // home: managers → Dashboard, cashiers → Staff. Checked on the server
 // (signInAction → checkUsernamePin); a wrong username and a wrong PIN get
 // the same message, and 5 wrong PINs lock that person for 5 minutes.
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { USERNAME_MAX, PIN_BOX_MAX } from "@/lib/staff-rules";
+import { isTouchScreen } from "@/lib/touch-keyboard";
 import { signInAction } from "./actions";
 import styles from "./login.module.css";
 
@@ -15,6 +16,13 @@ export default function SignInForm() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const usernameRef = useRef<HTMLInputElement>(null);
+
+  // Not autoFocus: the server draws this page and can't know it's a tablet,
+  // where the keyboard opens only when a box is tapped
+  useEffect(() => {
+    if (!isTouchScreen()) usernameRef.current?.focus();
+  }, []);
 
   return (
     <form
@@ -45,7 +53,7 @@ export default function SignInForm() {
           autoCorrect="off"
           spellCheck={false}
           maxLength={USERNAME_MAX}
-          autoFocus
+          ref={usernameRef}
           value={username}
           onChange={(e) => {
             setUsername(e.target.value);

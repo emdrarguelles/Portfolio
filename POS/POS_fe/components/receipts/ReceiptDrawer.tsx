@@ -12,6 +12,7 @@ import type { Sale } from "@/lib/data/sales";
 import PrintButton, { SavePdfButton } from "./PrintButton";
 import { useReceiptHeader } from "./ReceiptHeaderProvider";
 import ReceiptView from "./ReceiptView";
+import { openDialog } from "@/lib/touch-keyboard";
 import receiptStyles from "./receipt.module.css";
 import styles from "./ReceiptDrawer.module.css";
 
@@ -25,7 +26,7 @@ export default function ReceiptDrawer({ sale, onClose }: ReceiptDrawerProps) {
   const header = useReceiptHeader();
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   return (

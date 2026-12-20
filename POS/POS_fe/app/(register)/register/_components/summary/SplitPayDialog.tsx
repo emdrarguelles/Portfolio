@@ -21,6 +21,7 @@ import { buildSplit, PAYMENT_REF_MAX, roundMoney } from "@/lib/cart";
 import { formatPeso } from "@/lib/format";
 import { CASH_ID, currentName, methodById, methodDetail, type PayMethod } from "@/lib/payment-methods";
 import type { PaymentMethod } from "@/lib/types";
+import { isTouchScreen, openDialog } from "@/lib/touch-keyboard";
 import styles from "../register.module.css";
 
 export type SplitPartInput = { method: PaymentMethod; amount: string; paymentRef: string; cardLast4: string };
@@ -53,7 +54,7 @@ export default function SplitPayDialog({ total, lineCount, customerName, methods
   const [typedCash, setTypedCash] = useState<string | null>(null);
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   const setPart = (i: number, changes: Partial<SplitPartInput>) =>
@@ -134,7 +135,7 @@ export default function SplitPayDialog({ total, lineCount, customerName, methods
                       inputMode="decimal"
                       aria-label={`Payment ${i + 1} amount`}
                       placeholder="0.00"
-                      autoFocus={i === 0}
+                      autoFocus={i === 0 && !isTouchScreen()}
                       value={part.amount}
                       onChange={(e) => setPart(i, { amount: e.target.value })}
                     />

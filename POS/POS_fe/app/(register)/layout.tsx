@@ -32,7 +32,7 @@ export default async function RegisterLayout({
           </Link>
           <span className={styles.who}>
             <UserRound size={18} aria-hidden="true" />
-            <span>
+            <span className={styles.whoText}>
               <span className={styles.whoName}>{staff.name}</span>
               <span className={styles.whoRole}>{ROLE_LABEL[staff.role]}</span>
             </span>

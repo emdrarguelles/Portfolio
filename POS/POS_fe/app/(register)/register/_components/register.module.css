@@ -181,15 +181,53 @@
   opacity: 0.85;
 }
 
+/* Large monitors (1600px and wider, up to 4K): the tiles and their text grow
+   with the screen instead of becoming many tiny ones. clamp(smallest, share
+   of the screen's width, largest). Touch screens: the blocks below. */
+@media screen and (min-width: 1600px) {
+  .itemGrid {
+    grid-template-columns: repeat(auto-fill, minmax(clamp(170px, 10.5vw, 300px), 1fr));
+  }
+
+  .tile {
+    min-height: clamp(132px, 8.25vw, 230px);
+  }
+
+  .tileIcon {
+    width: clamp(32px, 2vw, 56px);
+    height: clamp(32px, 2vw, 56px);
+  }
+
+  .tileIcon svg {
+    width: 56%;
+    height: 56%;
+  }
+
+  .tileName {
+    font-size: clamp(15px, 0.94vw, 24px);
+  }
+
+  .tilePrice {
+    font-size: clamp(14px, 0.87vw, 22px);
+  }
+
+  .tileMeta {
+    font-size: clamp(12px, 0.75vw, 19px);
+  }
+}
+
 /*
-  Phones and tablet portrait (under 900px wide): square tiles like app
-  icons, as many per row as fit (at least 100px: 3 on most phones, about
-  4 beside the order on a 768px tablet). Icon on top, name centred
-  under it (up to 3 lines, then "…"; the picker shows it in full), price
-  below; "N choices" left out (tapping shows them). Screens only, and
-  900px and wider keep the tiles above.
+  Phones and tablets (decision 0053): small square tiles like app icons,
+  so a header's items fit without scrolling. Under 900px wide, or
+  any touch screen (pointer: coarse): a tablet held sideways is wider than
+  900px but not tall. Laptops keep the tiles above. As many per row as fit
+  (at least 100px: 3 on most phones, about 4 beside the order on a 768px
+  tablet). Small icon on top, name centred under it (up to 3 lines, 2 when
+  the price is a range and takes two lines itself, then "…"; the picker
+  shows it in full), price below; "N choices" left out
+  (tapping shows them). Screens only.
 */
-@media screen and (max-width: 899px) {
+@media screen and (max-width: 899px), screen and (pointer: coarse) {
   .itemGrid {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 8px;
@@ -197,15 +235,12 @@
   }
 
   .tile {
-    aspect-ratio: 1 / 1;
-    /* Square, but a tile with a long name and a price range may grow a
-       little rather than cut its text off (overflow: hidden would
-       otherwise squeeze it) */
-    min-height: min-content;
+    aspect-ratio: 1 / 1; /* always square: the text is sized to fit the smallest one (100px) */
+    min-height: 0;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 8px 6px;
+    gap: 2px;
+    padding: 6px 4px;
     text-align: center;
   }
 
@@ -217,34 +252,69 @@
   }
 
   .tileIcon {
-    width: 32px;
-    height: 32px;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
     margin-bottom: 2px;
+    border-radius: 6px;
   }
 
   .tileIcon svg {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
   }
 
   .tileName {
+    flex-shrink: 0; /* never squeezed: that cut long names off mid-line */
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     line-clamp: 3;
     overflow: hidden;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.2;
     overflow-wrap: anywhere;
   }
 
+  .tileRange .tileName {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
   .tilePrice {
+    flex-shrink: 0;
     font-size: 12px;
     line-height: 1.2;
   }
 
   .tileMeta {
     display: none;
+  }
+}
+
+/* Tablet held sideways and larger touch screens: the same squares, growing
+   with the screen (112px at 1280px wide, 224px at 2560px) */
+@media screen and (min-width: 900px) and (pointer: coarse) {
+  .itemGrid {
+    grid-template-columns: repeat(auto-fill, minmax(clamp(112px, 8.75vw, 280px), 1fr));
+  }
+
+  .tileIcon {
+    width: clamp(22px, 1.75vw, 56px);
+    height: clamp(22px, 1.75vw, 56px);
+  }
+
+  .tileIcon svg {
+    width: 70%;
+    height: 70%;
+  }
+
+  .tileName {
+    font-size: clamp(13px, 1vw, 24px);
+  }
+
+  .tilePrice {
+    font-size: clamp(12px, 0.9vw, 22px);
   }
 }
 
@@ -287,6 +357,7 @@
 .dialog {
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - var(--keyboard-cover, 0px)); /* above the tablet's keyboard */
   padding: 0;
   border: 0;
   border-radius: var(--radius);
@@ -585,7 +656,7 @@
 }
 
 /* "< Back" (to the items): one panel at a time (phones, under 600px).
-   Filled navy so it reads as a button to tap. */
+   Filled, in the same blue as the Counter bar it comes back from. */
 @media screen and (max-width: 599px) {
   .backToItems {
     display: inline-flex;
@@ -596,7 +667,7 @@
     padding: 0 14px 0 8px;
     border: 0;
     border-radius: 10px;
-    background: var(--brand-navy);
+    background: var(--brand-royal);
     color: var(--white);
     font-size: 15px;
     font-weight: 700;
