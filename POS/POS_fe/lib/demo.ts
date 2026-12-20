@@ -5,7 +5,8 @@
 // Demo mode is ON only when the server has DEMO_MODE=1 (set on Railway).
 // The shop's own copy never has it, so the banner, the seed and "Reset demo
 // data" can never touch real data. Everything below is invented: no real
-// staff, customers, sales, addresses or TIN.
+// staff, customers, sales, addresses or TIN. The made-up sales and the rest
+// of the test data: lib/demo-history.ts.
 import { pinProblem } from "./staff-rules";
 
 /** Demo mode on? (`env` = process.env on the server) */
@@ -24,6 +25,9 @@ export function demoPin(env: Record<string, string | undefined>): { ok: true; pi
   const problem = pinProblem(pin);
   return problem ? { ok: false, error: `DEMO_PIN: ${problem}` } : { ok: true, pin };
 }
+
+/** Reset demo data: with two months of made-up days, or only the sample setup */
+export type DemoStartWith = "testData" | "empty";
 
 /** Who the seed says made its changes (in History lines) */
 export const DEMO_SETUP = { id: "demo-setup", name: "Demo setup" };

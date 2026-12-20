@@ -703,3 +703,38 @@
     }
   }
 }
+
+/* Two choices side by side, each with a line under it (Settings → Demo) */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.choices label {
+  display: flex;
+  flex: 1 1 220px;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 320px;
+  cursor: pointer;
+}
+
+.choices input {
+  margin-top: 4px;
+}
+
+.choices small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
