@@ -5,13 +5,13 @@
 // A customer can be linked to an order at the Register; the sale (and a
 // parked order) keeps a copy of who it was (CustomerRef). Orders and Total
 // spent are worked out from the linked sales, refunded ones left out.
-import { phoneProblem } from "./cart";
+import { customerPhoneProblem } from "./cart";
 import type { StaffRef } from "./staff-rules";
 
 export type Customer = {
   id: string;
   name: string;
-  /** "" = none. When set, unique (compared by digits only) */
+  /** Required and unique (compared by digits only); "" only on customers saved before decision 0050 */
   phone: string;
   location: string;
   email: string;
@@ -92,8 +92,10 @@ export const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
 // Simple on purpose: something@something.something, no spaces
 export const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Checks a new customer's fields; returns clean values or the first problem. */
-export function checkCustomer(input: CustomerInput): { ok: true; fields: CustomerFields } | { ok: false; error: string } {
+/** Checks a customer's fields (name and phone required); returns clean values or the first problem and its field. */
+export function checkCustomer(
+  input: CustomerInput,
+): { ok: true; fields: CustomerFields } | { ok: false; error: string; field: keyof CustomerFields } {
   const fields: CustomerFields = {
     name: tidy(input.name),
     phone: tidy(input.phone),
@@ -102,16 +104,15 @@ export function checkCustomer(input: CustomerInput): { ok: true; fields: Custome
     notes: tidy(input.notes),
   };
   const max = CUSTOMER_FIELD_MAX;
-  if (fields.name.length < CUSTOMER_NAME_MIN) return { ok: false, error: "Enter the customer's name." };
-  if (fields.name.length > max.name) return { ok: false, error: `Keep the name under ${max.name} characters.` };
-  const badPhone =
-    fields.phone.length > max.phone ? "Enter a valid phone number, like 0917 123 4567, or leave it empty." : phoneProblem(fields.phone);
-  if (badPhone) return { ok: false, error: badPhone };
-  if (fields.location.length > max.location) return { ok: false, error: `Keep the location under ${max.location} characters.` };
+  if (fields.name.length < CUSTOMER_NAME_MIN) return { ok: false, field: "name", error: "Enter the customer's name." };
+  if (fields.name.length > max.name) return { ok: false, field: "name", error: `Keep the name under ${max.name} characters.` };
+  const badPhone = customerPhoneProblem(fields.phone);
+  if (badPhone) return { ok: false, field: "phone", error: badPhone };
+  if (fields.location.length > max.location) return { ok: false, field: "location", error: `Keep the location under ${max.location} characters.` };
   if (fields.email && (fields.email.length > max.email || !EMAIL_SHAPE.test(fields.email))) {
-    return { ok: false, error: "Enter a valid email, like name@example.com, or leave it empty." };
+    return { ok: false, field: "email", error: "Enter a valid email, like name@example.com, or leave it empty." };
   }
-  if (fields.notes.length > max.notes) return { ok: false, error: `Keep the notes under ${max.notes} characters.` };
+  if (fields.notes.length > max.notes) return { ok: false, field: "notes", error: `Keep the notes under ${max.notes} characters.` };
   return { ok: true, fields };
 }
 

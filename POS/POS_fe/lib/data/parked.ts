@@ -38,7 +38,7 @@ export type ParkedOrder = Totals & {
   parkedBy?: StaffRef;
   /** The customer linked at the Register, if any (a copy of who it was then) */
   linkedCustomer?: CustomerRef;
-  /** Parked as Walk-in (no saved customer) */
+  /** Parked as Walk-in (no saved customer): `customer` has their name and phone */
   walkIn?: boolean;
   paid?: { at: string; receiptNo: number };
   cancelled?: ParkedCancel;

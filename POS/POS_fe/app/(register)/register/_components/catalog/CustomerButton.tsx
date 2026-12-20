@@ -4,7 +4,8 @@
 //   none picked → two icons: Add customer (person +) and Walk-in (feet).
 //                 Their names show when hovered or focused. Once items are
 //                 in the order they're highlighted, as a reminder.
-//   picked      → a chip with the name (or "Walk-in"): tap it to change,
+//                 Walk-in asks for a name and phone (WalkInPanel).
+//   picked      → a chip with the name (feet icon = walk-in): tap it to change,
 //                 × to remove. A long name is cut ("Ana Maria…"); hovering
 //                 shows name and location on two lines, up to 24 characters
 //                 each (e.g. "Ana Maria Dela Cruz" / "T1 14C").
@@ -13,7 +14,7 @@
 // the sale.
 import { Footprints, UserPlus, UserRound, X } from "lucide-react";
 import HoverTip from "@/components/ui/HoverTip";
-import { isWalkIn, WALK_IN } from "@/lib/cart";
+import { isWalkIn, orderCustomerName } from "@/lib/cart";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
 import styles from "../register.module.css";
@@ -44,8 +45,8 @@ export default function CustomerButton() {
           <button
             type="button"
             className={cls}
-            aria-label="Walk-in (no customer details)"
-            onClick={() => dispatch({ type: "setCustomer", customer: WALK_IN })}
+            aria-label="Walk-in (name and phone)"
+            onClick={() => show({ name: "walkIn" })}
           >
             <Footprints size={18} aria-hidden="true" />
           </button>
@@ -55,16 +56,17 @@ export default function CustomerButton() {
   }
 
   const walkIn = isWalkIn(customer);
-  const label = walkIn ? "Walk-in" : customer.name;
-  const tip = walkIn ? "Change customer" : [short(customer.name), customer.location ? short(customer.location) : ""].filter(Boolean).join("\n");
+  const label = customer.name || "Walk-in";
+  const spoken = walkIn ? orderCustomerName(customer) : [customer.name, customer.location].filter(Boolean).join(", ");
+  const tip = [short(label), walkIn ? (customer.name ? "Walk-in" : "") : short(customer.location ?? "")].filter(Boolean).join("\n");
   return (
     <div className={styles.customerChip}>
       <HoverTip tip={tip} className={styles.customerChipTip}>
         <button
           type="button"
           className={styles.customerChipName}
-          aria-label={`Customer: ${label}${!walkIn && customer.location ? `, ${customer.location}` : ""}. Change customer`}
-          onClick={() => show({ name: "customer" })}
+          aria-label={`Customer: ${spoken}. Change customer`}
+          onClick={() => show({ name: walkIn ? "walkIn" : "customer" })}
         >
           {walkIn ? <Footprints size={14} aria-hidden="true" /> : <UserRound size={14} aria-hidden="true" />}
           <span className={styles.customerChipText}>{label}</span>

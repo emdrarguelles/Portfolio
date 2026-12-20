@@ -25,7 +25,7 @@ export type TransactionFilters = {
   staff: string;
   /** Matches item or option names, any case */
   item: string;
-  /** Matches the sale's notes or its customer's name, any case */
+  /** Matches the sale's notes, its customer's name or its walk-in's name, any case */
   notes: string;
   page: number;
   size: number;
@@ -94,12 +94,13 @@ export function filterSales(sales: Sale[], f: TransactionFilters): Sale[] {
           (line) => line.name.toLowerCase().includes(item) || line.optionLabel.toLowerCase().includes(item),
         ),
     )
-    // Notes box: what was typed in Notes, or the linked customer's name
+    // Notes box: what was typed in Notes, the linked customer's name, or the walk-in's name
     .filter(
       (sale) =>
         !notes ||
         saleNotes(sale).toLowerCase().includes(notes) ||
-        (sale.customer?.name ?? "").toLowerCase().includes(notes),
+        (sale.customer?.name ?? "").toLowerCase().includes(notes) ||
+        (sale.walkInContact?.name ?? "").toLowerCase().includes(notes),
     )
     .sort((a, b) => b.receiptNo - a.receiptNo);
 }

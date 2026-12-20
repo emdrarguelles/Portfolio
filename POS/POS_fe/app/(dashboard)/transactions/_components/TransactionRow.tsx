@@ -5,7 +5,7 @@
 // Client Component can hold that state, so the row is client.
 //
 // Expanded, the CUSTOMER comes first (above the order lines):
-//   "Customer: Walk-in  [Make customer]"            (managers, Walk-in sale)
+//   "Customer: Ana (Walk-in) · 0917…  [Make customer]"  (managers, Walk-in sale)
 //   "Customer: Bianca Cruz · 0917…  First sold to Walk-in; linked … [Unlink]"
 // then the notes, then the lines and the side column (receipt, cashier,
 // payment, parked info, refund). Make customer links THIS sale to an
@@ -77,7 +77,16 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
         <td className={styles.cReceipt}>{sale.receiptNo}</td>
         <td className={styles.cDate}>{formatDateTime(sale.createdAt)}</td>
         <td className={`${styles.ellipsis} ${styles.cLine}`} data-label="Customer">
-          {sale.customer ? sale.customer.name : sale.walkIn ? <span className={styles.muted}>Walk-in</span> : "—"}
+          {sale.customer ? (
+            sale.customer.name
+          ) : sale.walkIn ? (
+            <>
+              {sale.walkInContact && `${sale.walkInContact.name} `}
+              <span className={styles.muted}>{sale.walkInContact ? "(Walk-in)" : "Walk-in"}</span>
+            </>
+          ) : (
+            "—"
+          )}
         </td>
         <td className={styles.cLine} data-label="Items">
           {sale.lines.length}
@@ -116,6 +125,7 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
                   {sale.walkIn && (
                     <span className={styles.muted}>
                       First sold to Walk-in
+                      {sale.walkInContact && ` (${sale.walkInContact.name} · ${sale.walkInContact.phone})`}
                       {lastLink?.action === "linked" && `; linked ${formatDateTime(lastLink.at)} by ${lastLink.by.name}`}
                     </span>
                   )}
@@ -127,7 +137,10 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
                 </>
               ) : sale.walkIn ? (
                 <>
-                  <strong>Customer: Walk-in</strong>
+                  <span>
+                    <strong>Customer: {sale.walkInContact ? `${sale.walkInContact.name} (Walk-in)` : "Walk-in"}</strong>
+                    {sale.walkInContact && ` · ${sale.walkInContact.phone}`}
+                  </span>
                   {canLink && (
                     <button
                       type="button"
@@ -217,7 +230,7 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
 
             {making && (
               <MakeCustomerDialog
-                sales={[{ receiptNo: sale.receiptNo, total: sale.total, notes }]}
+                sales={[{ receiptNo: sale.receiptNo, total: sale.total, notes, contact: sale.walkInContact }]}
                 onDone={(text) => setMessage({ ok: true, text })}
                 onClose={() => setMaking(false)}
               />

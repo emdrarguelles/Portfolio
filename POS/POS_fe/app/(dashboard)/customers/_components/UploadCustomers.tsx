@@ -2,8 +2,8 @@
 // UploadCustomers (client): Customers → Upload file (Super Admin; decision
 // 0047). Pick a CSV (utak's customer export), see every row before saving:
 // New and Already here (same phone: their empty email / notes filled,
-// Before this POS set) ticked; Maybe already here (same name and location,
-// no phone) unticked; Can't be added shows why. "SampleName T1 2C" comes in
+// Before this POS set) ticked; Can't be added shows why (e.g. no phone
+// number, decision 0050). "SampleName T1 2C" comes in
 // as name SampleName, location T1 2C. One "Tick all" box at the top left
 // of the list: ticks every row that can be added; unticking it clears all
 // (shows a dash when only some are ticked). Save is all or nothing; the server
@@ -12,7 +12,6 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   CUSTOMER_IMPORT_MAX_BYTES,
   customerCanTick,
-  customerTickedByDefault,
   previewCustomerImport,
   toSend,
   type CustomerImportRow,
@@ -24,7 +23,6 @@ import styles from "./customers.module.css";
 const STATUS_LABEL: Record<CustomerImportRow["status"], string> = {
   new: "New",
   update: "Already here",
-  maybe: "Maybe already here",
   problem: "Can't be added",
 };
 
@@ -57,7 +55,7 @@ export default function UploadCustomers({
     const text = await f.text();
     setFile({ name: f.name, text });
     const p = previewCustomerImport(text, known);
-    if (p.ok) setTicked(new Set(p.rows.filter(customerTickedByDefault).map((r) => r.line)));
+    if (p.ok) setTicked(new Set(p.rows.filter(customerCanTick).map((r) => r.line)));
   };
 
   const chosen = rows.filter((r) => ticked.has(r.line) && customerCanTick(r));
@@ -87,7 +85,7 @@ export default function UploadCustomers({
         <input type="file" accept=".csv,text/csv" onChange={(e) => void pick(e.target.files?.[0])} />
       </label>
       <p className={styles.uploadHint}>
-        Columns read: Customer (needed), Phone Number, Email Address, Note, Transactions, Total Amount Purchase. A tower and
+        Columns read: Customer and Phone Number (both needed), Email Address, Note, Transactions, Total Amount Purchase. A tower and
         unit at the end of the name (e.g. SampleName T1 2C) becomes the Location. Transactions and Total Amount Purchase
         become Before this POS. Nothing is saved until you press Save.
       </p>
@@ -107,7 +105,7 @@ export default function UploadCustomers({
         <>
           <p className={styles.uploadHint}>
             {rows.length} row{rows.length === 1 ? "" : "s"}: {count("new")} new · {count("update")} already here ·{" "}
-            {count("maybe")} maybe already here · {count("problem")} can&apos;t be added · <strong>{chosen.length} ticked</strong>
+            {count("problem")} can&apos;t be added · <strong>{chosen.length} ticked</strong>
           </p>
           <label className={`${styles.uploadTick} ${styles.uploadTickAll}`}>
             <input
@@ -150,7 +148,6 @@ export default function UploadCustomers({
                   {r.prior ? ` · Before this POS: ${r.prior.orders} orders, ${formatPeso(r.prior.spent)}` : ""} ·{" "}
                   <strong>{STATUS_LABEL[r.status]}</strong>
                   {r.status === "update" && r.matchName ? `: updates ${r.matchName} (empty email / notes, Before this POS)` : ""}
-                  {r.status === "maybe" && r.matchName ? `: ${r.matchName} has the same name and location, no phone` : ""}
                   {r.problem ? `: ${r.problem}` : ""}
                 </p>
               </li>

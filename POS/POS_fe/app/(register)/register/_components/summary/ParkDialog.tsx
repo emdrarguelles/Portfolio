@@ -1,6 +1,7 @@
 "use client";
-// ParkDialog (client): asks for the customer's name (required), phone
-// number and notes (both optional), then saves the order unpaid and shows
+// ParkDialog (client): asks for the customer's name and phone number (both
+// required, filled in from the order's customer or walk-in) and notes
+// (optional), then saves the order unpaid and shows
 // (Notes here are the order notes: the same field as the Notes box in the
 // pay area, so what's typed in one shows in the other.)
 // its claim slip in the Register's right panel. On an already parked order
@@ -8,28 +9,32 @@
 // The same checks run again on the server (buildCustomer in lib/cart.ts).
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
+  buildCustomer,
   CUSTOMER_NAME_MAX,
-  CUSTOMER_NAME_MIN,
   CUSTOMER_NOTES_MAX,
   CUSTOMER_PHONE_MAX,
   customerRefOf,
-  isWalkIn,
-  phoneProblem,
+  walkInContactOf,
 } from "@/lib/cart";
 import { formatClaimNo } from "@/lib/format";
 import { parkOrderAction } from "../../actions";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
+import FormField, { focusField } from "./FormField";
 import styles from "../register.module.css";
 
 export default function ParkDialog({ onClose }: { onClose: () => void }) {
   const { show } = useRegisterView();
   const { state, dispatch } = useCart();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  // A new park fills in from the linked customer (Customer button), if any
+  const formRef = useRef<HTMLFormElement>(null);
+  // Fills in from the order: a walk-in's name and phone, or what it was
+  // parked with, or the linked customer (|| : an old parked order may have no phone)
   const linked = customerRefOf(state.customer);
-  const [name, setName] = useState(state.parked?.name ?? linked?.name ?? "");
-  const [phone, setPhone] = useState(state.parked?.phone ?? linked?.phone ?? "");
+  const walkIn = walkInContactOf(state.customer);
+  const [name, setName] = useState(walkIn?.name || state.parked?.name || linked?.name || "");
+  const [phone, setPhone] = useState(walkIn?.phone || state.parked?.phone || linked?.phone || "");
+  const [problem, setProblem] = useState<{ field: string; error: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -38,13 +43,10 @@ export default function ParkDialog({ onClose }: { onClose: () => void }) {
   }, []);
 
   function save() {
-    if (name.trim().length < CUSTOMER_NAME_MIN) {
-      setError("Enter the customer's name.");
-      return;
-    }
-    const badPhone = phoneProblem(phone.trim());
-    if (badPhone) {
-      setError(badPhone);
+    const checked = buildCustomer({ name, phone, notes: state.notes });
+    if (!checked.ok) {
+      setProblem(checked);
+      focusField(formRef.current, checked.field);
       return;
     }
     startTransition(async () => {
@@ -53,7 +55,7 @@ export default function ParkDialog({ onClose }: { onClose: () => void }) {
         discount: state.discount,
         customer: { name, phone, notes: state.notes },
         customerId: linked?.id,
-        walkIn: isWalkIn(state.customer),
+        walkIn: walkIn ? { name, phone } : null, // as corrected here
         claimNo: state.parked?.claimNo,
       });
       if (!result.ok) {
@@ -71,6 +73,8 @@ export default function ParkDialog({ onClose }: { onClose: () => void }) {
   return (
     <dialog ref={dialogRef} className={styles.dialog} onClose={onClose} aria-labelledby="park-title">
       <form
+        ref={formRef}
+        noValidate
         className={styles.dialogBody}
         onSubmit={(e) => {
           e.preventDefault();
@@ -84,37 +88,33 @@ export default function ParkDialog({ onClose }: { onClose: () => void }) {
           The order is saved unpaid with a claim number. Find it later under Saved Park and take payment then.
         </p>
 
-        <label>
-          <span className={styles.fieldLabel}>Customer name</span>
-          <input
-            className={styles.amountInput}
-            style={{ width: "100%" }}
-            maxLength={CUSTOMER_NAME_MAX}
-            autoComplete="off"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              setError(null);
-            }}
-          />
-        </label>
-        <label>
-          <span className={styles.fieldLabel}>Phone (optional)</span>
-          <input
-            type="tel"
-            className={styles.amountInput}
-            style={{ width: "100%" }}
-            inputMode="tel"
-            maxLength={CUSTOMER_PHONE_MAX}
-            autoComplete="off"
-            placeholder="e.g. 0917 123 4567"
-            value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value);
-              setError(null);
-            }}
-          />
-        </label>
+        <FormField
+          name="name"
+          label="Customer name (required)"
+          maxLength={CUSTOMER_NAME_MAX}
+          value={name}
+          error={problem?.field === "name" ? problem.error : null}
+          onChange={(value) => {
+            setName(value);
+            setProblem(null);
+            setError(null);
+          }}
+        />
+        <FormField
+          name="phone"
+          label="Phone (required)"
+          type="tel"
+          inputMode="tel"
+          placeholder="e.g. 0917 123 4567"
+          maxLength={CUSTOMER_PHONE_MAX}
+          value={phone}
+          error={problem?.field === "phone" ? problem.error : null}
+          onChange={(value) => {
+            setPhone(value);
+            setProblem(null);
+            setError(null);
+          }}
+        />
         <label>
           <span className={styles.fieldLabel}>Notes (optional)</span>
           <textarea

@@ -43,7 +43,8 @@ export default function ReceiptView({ sale, header }: { sale: Sale; header: Rece
             {sale.walkIn && " (first sold to Walk-in)"}
           </p>
         ) : (
-          sale.walkIn && <p>Customer: Walk-in</p>
+          // Name only: the phone number stays off the printed receipt
+          sale.walkIn && <p>Customer: {sale.walkInContact ? `${sale.walkInContact.name} (Walk-in)` : "Walk-in"}</p>
         )}
         {notes && <p>Notes: {notes}</p>}
         {sale.parked && (

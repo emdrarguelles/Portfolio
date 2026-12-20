@@ -19,6 +19,8 @@ export type PanelView =
   | { name: "saved" }
   /** Customer button: search, pick or add a customer for this order */
   | { name: "customer" }
+  /** Walk-in button: the walk-in's name and phone for this order */
+  | { name: "walkIn" }
   /** `back` = where the slip's back button goes: a new order, or Saved Park */
   | { name: "slip"; slip: Slip; back: "order" | "saved" };
 
