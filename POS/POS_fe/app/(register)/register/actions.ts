@@ -19,7 +19,7 @@
 //
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
-import { buildCustomer, buildOrder, buildSale, CUSTOMER_REQUIRED, toPositiveInt } from "@/lib/cart";
+import { buildCustomer, buildOrder, buildSale, buildWalkIn, CUSTOMER_REQUIRED, toPositiveInt, type WalkInContact } from "@/lib/cart";
 import { cancelParked, parkOrder, type ParkedFail, type ParkedOrder } from "@/lib/data/parked";
 import { getSale, payParkedOrder, saveSale, type Sale } from "@/lib/data/sales";
 import { branchForAction } from "@/lib/data/branches";
@@ -30,8 +30,8 @@ import { SIGNED_OUT_ERROR, staffForAction } from "@/lib/auth";
 import { listActiveStaff } from "@/lib/data/staff";
 import { readSellableCatalog } from "@/lib/data/items";
 import { readPaymentMethods } from "@/lib/data/payment-methods";
-import { addCustomer, getCustomer, searchCustomers } from "@/lib/data/customers";
-import { customerRef, type Customer, type CustomerRef, type CustomerWithStats } from "@/lib/customers";
+import { addCustomer, addMissingPhone, getCustomer, searchCustomers } from "@/lib/data/customers";
+import { customerRef, type Customer, type CustomerFields, type CustomerRef, type CustomerWithStats } from "@/lib/customers";
 import { formatClaimNo } from "@/lib/format";
 import { otherBranchMessage } from "@/lib/parked-claims";
 
@@ -39,12 +39,16 @@ const activeStaffNames = async () => (await listActiveStaff()).map((s) => s.name
 
 const CUSTOMER_GONE = "That customer was not found. Pick them again with the Customer button, or remove them.";
 
-type OrderWho = { ok: true; customer?: CustomerRef; walkIn?: true } | { ok: false; error: string };
+type OrderWho =
+  | { ok: true; customer: CustomerRef; walkIn?: undefined }
+  | { ok: true; customer?: undefined; walkIn: WalkInContact }
+  | { ok: false; error: string };
 
 /**
- * Who the order is for: REQUIRED on every sale and parked order. Either a
- * saved customer (only the id comes from the browser; name and phone are
- * read from the saved customer) or Walk-in (`walkIn: true`).
+ * Who the order is for, with a phone number: REQUIRED on every sale and
+ * parked order (decision 0050). Either a saved customer (only the id comes
+ * from the browser; name and phone are read from the saved customer) or a
+ * walk-in (`walkIn`: the name and phone typed at the Register).
  */
 async function orderWho(input: unknown): Promise<OrderWho> {
   const raw = input as { customerId?: unknown; walkIn?: unknown };
@@ -52,9 +56,15 @@ async function orderWho(input: unknown): Promise<OrderWho> {
   if (id !== undefined && id !== null && id !== "") {
     const customer = await getCustomer(id);
     if (!customer) return { ok: false, error: CUSTOMER_GONE };
+    if (!customer.phone) {
+      return { ok: false, error: `${customer.name} has no phone number yet. Tap their name beside Order and add it.` };
+    }
     return { ok: true, customer: customerRef(customer) };
   }
-  if (raw.walkIn === true) return { ok: true, walkIn: true };
+  if (raw.walkIn) {
+    const checked = buildWalkIn(raw.walkIn);
+    return checked.ok ? { ok: true, walkIn: checked.contact } : { ok: false, error: `Walk-in: ${checked.error}` };
+  }
   return { ok: false, error: CUSTOMER_REQUIRED };
 }
 
@@ -109,7 +119,7 @@ export async function checkout(input: unknown): Promise<CheckoutResult> {
     branchId: branch.id,
     branchName: branch.name,
     cashier: { id: cashier.id, name: cashier.name },
-    ...(who.customer ? { customer: who.customer } : { walkIn: true }),
+    ...(who.customer ? { customer: who.customer } : { walkIn: true, walkInContact: who.walkIn }),
   };
   const rawClaim = (input as { claimNo?: unknown }).claimNo;
 
@@ -159,7 +169,7 @@ export async function parkOrderAction(input: unknown): Promise<ParkActionResult>
         branchName: branch.name,
         parkedBy: { id: cashier.id, name: cashier.name },
         linkedCustomer: who.customer,
-        walkIn: who.walkIn,
+        walkIn: who.walkIn ? true : undefined, // their name and phone are in `customer` above
       },
       new Date().toISOString(),
       claimNo,
@@ -219,13 +229,27 @@ export async function getReceiptAction(receiptNo: unknown): Promise<ReceiptLooku
 }
 
 export type CustomerSearchResult = { ok: true; customers: CustomerWithStats[] } | { ok: false; error: string };
-export type AddCustomerActionResult = { ok: true; customer: Customer } | { ok: false; error: string };
+export type AddCustomerActionResult =
+  | { ok: true; customer: Customer }
+  | { ok: false; error: string; field?: keyof CustomerFields };
 
 /** Customer button: search by name or phone (empty = most recently added). Read-only. */
 export async function searchCustomersAction(query: unknown): Promise<CustomerSearchResult> {
   if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
   const q = typeof query === "string" ? query.slice(0, 60) : "";
   return { ok: true, customers: await searchCustomers(q) };
+}
+
+/**
+ * Customer panel: a customer saved without a phone number gets one before
+ * the order. Anyone signed in; it only fills an empty phone.
+ */
+export async function addMissingPhoneAction(customerId: unknown, phone: unknown): Promise<AddCustomerActionResult> {
+  const me = await staffForAction();
+  if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
+  const result = await addMissingPhone(customerId, phone, { id: me.id, name: me.name });
+  if (result.ok) revalidatePath("/customers");
+  return result;
 }
 
 /** Customer button → New customer. Cashiers and managers can add. */

@@ -5,17 +5,20 @@
 // lib/demo.ts, through the normal stores, so every file has the right
 // shape: branches, Business Details, staff (all with DEMO_PIN), products
 // with stock and Low at, Link Add-ons. Items and Register headers come from
-// the sample catalog on their own (lib/items-seed.ts). Runs when the server
-// starts (instrumentation.ts).
+// the sample catalog on their own (lib/items-seed.ts). Then about two months
+// of test data on top (./demo-history.ts, decision 0060), so the shop "opened"
+// on its first day; Reset can leave that part out ("empty"). Runs when the server starts (instrumentation.ts).
 //
 // Reset (Settings → Demo, Super Admin): deletes every data file of the demo,
 // then seeds again. Everyone is signed out (sessions are a data file too).
 // Each store call queues itself (runExclusive), so none is nested.
 import { readdir, unlink } from "node:fs/promises";
 import path from "node:path";
-import { DEMO_BRANCHES, DEMO_BUSINESS, DEMO_LINKS, DEMO_PRODUCTS, DEMO_SETUP, DEMO_STAFF, demoPin, isDemoEnv } from "@/lib/demo";
+import { DEMO_BRANCHES, DEMO_BUSINESS, DEMO_LINKS, DEMO_PRODUCTS, DEMO_SETUP, DEMO_STAFF, demoPin, isDemoEnv, type DemoStartWith } from "@/lib/demo";
+import { shopTime } from "@/lib/demo-history";
 import { saveBranches } from "./branches";
 import { saveBusinessDetails } from "./company";
+import { demoStart, seedDemoHistory } from "./demo-history";
 import { addProduct, readInventory, recordStock, saveOptionLink, setLowAt } from "./inventory";
 import { readItemsFile } from "./items";
 import { addStaff, createFirstManager, hasAnyStaff } from "./staff";
@@ -31,11 +34,11 @@ const NOT_DEMO: DemoResult = { ok: false, error: "This is not the demo site." };
 export async function seedDemoIfEmpty(now: Date = new Date()): Promise<DemoResult> {
   if (!isDemo()) return NOT_DEMO;
   if (await hasAnyStaff()) return { ok: true, message: "Demo already set up." };
-  return seedDemo(now);
+  return seedDemo("testData", now);
 }
 
 /** Deletes every demo data file, then seeds again */
-export async function resetDemo(now: Date = new Date()): Promise<DemoResult> {
+export async function resetDemo(startWith: DemoStartWith, now: Date = new Date()): Promise<DemoResult> {
   if (!isDemo()) return NOT_DEMO;
   // Check the PIN first, so a bad DEMO_PIN never leaves an empty demo
   const pin = demoPin(process.env);
@@ -44,23 +47,25 @@ export async function resetDemo(now: Date = new Date()): Promise<DemoResult> {
     const names = await readdir(DATA_DIR).catch(() => [] as string[]);
     await Promise.all(names.filter((n) => n.endsWith(".json")).map((n) => unlink(path.join(DATA_DIR, n))));
   });
-  return seedDemo(now);
+  return seedDemo(startWith, now);
 }
 
-async function seedDemo(now: Date): Promise<DemoResult> {
+async function seedDemo(startWith: DemoStartWith, now: Date): Promise<DemoResult> {
   const pin = demoPin(process.env);
   if (!pin.ok) return pin;
-  const at = now.toISOString();
+  // With test data: set up early on its first day
+  const at = startWith === "testData" ? shopTime(await demoStart(now), 6 * 60) : now.toISOString();
+  const opened = new Date(at);
   const fail = (what: string, error: string): DemoResult => ({ ok: false, error: `Demo seed, ${what}: ${error}` });
 
   const branches = await saveBranches(
     DEMO_BRANCHES.map((b) => ({ id: b.id, name: b.name, address: b.address.join("\n"), hidden: false })),
     DEMO_SETUP,
-    now,
+    opened,
   );
   if (!branches.ok) return fail("branches", branches.error);
 
-  const business = await saveBusinessDetails(DEMO_BUSINESS, DEMO_SETUP, now);
+  const business = await saveBusinessDetails(DEMO_BUSINESS, DEMO_SETUP, opened);
   if (!business.ok) return fail("Business Details", business.error);
 
   for (const [i, s] of DEMO_STAFF.entries()) {
@@ -79,7 +84,7 @@ async function seedDemo(now: Date): Promise<DemoResult> {
   for (const [i, p] of DEMO_PRODUCTS.entries()) {
     const id = products[i]?.id;
     for (const b of DEMO_BRANCHES) {
-      const counted = await recordStock({ kind: "count", productId: id, pieces: p.stock[b.id] ?? 0, reason: "Demo starting stock" }, b, DEMO_SETUP, now);
+      const counted = await recordStock({ kind: "count", productId: id, pieces: p.stock[b.id] ?? 0, reason: "Demo starting stock" }, b, DEMO_SETUP, opened);
       if (!counted.ok) return fail(`${p.name} stock`, counted.error);
       const low = await setLowAt(id, b, p.lowAt[b.id] ?? 0);
       if (!low.ok) return fail(`${p.name} Low at`, low.error);
@@ -92,8 +97,16 @@ async function seedDemo(now: Date): Promise<DemoResult> {
     if (!linked.ok) return fail(`Link Add-ons ${l.itemId}`, linked.error);
   }
 
+  let history = "no test data";
+  try {
+    if (startWith === "testData") history = await seedDemoHistory(now);
+  } catch (error) {
+    console.error("Demo seed: the test data stopped halfway", error);
+    return fail("test data", `${error instanceof Error ? error.message : "unknown problem"} Press Reset demo data to try again.`);
+  }
+
   return {
     ok: true,
-    message: `Demo set up: ${DEMO_STAFF.length} staff (${DEMO_STAFF.map((s) => s.username).join(", ")}), ${DEMO_BRANCHES.length} branches, ${DEMO_PRODUCTS.length} products.`,
+    message: `Demo set up: ${DEMO_STAFF.length} staff (${DEMO_STAFF.map((s) => s.username).join(", ")}), ${DEMO_BRANCHES.length} branches, ${DEMO_PRODUCTS.length} products; ${history}.`,
   };
 }

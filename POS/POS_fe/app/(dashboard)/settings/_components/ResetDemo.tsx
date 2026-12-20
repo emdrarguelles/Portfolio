@@ -1,12 +1,15 @@
 "use client";
-// ResetDemo (client): Settings → Demo → Reset demo data. Asks once more,
-// then puts the demo back to its starting data and signs everyone out.
+// ResetDemo (client): Settings → Demo → Reset demo data. Pick what to start
+// with (test data or an empty shop), then it asks once more, resets the demo
+// and signs everyone out.
 // The server checks again: Super Admin, and the demo site only.
 import { useState, useTransition } from "react";
+import type { DemoStartWith } from "@/lib/demo";
 import { resetDemoAction } from "../actions";
 import styles from "./settings.module.css";
 
 export default function ResetDemo() {
+  const [startWith, setStartWith] = useState<DemoStartWith>("testData");
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -15,17 +18,33 @@ export default function ResetDemo() {
     <section className={styles.card}>
       <h2 className={styles.sectionTitle}>Reset demo data</h2>
       <p className={styles.sectionHint}>
-        Puts the demo back the way it started: the sample staff, branches, items and products. Everything made since
-        (sales, customers, clock-ins, changes in Settings) is deleted, and everyone is signed out. Sign in again with
-        the same usernames and PIN.
+        Starts the demo over with the sample staff, branches, items and products. Everything else in the demo is
+        deleted, and everyone is signed out. Sign in again with the same usernames and PIN.
       </p>
+      <fieldset className={styles.choices} disabled={pending}>
+        <legend>Start with</legend>
+        <label>
+          <input type="radio" name="startWith" checked={startWith === "testData"} onChange={() => setStartWith("testData")} />
+          <span>
+            Test data
+            <small>About two months of made-up sales, customers, clock-ins and requests, up to today.</small>
+          </span>
+        </label>
+        <label>
+          <input type="radio" name="startWith" checked={startWith === "empty"} onChange={() => setStartWith("empty")} />
+          <span>
+            Empty
+            <small>No sales, customers or clock-ins yet, like a new shop on its first day.</small>
+          </span>
+        </label>
+      </fieldset>
       {!asking ? (
         <button type="button" className={styles.buttonDanger} onClick={() => setAsking(true)}>
           Reset demo data
         </button>
       ) : (
         <div className={styles.branchActions}>
-          <p className={styles.warning}>Delete everything made in the demo and start again?</p>
+          <p className={styles.warning}>Delete everything in the demo and start again {startWith === "empty" ? "empty" : "with test data"}?</p>
           <button
             type="button"
             className={styles.buttonDanger}
@@ -33,7 +52,7 @@ export default function ResetDemo() {
             onClick={() =>
               startTransition(async () => {
                 setError(null);
-                const result = await resetDemoAction();
+                const result = await resetDemoAction(startWith);
                 // On success the server sends everyone to the sign-in page
                 if (result && !result.ok) setError(result.error);
               })

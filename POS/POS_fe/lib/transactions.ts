@@ -9,6 +9,24 @@ import { firstParam, parseDateRange, type RawSearchParams } from "./date-range";
 import type { PaymentMethod, SalesView } from "./types";
 
 /** Refund reason length, checked in the dialog and again on the server */
+type RefundStep = { at: string; approvedBy?: { name: string }; reason: string };
+
+/** One line of a sale's refund history */
+export type RefundEvent = { kind: "refunded" | "reverted"; at: string; by: string | null; reason: string };
+
+/** Every refund and revert of a sale, oldest first; nothing is ever dropped (decision 0059) */
+export function refundHistory(sale: {
+  refund?: RefundStep;
+  revertedRefunds?: readonly { refund: RefundStep; at: string; by: { name: string }; reason: string }[];
+}): RefundEvent[] {
+  const refunded = (r: RefundStep): RefundEvent => ({ kind: "refunded", at: r.at, by: r.approvedBy?.name ?? null, reason: r.reason });
+  const events = (sale.revertedRefunds ?? []).flatMap((x): RefundEvent[] => [
+    refunded(x.refund),
+    { kind: "reverted", at: x.at, by: x.by.name, reason: x.reason },
+  ]);
+  return sale.refund ? [...events, refunded(sale.refund)] : events;
+}
+
 export const REFUND_REASON_MIN = 3;
 export const REFUND_REASON_MAX = 200;
 
@@ -25,7 +43,7 @@ export type TransactionFilters = {
   staff: string;
   /** Matches item or option names, any case */
   item: string;
-  /** Matches the sale's notes or its customer's name, any case */
+  /** Matches the sale's notes, its customer's name or its walk-in's name, any case */
   notes: string;
   page: number;
   size: number;
@@ -94,12 +112,13 @@ export function filterSales(sales: Sale[], f: TransactionFilters): Sale[] {
           (line) => line.name.toLowerCase().includes(item) || line.optionLabel.toLowerCase().includes(item),
         ),
     )
-    // Notes box: what was typed in Notes, or the linked customer's name
+    // Notes box: what was typed in Notes, the linked customer's name, or the walk-in's name
     .filter(
       (sale) =>
         !notes ||
         saleNotes(sale).toLowerCase().includes(notes) ||
-        (sale.customer?.name ?? "").toLowerCase().includes(notes),
+        (sale.customer?.name ?? "").toLowerCase().includes(notes) ||
+        (sale.walkInContact?.name ?? "").toLowerCase().includes(notes),
     )
     .sort((a, b) => b.receiptNo - a.receiptNo);
 }

@@ -5,18 +5,20 @@
 // Rules: lib/customers.ts. Orders and Total spent come from sales.json:
 // sales linked to the customer (sale.customer.id), refunded ones left out.
 import { randomBytes } from "node:crypto";
-import { roundMoney } from "@/lib/cart";
+import { customerPhoneProblem, roundMoney } from "@/lib/cart";
 import {
   checkCustomer,
   checkCustomerChanges,
   checkPrior,
   type CustomerChange,
+  type CustomerFields,
   matchesCustomerSearch,
   phoneDigits,
   type Customer,
   type CustomerInput,
   type CustomerWithStats,
 } from "@/lib/customers";
+import type { RequestBefore } from "@/lib/requests";
 import type { StaffRef } from "@/lib/staff-rules";
 import { CUSTOMER_IMPORT_MAX_ROWS, phoneKey } from "@/lib/customer-import";
 import { tidyFileName } from "@/lib/other-expenses";
@@ -75,7 +77,20 @@ export async function searchCustomers(query: string, limit: number = SEARCH_LIMI
     .map((c) => withTotals(c, stats));
 }
 
-export type AddCustomerResult = { ok: true; customer: Customer } | { ok: false; error: string };
+export type AddCustomerResult =
+  | { ok: true; customer: Customer }
+  /** `field` = the box the problem is in, when it is one box */
+  | { ok: false; error: string; field?: keyof CustomerFields };
+
+/** Why this phone can't be used: another customer already has it. null = free. */
+function phoneTaken(customers: readonly Customer[], phone: string): string | null {
+  const digits = phoneDigits(phone);
+  const same = customers.find((c) => phoneDigits(c.phone) === digits);
+  if (!same) return null;
+  return same.archived
+    ? `${same.name} (archived) already has the phone number ${same.phone}. Ask a manager to restore them on the Customers page.`
+    : `${same.name} already has the phone number ${same.phone}. Search for them instead.`;
+}
 
 /** Adds a customer. A phone number already used by someone else is refused. */
 export function addCustomer(input: CustomerInput, by: StaffRef, now: Date = new Date()): Promise<AddCustomerResult> {
@@ -83,16 +98,8 @@ export function addCustomer(input: CustomerInput, by: StaffRef, now: Date = new 
     const checked = checkCustomer(input);
     if (!checked.ok) return checked;
     const customers = await readCustomers();
-    const digits = phoneDigits(checked.fields.phone);
-    const same = digits && customers.find((c) => phoneDigits(c.phone) === digits);
-    if (same) {
-      return {
-        ok: false,
-        error: same.archived
-          ? `${same.name} (archived) already has the phone number ${same.phone}. Ask a manager to restore them on the Customers page.`
-          : `${same.name} already has the phone number ${same.phone}. Search for them instead.`,
-      };
-    }
+    const taken = phoneTaken(customers, checked.fields.phone);
+    if (taken) return { ok: false, field: "phone", error: taken };
     const at = now.toISOString();
     const customer: Customer = {
       id: randomBytes(8).toString("hex"),
@@ -103,6 +110,32 @@ export function addCustomer(input: CustomerInput, by: StaffRef, now: Date = new 
     };
     await writeJson(CUSTOMERS_FILE, [...customers, customer]);
     return { ok: true, customer };
+  });
+}
+
+/**
+ * Register: gives a phone number to a customer saved without one (before
+ * decision 0050). Only fills an EMPTY phone; changing one stays with the
+ * Customers page (decision 0029).
+ */
+export function addMissingPhone(id: unknown, rawPhone: unknown, by: StaffRef, now: Date = new Date()): Promise<AddCustomerResult> {
+  return runExclusive<AddCustomerResult>(async () => {
+    const phone = typeof rawPhone === "string" ? rawPhone.trim().replace(/\s+/g, " ") : "";
+    const problem = customerPhoneProblem(phone);
+    if (problem) return { ok: false, field: "phone", error: problem };
+    const customers = await readCustomers();
+    const index = customers.findIndex((c) => c.id === id);
+    if (index === -1) return { ok: false, error: "That customer was not found. Go back to search and pick them again." };
+    const current = customers[index];
+    if (current.phone) {
+      return { ok: false, error: `${current.name} already has the phone number ${current.phone}. Go back to search and pick them again.` };
+    }
+    const taken = phoneTaken(customers, phone);
+    if (taken) return { ok: false, field: "phone", error: taken };
+    const updated = customers.slice();
+    updated[index] = { ...current, phone, updatedAt: now.toISOString(), updatedBy: by };
+    await writeJson(CUSTOMERS_FILE, updated);
+    return { ok: true, customer: updated[index] };
   });
 }
 
@@ -129,7 +162,8 @@ export function lastChange(customers: Customer[]): { at: string; by: string } | 
   return latest;
 }
 
-export type SaveCustomersResult = { ok: true; saved: number } | { ok: false; errors: Record<string, string> };
+/** `before` = the changed customers as they were (new ones aren't in it) */
+export type SaveCustomersResult = { ok: true; saved: number; before: Customer[] } | { ok: false; errors: Record<string, string> };
 
 /**
  * Customers page → Save Changes. All or nothing: every row is checked
@@ -152,7 +186,8 @@ export function saveCustomerChanges(changes: CustomerChange[], by: StaffRef, now
       }
     }
     await writeJson(CUSTOMERS_FILE, updated);
-    return { ok: true, saved: checked.rows.length };
+    const changed = new Set(checked.rows.map((row) => row.id));
+    return { ok: true, saved: checked.rows.length, before: customers.filter((c) => changed.has(c.id)) };
   });
 }
 
@@ -175,7 +210,7 @@ export function setCustomerArchived(id: unknown, archive: boolean, by: StaffRef,
   });
 }
 
-export type PriorResult = { ok: true; customer: Customer } | { ok: false; error: string };
+export type PriorResult = { ok: true; customer: Customer; before: { orders: number; spent: number } } | { ok: false; error: string };
 
 /**
  * Customers page → Edit: set "Before this POS" orders and amount spent
@@ -191,7 +226,41 @@ export function setCustomerPrior(id: unknown, rawOrders: unknown, rawSpent: unkn
     const updated = customers.slice();
     updated[index] = { ...customers[index], prior: { orders: checked.orders, spent: checked.spent, at: now.toISOString(), by } };
     await writeJson(CUSTOMERS_FILE, updated);
-    return { ok: true, customer: updated[index] };
+    const old = customers[index].prior;
+    return { ok: true, customer: updated[index], before: { orders: old?.orders ?? 0, spent: old?.spent ?? 0 } };
+  });
+}
+
+/**
+ * Requests → Revert on a customer change: puts the old values back, only
+ * while the customer still has exactly the values the request gave them.
+ */
+export function revertCustomerChange(id: string, asked: RequestBefore, before: RequestBefore, by: StaffRef, now: Date = new Date()): Promise<{ ok: true } | { ok: false; error: string }> {
+  return runExclusive<{ ok: true } | { ok: false; error: string }>(async () => {
+    const customers = await readCustomers();
+    const index = customers.findIndex((c) => c.id === id);
+    if (index === -1) return { ok: false, error: "That customer was not found. Reload the page." };
+    const current = customers[index];
+    const at = now.toISOString();
+    const changedSince = { ok: false as const, error: "That customer was changed again after this request, so reverting would lose the newer change. Fix it on the Customers page instead." };
+    let updated: Customer;
+    if (asked.kind === "customerTotals" && before.kind === "customerTotals") {
+      if ((current.prior?.orders ?? 0) !== asked.orders || (current.prior?.spent ?? 0) !== asked.spent) return changedSince;
+      updated = { ...current, prior: { orders: before.orders, spent: before.spent, at, by } };
+    } else if (asked.kind === "customerEdit" && before.kind === "customerEdit") {
+      const fields = Object.keys(asked.details) as (keyof typeof asked.details)[];
+      if (fields.some((f) => (current[f] ?? "") !== asked.details[f])) return changedSince;
+      // The same checks as saving: the old phone may belong to someone else by now
+      const checked = checkCustomerChanges(customers, [{ key: id, id, fields: before.details }]);
+      if (!checked.ok) return { ok: false, error: checked.errors[id] ?? "The old details could not be saved." };
+      updated = { ...current, ...checked.rows[0].fields, updatedAt: at, updatedBy: by };
+    } else {
+      return { ok: false, error: "That change could not be read." };
+    }
+    const next = customers.slice();
+    next[index] = updated;
+    await writeJson(CUSTOMERS_FILE, next);
+    return { ok: true };
   });
 }
 

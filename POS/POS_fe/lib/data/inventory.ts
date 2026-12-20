@@ -22,6 +22,7 @@ import {
   parseCost,
   parsePieces,
   productLabel,
+  returnedReceipts,
   stockOf,
   usesForLines,
   type InventoryData,
@@ -247,11 +248,11 @@ export function applySaleToStock(sale: SaleForStock): Promise<number> {
   });
 }
 
-/** A refund puts back exactly what that sale took, at the same cost each (once per receipt) */
+/** A refund puts back exactly what that sale took, at the same cost each (not twice, unless the first refund was reverted) */
 export function returnSaleToStock(receiptNo: number, at: string): Promise<number> {
   return runExclusive<number>(async () => {
     const data = await readInventory();
-    if (data.changes.some((c) => c.kind === "refund" && c.receiptNo === receiptNo)) return 0;
+    if (returnedReceipts(data.changes).has(receiptNo)) return 0;
     const taken = data.changes.filter((c) => c.kind === "sale" && c.receiptNo === receiptNo);
     if (taken.length === 0) return 0;
     const records: StockChange[] = taken.map((c) => ({
@@ -261,6 +262,18 @@ export function returnSaleToStock(receiptNo: number, at: string): Promise<number
       kind: "refund",
       change: -c.change,
     }));
+    await writeJson(INVENTORY_FILE, { ...data, changes: [...data.changes, ...records] });
+    return records.length;
+  });
+}
+
+/** A reverted refund: takes the sale's products off stock again (decision 0058) */
+export function takeSaleBackOffStock(receiptNo: number, at: string): Promise<number> {
+  return runExclusive<number>(async () => {
+    const data = await readInventory();
+    if (!returnedReceipts(data.changes).has(receiptNo)) return 0;
+    const taken = data.changes.filter((c) => c.kind === "sale" && c.receiptNo === receiptNo);
+    const records: StockChange[] = taken.map((c) => ({ ...c, id: newId(), at, kind: "refund", reason: "Refund reverted" }));
     await writeJson(INVENTORY_FILE, { ...data, changes: [...data.changes, ...records] });
     return records.length;
   });

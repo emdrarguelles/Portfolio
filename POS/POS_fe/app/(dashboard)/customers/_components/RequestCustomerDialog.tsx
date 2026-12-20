@@ -16,8 +16,8 @@ import styles from "./customers.module.css";
 type What = "details" | "archive" | "totals";
 
 const DETAIL_FIELDS = [
-  { key: "name", label: "Name", inputMode: undefined },
-  { key: "phone", label: "Phone", inputMode: "tel" },
+  { key: "name", label: "Name (required)", inputMode: undefined },
+  { key: "phone", label: "Phone (required)", inputMode: "tel" },
   { key: "location", label: "Location", inputMode: undefined },
   { key: "email", label: "Email", inputMode: "email" },
   { key: "notes", label: "Notes", inputMode: undefined },
@@ -115,7 +115,7 @@ export default function RequestCustomerDialog({ customer, onClose }: { customer:
         ) : (
           <>
             <p className={styles.meta}>
-              Nothing changes yet. An approver sees your request under the bell and does it from the Requests page.
+              Nothing changes yet. An approver sees your request under the bell and can approve it on the Requests page.
             </p>
 
             <fieldset className={styles.requestWhat}>

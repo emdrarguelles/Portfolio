@@ -200,17 +200,39 @@ export function priceLines(lines: LineInput[], catalog: readonly CatalogItem[]):
  */
 export const NOTES_MAX = 150;
 
-/**
- * Who the order is for. Every order needs one before it can be paid or
- * parked: a saved customer (Customer button) or WALK_IN (no details).
- */
-export const WALK_IN = "walk-in" as const;
-export type OrderCustomer = CustomerRef | typeof WALK_IN;
+/** A walk-in's name and phone number: kept on the sale, not in the Customers list */
+export type WalkInContact = { name: string; phone: string };
+export type WalkIn = WalkInContact & { walkIn: true };
 
-export const isWalkIn = (c: OrderCustomer | null | undefined): c is typeof WALK_IN => c === WALK_IN;
+/**
+ * Who the order is for. Every order needs one, WITH a phone number, before
+ * it can be paid or parked (decision 0050): a saved customer (Customer
+ * button) or a walk-in (name and phone typed at the Register).
+ */
+export type OrderCustomer = CustomerRef | WalkIn;
+
+export const isWalkIn = (c: OrderCustomer | null | undefined): c is WalkIn => !!c && "walkIn" in c;
 /** The saved customer, or null for Walk-in / none */
 export const customerRefOf = (c: OrderCustomer | null | undefined): CustomerRef | null =>
-  c && c !== WALK_IN ? c : null;
+  c && !isWalkIn(c) ? c : null;
+/** The walk-in's name and phone, or null for a saved customer / none */
+export const walkInContactOf = (c: OrderCustomer | null | undefined): WalkInContact | null =>
+  isWalkIn(c) ? { name: c.name, phone: c.phone } : null;
+
+/** "Ana Cruz", or "Ana Cruz (Walk-in)"; null = nobody picked */
+export const orderCustomerName = (c: OrderCustomer | null | undefined): string | null =>
+  !c ? null : isWalkIn(c) ? (c.name ? `${c.name} (Walk-in)` : "Walk-in") : c.name;
+
+/**
+ * Why this order can't be paid or parked yet because of who it is for, or
+ * null. Parked orders and customers saved before phone numbers were
+ * required can still be missing one.
+ */
+export function orderCustomerProblem(c: OrderCustomer | null | undefined): string | null {
+  if (!c) return "Pick a customer or Walk-in first";
+  if (isWalkIn(c)) return buildWalkIn(c).ok ? null : "Add the walk-in's name and phone number first";
+  return c.phone ? null : "Add the customer's phone number first";
+}
 
 export const CUSTOMER_REQUIRED = "Pick a customer or Walk-in first (the person or feet icon beside Order).";
 
@@ -235,7 +257,10 @@ export function cartFromParked(order: {
     cashReceived: 0,
     notes: order.customer.notes ?? "",
     // Parked before customers were required: neither → pick one before paying
-    customer: order.linkedCustomer ?? (order.walkIn ? WALK_IN : null),
+    // Parked walk-ins carry the name and phone typed when parking (an old one may have no phone: asked before paying)
+    customer:
+      order.linkedCustomer ??
+      (order.walkIn ? { walkIn: true, name: order.customer.name, phone: order.customer.phone } : null),
     parked: {
       claimNo: order.claimNo,
       name: order.customer.name,
@@ -666,30 +691,49 @@ export const PHONE_DIGITS_MAX = 15;
 export const CUSTOMER_NOTES_MAX = NOTES_MAX;
 
 export type Customer = { name: string; phone: string; notes: string };
-export type CustomerResult = { ok: true; customer: Customer } | { ok: false; error: string };
+/** `field` = the box the problem is in, so the form can show it there */
+export type CustomerResult =
+  | { ok: true; customer: Customer }
+  | { ok: false; error: string; field: "name" | "phone" | "notes" };
 
 const tidy = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
 
-/** Why a phone number isn't valid, or null. Empty is fine (phone is optional). */
-export function phoneProblem(phone: string): string | null {
-  if (!phone) return null;
+function looksLikePhone(phone: string): boolean {
   const digits = phone.replace(/\D/g, "").length;
-  if (!/^[0-9+\-\s]+$/.test(phone) || digits < PHONE_DIGITS_MIN || digits > PHONE_DIGITS_MAX) {
-    return "Enter a valid phone number, like 0917 123 4567, or leave it empty.";
-  }
-  return null;
+  return /^[0-9+\-\s]+$/.test(phone) && digits >= PHONE_DIGITS_MIN && digits <= PHONE_DIGITS_MAX;
 }
 
-/** Checks the name (required), phone and notes (both optional) typed when parking. */
+/** Why an OPTIONAL phone number isn't valid, or null. Empty is fine (Business Details only). */
+export function phoneProblem(phone: string): string | null {
+  return !phone || looksLikePhone(phone) ? null : "Enter a valid phone number, like 0917 123 4567, or leave it empty.";
+}
+
+/** Why a customer's phone number can't be used, or null. Required for every customer (decision 0050). */
+export function customerPhoneProblem(phone: string): string | null {
+  if (!phone) return "Enter the customer's phone number.";
+  return phone.length <= CUSTOMER_PHONE_MAX && looksLikePhone(phone) ? null : "Enter a valid phone number, like 0917 123 4567.";
+}
+
+export type WalkInResult = { ok: true; contact: WalkInContact } | { ok: false; error: string; field: "name" | "phone" | "notes" };
+
+/** Checks a walk-in's name and phone (both required). Used by the form and again on the server. */
+export function buildWalkIn(input: unknown): WalkInResult {
+  const raw = isRecord(input) ? input : {};
+  const checked = buildCustomer({ name: raw.name, phone: raw.phone });
+  if (!checked.ok) return checked;
+  return { ok: true, contact: { name: checked.customer.name, phone: checked.customer.phone } };
+}
+
+/** Checks the name and phone (both required) and notes (optional) typed when parking. */
 export function buildCustomer(input: unknown): CustomerResult {
   const raw = isRecord(input) ? input : {};
   const name = tidy(raw.name);
   const phone = tidy(raw.phone);
   const notes = tidy(raw.notes);
-  if (name.length < CUSTOMER_NAME_MIN) return { ok: false, error: "Enter the customer's name." };
-  if (name.length > CUSTOMER_NAME_MAX) return { ok: false, error: `Keep the name under ${CUSTOMER_NAME_MAX} characters.` };
-  const problem = phone.length > CUSTOMER_PHONE_MAX ? "Enter a valid phone number, like 0917 123 4567, or leave it empty." : phoneProblem(phone);
-  if (problem) return { ok: false, error: problem };
-  if (notes.length > CUSTOMER_NOTES_MAX) return { ok: false, error: `Keep the notes under ${CUSTOMER_NOTES_MAX} characters.` };
+  if (name.length < CUSTOMER_NAME_MIN) return { ok: false, field: "name", error: "Enter the customer's name." };
+  if (name.length > CUSTOMER_NAME_MAX) return { ok: false, field: "name", error: `Keep the name under ${CUSTOMER_NAME_MAX} characters.` };
+  const problem = customerPhoneProblem(phone);
+  if (problem) return { ok: false, field: "phone", error: problem };
+  if (notes.length > CUSTOMER_NOTES_MAX) return { ok: false, field: "notes", error: `Keep the notes under ${CUSTOMER_NOTES_MAX} characters.` };
   return { ok: true, customer: { name, phone, notes } };
 }

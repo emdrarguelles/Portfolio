@@ -22,6 +22,7 @@
 }
 
 .actions {
+  position: relative; /* the bell's list lines up with the right end of this row */
   display: flex;
   align-items: center;
   gap: 8px;
@@ -39,7 +40,7 @@
   color: var(--brand-royal);
 }
 
-/* The bell: a link to the Requests page, red number on its corner */
+/* The bell: opens its list (BellMenu.tsx), red number on its corner */
 .bell {
   position: relative;
 }
@@ -59,6 +60,108 @@
   font-weight: 700;
   line-height: 16px;
   text-align: center;
+}
+
+/* The list under the bell: as wide as the screen allows on a phone; long
+   lists scroll inside it, "See all requests" stays in sight */
+.bellList {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(520px, calc(100vh - 96px));
+  max-height: min(520px, calc(100dvh - 96px));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.bellScroll {
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.bellHeading {
+  margin: 0;
+  padding: 8px 8px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-navy);
+}
+
+.bellItems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bellItem {
+  display: block;
+  padding: 10px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.bellItem:hover {
+  background: var(--surface);
+}
+
+.bellItem:focus-visible,
+.bellAll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.bellLabel,
+.bellText,
+.bellMeta {
+  display: block;
+}
+
+.bellLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bellText {
+  font-size: 14px;
+}
+
+.bellMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.bellDeclined {
+  color: #b42318;
+}
+
+.bellNote {
+  margin: 0;
+  padding: 16px 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.bellAll {
+  flex-shrink: 0;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-royal);
+  text-align: center;
+}
+
+.bellAll:hover {
+  background: var(--surface);
 }
 
 .iconButton:hover {

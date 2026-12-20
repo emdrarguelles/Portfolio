@@ -193,7 +193,8 @@
   text-underline-offset: 3px;
 }
 
-.refundNote {
+.refundNote,
+.revertNote {
   max-width: 280px;
   margin: 0;
   color: #a12020;
@@ -201,6 +202,9 @@
   text-align: right;
 }
 
+.revertNote {
+  color: var(--text);
+}
 
 /* ----- Page controls ----- */
 
