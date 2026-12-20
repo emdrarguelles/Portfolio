@@ -17,6 +17,7 @@ export default function NotesBox() {
         style={{ width: "100%" }}
         maxLength={NOTES_MAX}
         autoComplete="off"
+        enterKeyHint="done"
         placeholder="e.g. Bianca, walk-in, no fabric conditioner"
         value={state.notes}
         onChange={(e) => dispatch({ type: "setNotes", notes: e.target.value })}

@@ -15,6 +15,7 @@ import { checkCustomer, CUSTOMER_FIELD_MAX, customerRef, type Customer, type Cus
 import LocationPicker from "@/components/customers/LocationPicker";
 import { formatCount, formatPeso } from "@/lib/format";
 import { addCustomerAction, addMissingPhoneAction, searchCustomersAction } from "../../actions";
+import { isTouchScreen } from "@/lib/touch-keyboard";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
 import FormField, { focusField } from "./FormField";
@@ -167,7 +168,7 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
             inputMode="tel"
             placeholder="e.g. 0917 123 4567"
             maxLength={CUSTOMER_FIELD_MAX.phone}
-            autoFocus
+            autoFocus={!isTouchScreen()}
             value={form.phone}
             error={problem?.field === "phone" ? problem.error : null}
             onChange={(phone) => {
@@ -217,7 +218,7 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
                 inputMode={f.inputMode}
                 maxLength={CUSTOMER_FIELD_MAX[f.key]}
                 placeholder={f.placeholder}
-                autoFocus={f.key === "name"}
+                autoFocus={f.key === "name" && !isTouchScreen()}
                 value={form[f.key]}
                 error={problem?.field === f.key ? problem.error : null}
                 onChange={(value) => {
@@ -247,7 +248,7 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
               aria-label="Search customers"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              autoFocus
+              autoFocus={!isTouchScreen()} // tablet: the keyboard opens when the box is tapped
             />
           </div>
           <div className={styles.customerNew}>

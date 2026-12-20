@@ -10,6 +10,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ROLE_LABEL, type StaffMember, PIN_BOX_MAX } from "@/lib/staff-rules";
 import { switchCashierAction } from "@/app/(auth)/login/actions";
+import { isTouchScreen } from "@/lib/touch-keyboard";
 import styles from "../register.module.css";
 
 type SwitchPanelProps = {
@@ -81,7 +82,7 @@ export default function SwitchPanel({ staff, onCancel, onDone }: SwitchPanelProp
               autoComplete="off"
               maxLength={PIN_BOX_MAX}
               aria-label="PIN"
-              autoFocus
+              autoFocus={!isTouchScreen()} // tablet: the keyboard opens when the box is tapped
               value={pin}
               onChange={(e) => {
                 setPin(e.target.value.replace(/\D/g, ""));

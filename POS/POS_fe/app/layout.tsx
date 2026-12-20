@@ -1,5 +1,5 @@
 // Root layout (server). Every page in the app is rendered inside this.
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import DemoBanner from "@/components/demo/DemoBanner";
 import { isDemoEnv } from "@/lib/demo";
@@ -26,6 +26,14 @@ const ptSerif = localFont({
 export const metadata: Metadata = {
   title: { default: "The Laundry Butler POS", template: "%s | The Laundry Butler" },
   description: "Point of sale for The Laundry Butler",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // The tablet's keyboard makes the page shorter instead of lying over it
+  interactiveWidget: "resizes-content",
+  themeColor: "#112448", // --brand-navy, like app/manifest.ts
 };
 
 export default function RootLayout({

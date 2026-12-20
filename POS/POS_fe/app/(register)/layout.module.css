@@ -10,6 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px; /* the left side never runs under the logo */
   height: var(--topbar-height);
   padding: 0 16px;
   background: var(--white);
@@ -24,22 +25,38 @@
   min-width: 0;
 }
 
-/* Who is signed in */
+/* Who is signed in: the one part that gives way when the bar is narrow (a
+   long name ends in "…"); Back office and the logo keep their size */
 .who {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   color: var(--brand-navy);
 }
 
-.whoName {
+.who svg {
+  flex-shrink: 0;
+}
+
+.whoText {
+  min-width: 0;
+}
+
+.whoName,
+.whoRole {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.whoName {
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.25; /* room for the tails of g and y, which overflow would cut */
 }
 
 .whoRole {
-  display: block;
   font-size: 12px;
   color: var(--text-muted);
 }
@@ -55,6 +72,8 @@
   color: var(--white);
   font-size: 14px;
   font-weight: 600;
+  flex-shrink: 0;
+  white-space: nowrap; /* always one line */
 }
 
 .backOffice:hover {
@@ -69,6 +88,7 @@
 /* Logo block: same order as the sidebar's (logo, then name), placed on the right */
 .logo {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   color: var(--brand-black);
@@ -85,8 +105,9 @@
 }
 
 /* Phones (under 600px): a shorter top bar (64px, was 80px), so the
-   Register below gets the room. The Register's height uses the same
-   number (--topbar-height). Screens only. */
+   Register below gets the room, and the logo without the shop's name, so
+   Back office and who is signed in keep theirs. The Register's height uses
+   the same number (--topbar-height). Screens only. */
 @media screen and (max-width: 599px) {
   .screen {
     --topbar-height: 64px;
@@ -96,10 +117,7 @@
     width: 44px;
     height: 44px;
   }
-}
 
-/* Small phones: logo only, so Back office keeps its room */
-@media (max-width: 420px) {
   .logoText {
     display: none;
   }

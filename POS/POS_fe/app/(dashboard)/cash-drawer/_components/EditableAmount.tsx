@@ -8,6 +8,7 @@ import { Pencil } from "lucide-react";
 import { amountProblem, REASON_MAX, reasonProblem, tidyText } from "@/lib/cash-drawer";
 import { formatPeso } from "@/lib/format";
 import { setStartingCashAction } from "../actions";
+import { isTouchScreen } from "@/lib/touch-keyboard";
 import styles from "./cash-drawer.module.css";
 
 type EditableAmountProps = {
@@ -78,7 +79,7 @@ export default function EditableAmount({ day, amount, dayLabel, branchId }: Edit
         className={styles.cardInput}
         inputMode="decimal"
         aria-label="Starting Cash in pesos"
-        autoFocus
+        autoFocus={!isTouchScreen()}
         value={value}
         onChange={(e) => {
           setValue(e.target.value);

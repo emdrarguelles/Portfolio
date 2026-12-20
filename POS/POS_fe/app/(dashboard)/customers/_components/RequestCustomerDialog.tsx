@@ -11,6 +11,7 @@ import { CUSTOMER_FIELD_MAX } from "@/lib/customers";
 import { REQUEST_REASON_MAX } from "@/lib/requests";
 import { PIN_BOX_MAX } from "@/lib/staff-rules";
 import type { CustomerSheetRow } from "./CustomersSheet";
+import { openDialog } from "@/lib/touch-keyboard";
 import styles from "./customers.module.css";
 
 type What = "details" | "archive" | "totals";
@@ -44,7 +45,7 @@ export default function RequestCustomerDialog({ customer, onClose }: { customer:
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   const archiveWord = customer.archived ? "Restore" : "Archive";

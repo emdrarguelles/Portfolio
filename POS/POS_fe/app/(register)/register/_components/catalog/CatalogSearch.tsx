@@ -14,6 +14,7 @@ export default function CatalogSearch({ value, onChange }: CatalogSearchProps) {
       <Search size={18} className={styles.searchIcon} aria-hidden="true" />
       <input
         type="search"
+        enterKeyHint="search"
         className={styles.searchInput}
         placeholder="Search items, e.g. Detergent"
         aria-label="Search items"
