@@ -18,6 +18,7 @@ import {
 } from "@/lib/cart";
 import { formatClaimNo } from "@/lib/format";
 import { parkOrderAction } from "../../actions";
+import { openDialog } from "@/lib/touch-keyboard";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
 import FormField, { focusField } from "./FormField";
@@ -39,7 +40,7 @@ export default function ParkDialog({ onClose }: { onClose: () => void }) {
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   function save() {

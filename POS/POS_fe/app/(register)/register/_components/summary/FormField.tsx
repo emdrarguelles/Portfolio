@@ -2,9 +2,9 @@
 // FormField (client): one labelled box of a Register form, with its error
 // right under it (CLAUDE.md §11). Used by WalkInPanel, CustomerPanel and
 // ParkDialog, so required marks and errors look the same in all three.
-// `name` lets the form put the cursor in the box with the problem
-// (focusField).
+// `name` lets the form point to the box with the problem (focusField).
 import { useId } from "react";
+import { isTouchScreen } from "@/lib/touch-keyboard";
 import styles from "../register.module.css";
 
 type FormFieldProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "name"> & {
@@ -15,9 +15,14 @@ type FormFieldProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChang
   error?: string | null;
 };
 
-/** Puts the cursor in the form's box with this name */
+/**
+ * Puts the cursor in the form's box with this name. On a touch screen it only
+ * scrolls there: the keyboard opens when the person taps the box.
+ */
 export function focusField(form: HTMLFormElement | null, name: string) {
-  form?.querySelector<HTMLInputElement>(`[name="${name}"]`)?.focus();
+  const box = form?.querySelector<HTMLInputElement>(`[name="${name}"]`);
+  if (isTouchScreen()) box?.scrollIntoView({ block: "center" });
+  else box?.focus();
 }
 
 export default function FormField({ name, label, value, onChange, error, ...input }: FormFieldProps) {

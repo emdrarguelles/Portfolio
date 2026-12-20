@@ -11,6 +11,7 @@
 // the top.
 import { useEffect, useRef } from "react";
 import NoteTag from "./NoteTag";
+import { openDialog } from "@/lib/touch-keyboard";
 import styles from "./documents.module.css";
 
 type DocumentDialogProps = {
@@ -30,7 +31,7 @@ export default function DocumentDialog({ label, printBlocked, printNow, onClose,
   const canPrint = printBlocked === null;
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
     if (printNow && canPrint) {
       // Let the document draw first
       const id = window.setTimeout(() => window.print(), 50);

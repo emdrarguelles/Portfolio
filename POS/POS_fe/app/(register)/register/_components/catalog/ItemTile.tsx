@@ -81,9 +81,11 @@ type ItemTileProps = {
 export default function ItemTile({ item, onPick }: ItemTileProps) {
   const Icon = ITEM_ICON[item.id] ?? STEP_ICON[item.step] ?? Tag;
   const choices = item.options.length;
+  // "₱90.00 – ₱150.00" takes two lines on a small square tile, so the name gets one less
+  const range = new Set(item.options.map((o) => o.price)).size > 1;
 
   return (
-    <button type="button" className={styles.tile} onClick={() => onPick(item)}>
+    <button type="button" className={range ? `${styles.tile} ${styles.tileRange}` : styles.tile} onClick={() => onPick(item)}>
       <span className={styles.tileIcon}>
         <Icon size={18} aria-hidden="true" />
       </span>

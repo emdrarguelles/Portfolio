@@ -7,6 +7,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft } from "lucide-react";
 import { buildWalkIn, CUSTOMER_NAME_MAX, CUSTOMER_PHONE_MAX, walkInContactOf } from "@/lib/cart";
+import { isTouchScreen } from "@/lib/touch-keyboard";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
 import FormField, { focusField } from "./FormField";
@@ -65,7 +66,7 @@ export default function WalkInPanel({ onShowItems }: { onShowItems: () => void }
           name="name"
           label="Name (required)"
           maxLength={CUSTOMER_NAME_MAX}
-          autoFocus
+          autoFocus={!isTouchScreen()} // tablet: the keyboard opens when the box is tapped
           value={form.name}
           error={errorOf("name")}
           onChange={(name) => {

@@ -17,6 +17,7 @@ import { newLineId, useCart } from "./CartProvider";
 import { RegisterViewContext, type PanelView } from "./RegisterView";
 import CatalogPanel from "./catalog/CatalogPanel";
 import OptionPicker from "./catalog/OptionPicker";
+import { useTouchKeyboard } from "./useTouchKeyboard";
 import SummaryPanel from "./summary/SummaryPanel";
 import styles from "./RegisterShell.module.css";
 
@@ -54,6 +55,7 @@ export default function RegisterShell({
   payMethods,
 }: RegisterShellProps) {
   const { dispatch, catalog, state } = useCart();
+  useTouchKeyboard();
   const [panel, setPanel] = useState<"catalog" | "summary">("catalog");
   const [picker, setPicker] = useState<Picker>(null);
   const [view, setView] = useState<PanelView>({ name: "order" });

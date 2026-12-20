@@ -1,6 +1,6 @@
 "use client";
 // TotalBar (client): one panel at a time only (phones, under 600px; CSS
-// hides it on wider screens). "To Counter >" opens the order panel, with
+// hides it on wider screens). "Counter >" opens the order panel, with
 // the order total beside it. The order panel's "< Back" comes back here.
 import { ChevronRight } from "lucide-react";
 import { formatPeso } from "@/lib/format";
@@ -18,7 +18,7 @@ export default function TotalBar({ onClick }: { onClick: () => void }) {
         {count > 0 && ` · ${count} ${count === 1 ? "line" : "lines"}`}
       </span>
       <span className={styles.totalBarGo}>
-        To Counter
+        Counter
         <ChevronRight size={22} aria-hidden="true" />
       </span>
     </button>

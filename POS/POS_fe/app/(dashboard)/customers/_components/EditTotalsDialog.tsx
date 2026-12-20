@@ -11,6 +11,7 @@ import { checkPrior } from "@/lib/customers";
 import { formatCount, formatPeso } from "@/lib/format";
 import { setPriorTotalsAction } from "../actions";
 import type { CustomerSheetRow } from "./CustomersSheet";
+import { isTouchScreen, openDialog } from "@/lib/touch-keyboard";
 import styles from "./customers.module.css";
 
 type EditTotalsDialogProps = {
@@ -27,7 +28,7 @@ export default function EditTotalsDialog({ customer, onDone, onClose }: EditTota
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   const checked = checkPrior(orders, spent);
@@ -81,7 +82,7 @@ export default function EditTotalsDialog({ customer, onDone, onClose }: EditTota
             className={styles.totalsInput}
             inputMode="numeric"
             aria-label="Orders before this POS"
-            autoFocus
+            autoFocus={!isTouchScreen()}
             value={orders}
             onChange={(e) => {
               setOrders(e.target.value.replace(/[^\d]/g, ""));

@@ -15,7 +15,8 @@
   /* The screen you can see: on phones / tablets 100vh also counts the
      space behind the browser's address bar and toolbar, which hid the
      pay buttons. Browsers without dvh keep the line above. */
-  height: calc(100dvh - var(--topbar-height));
+  /* --keyboard-cover: only where the keyboard lies over the page (useTouchKeyboard.ts) */
+  height: calc(100dvh - var(--topbar-height) - var(--keyboard-cover, 0px));
   overflow: hidden;
 }
 

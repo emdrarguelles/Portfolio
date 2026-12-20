@@ -23,6 +23,7 @@ export default function AmountInput() {
       <input
         className={styles.amountInput}
         inputMode="decimal"
+        enterKeyHint="done"
         placeholder="Enter amount received"
         aria-label="Cash received"
         value={text}
