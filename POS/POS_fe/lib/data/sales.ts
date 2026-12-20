@@ -19,6 +19,9 @@ export type Refund = {
   approvedBy?: StaffRef;
 };
 
+/** A refund that was taken back (Revert refund in Transactions, or Requests → Revert; decisions 0058, 0059) */
+export type RevertedRefund = { refund: Refund; at: string; by: StaffRef; reason: string };
+
 /** Set when the sale was a parked order paid later */
 export type SaleParkedInfo = {
   claimNo: number;
@@ -37,8 +40,9 @@ export type Sale = SaleDraft & {
   branchName: string;
   /** Who rang it up and took payment (missing on sales made before sign-in existed) */
   cashier?: StaffRef;
-  /** Set once the whole sale is refunded; never removed */
+  /** Set once the whole sale is refunded; a revert takes it back (then it moves to revertedRefunds) and the sale can be refunded again, any number of times */
   refund?: Refund;
+  revertedRefunds?: RevertedRefund[];
   parked?: SaleParkedInfo;
   /** The customer linked at the Register (a copy of who it was then) */
   customer?: CustomerRef;
@@ -156,6 +160,26 @@ export function refundSale(receiptNo: number, refund: Refund): Promise<RefundRes
     next[index] = updated;
     await writeJson(SALES_FILE, next);
     return { ok: true, sale: updated };
+  });
+}
+
+/**
+ * Takes back a refund, so the sale counts again; the refund is kept in
+ * `revertedRefunds`. `madeBy` = when the refund was made, or its request
+ * completed: a refund made after that is another one and stays.
+ */
+export function revertRefund(receiptNo: number, madeBy: string, by: StaffRef, reason: string, now: Date = new Date()): Promise<{ ok: true } | { ok: false; error: string }> {
+  return runExclusive<{ ok: true } | { ok: false; error: string }>(async () => {
+    const sales = await readSales();
+    const index = sales.findIndex((sale) => sale.receiptNo === receiptNo);
+    if (index === -1) return { ok: false, error: `Receipt No. ${receiptNo} was not found.` };
+    const { refund, ...sale } = sales[index];
+    if (!refund) return { ok: false, error: `Receipt No. ${receiptNo} isn't refunded any more.` };
+    if (refund.at > madeBy) return { ok: false, error: `Receipt No. ${receiptNo} was refunded again since. Reload the page.` };
+    const next = sales.slice();
+    next[index] = { ...sale, revertedRefunds: [...(sale.revertedRefunds ?? []), { refund, at: now.toISOString(), by, reason }] };
+    await writeJson(SALES_FILE, next);
+    return { ok: true };
   });
 }
 

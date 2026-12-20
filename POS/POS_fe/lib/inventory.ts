@@ -279,6 +279,17 @@ export function usesLabel(uses: readonly ProductUse[], products: readonly Produc
 }
 
 /**
+ * Receipts whose products are back on the shelf: their refund lines add up to
+ * more than 0. A reverted refund adds lines that take the pieces off again,
+ * so that receipt is not in here.
+ */
+export function returnedReceipts(changes: readonly StockChange[]): Set<number | undefined> {
+  const back = new Map<number | undefined, number>();
+  for (const c of changes) if (c.kind === "refund") back.set(c.receiptNo, (back.get(c.receiptNo) ?? 0) + c.change);
+  return new Set([...back].filter(([, pieces]) => pieces > 0).map(([receiptNo]) => receiptNo));
+}
+
+/**
  * Cost of goods used: sales' pieces × their cost each, for the branches
  * shown, on the shop days from–to (YYYY-MM-DD, the day the sale was paid).
  * Same rule as Total Net Sales on the Dashboard: a refunded sale is left
@@ -291,7 +302,7 @@ export function costOfGoods(
   from: string,
   to: string,
 ): number {
-  const refunded = new Set(changes.filter((c) => c.kind === "refund").map((c) => c.receiptNo));
+  const refunded = returnedReceipts(changes);
   let total = 0;
   for (const c of changes) {
     if (c.kind !== "sale" || refunded.has(c.receiptNo)) continue;

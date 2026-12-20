@@ -50,7 +50,16 @@ export type ChangeRequest = {
   status: RequestStatus;
   /** Done or declined: who, when, and (declined) why */
   closed: { at: string; by: StaffRef; note: string } | null;
+  /** Done customer changes: the values from before, so it can be reverted (missing on requests done before 0058) */
+  before?: RequestBefore;
+  /** A done request that was taken back (decision 0058): who, when and why. It stays "done" */
+  reverted?: { at: string; by: StaffRef; reason: string };
 };
+
+/** What a customer change replaced. The other kinds keep it on the item itself */
+export type RequestBefore =
+  | { kind: "customerEdit"; details: CustomerDetails }
+  | { kind: "customerTotals"; orders: number; spent: number };
 
 export const REQUEST_REASON_MIN = 3;
 export const REQUEST_REASON_MAX = 200;
@@ -134,6 +143,38 @@ export function closeProblem(request: ChangeRequest | undefined): string | null 
   return null;
 }
 
+/** Why a request can't be reverted, or null. Whether the ITEM changed since is checked by its store */
+export function revertProblem(request: ChangeRequest | undefined): string | null {
+  if (!request) return "That request was not found. Reload the page.";
+  if (request.status !== "done") return "Only a completed request can be reverted.";
+  if (request.reverted) return "That request was already reverted.";
+  const { kind } = request.target;
+  if ((kind === "customerEdit" || kind === "customerTotals") && request.before?.kind !== kind) {
+    return "This one can't be reverted: the details from before weren't saved. Change the customer on the Customers page instead.";
+  }
+  return null;
+}
+
+/** What Revert will do, for its pop-up */
+export function revertNote(target: RequestTarget): string {
+  switch (target.kind) {
+    case "refund":
+      return "The sale counts again on the day it was paid, and its products come off stock again. If the money was already handed back, collect it from the customer again.";
+    case "cancelParked":
+      return "The order goes back to Saved Park, where it can be opened and paid.";
+    case "drawerEdit":
+      return "The Cash Drawer entry gets its values from before the change.";
+    case "drawerDelete":
+      return "The Cash Drawer entry comes back and counts again.";
+    case "customerEdit":
+      return "The customer gets their details from before the change.";
+    case "customerTotals":
+      return "The customer's Before this POS totals go back to what they were.";
+    case "customerArchive":
+      return target.archive ? "The customer is restored." : "The customer is archived again.";
+  }
+}
+
 /**
  * What someone sees on the Requests page: approvers see every request at the
  * branches they approve for (`canApproveAt`); everyone also sees their own.
@@ -170,10 +211,12 @@ export type BellItem = {
   label: string;
   summary: string;
   branchName: string;
-  /** Waiting: who asked and when. Done / declined: who answered and when */
+  /** A completed request that was taken back */
+  reverted: boolean;
+  /** Waiting: who asked and when. Otherwise who completed, declined or (the latest) reverted it, and when */
   by: string;
   at: string;
-  /** Why it was declined */
+  /** Why it was declined or reverted */
   note: string;
 };
 
@@ -182,7 +225,8 @@ export type BellList = { waitingCount: number; waiting: BellItem[]; answered: Be
 /**
  * The list under the bell: the newest waiting requests this person can
  * approve (waitingCount is all of them, the red number), and their own
- * requests someone else did or declined in the last BELL_ANSWER_DAYS.
+ * requests someone else did, declined or reverted in the last
+ * BELL_ANSWER_DAYS (one row each: the latest thing that happened).
  */
 export function bellList(
   list: readonly ChangeRequest[],
@@ -192,22 +236,27 @@ export function bellList(
 ): BellList {
   const since = new Date(now.getTime() - BELL_ANSWER_DAYS * 86_400_000).toISOString();
   const newest = (items: BellItem[]) => items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, BELL_LIST_MAX);
+  const latest = (r: ChangeRequest) => r.reverted ?? r.closed;
   const item = (r: ChangeRequest): BellItem => ({
     id: r.id,
     status: r.status,
     label: requestLabel(r.target),
     summary: r.summary,
     branchName: r.branchName,
-    by: r.closed ? r.closed.by.name : r.requestedBy.name,
-    at: r.closed ? r.closed.at : r.at,
-    note: r.status === "declined" && r.closed ? r.closed.note : "",
+    reverted: Boolean(r.reverted),
+    by: (latest(r)?.by ?? r.requestedBy).name,
+    at: latest(r)?.at ?? r.at,
+    note: r.reverted ? r.reverted.reason : r.status === "declined" && r.closed ? r.closed.note : "",
   });
   return {
     waitingCount: bellCount(list, canApproveAt),
     waiting: newest(list.filter((r) => r.status === "waiting" && canApproveAt(r.branchId)).map(item)),
     answered: newest(
       list
-        .filter((r) => r.requestedBy.id === viewerId && r.closed !== null && r.closed.by.id !== viewerId && r.closed.at >= since)
+        .filter((r) => {
+          const last = latest(r);
+          return r.requestedBy.id === viewerId && last !== null && last.by.id !== viewerId && last.at >= since;
+        })
         .map(item),
     ),
   };

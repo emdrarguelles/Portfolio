@@ -2,7 +2,7 @@
 // BellMenu (client): the bell and the list under it (decision 0057).
 //   red number → requests waiting that this person can approve
 //   list       → "Pending your approval" (the newest few) and "Your requests"
-//                (own ones done or declined lately); rules: bellList in
+//                (own ones completed, declined or reverted lately); rules: bellList in
 //                lib/requests.ts
 // The number starts with the layout's count and is checked again every
 // minute and whenever the page comes back into view, so a request sent from
@@ -142,8 +142,8 @@ function BellGroup({ title, items, onPick }: { title: string; items: BellItem[];
             <Link href={requestsTabHref(item.status)} className={styles.bellItem} onClick={onPick}>
               <span className={styles.bellLabel}>{item.label}</span>
               <span className={styles.bellText}>{item.summary}</span>
-              <span className={item.status === "declined" ? `${styles.bellMeta} ${styles.bellDeclined}` : styles.bellMeta}>
-                {item.status === "waiting" ? "Asked" : REQUEST_STATUS_LABEL[item.status]} by {item.by} ·{" "}
+              <span className={item.status === "declined" || item.reverted ? `${styles.bellMeta} ${styles.bellDeclined}` : styles.bellMeta}>
+                {item.status === "waiting" ? "Asked" : item.reverted ? "Reverted" : REQUEST_STATUS_LABEL[item.status]} by {item.by} ·{" "}
                 {slipDateTime(item.at)}
                 {item.note && <>: {item.note}</>}
               </span>

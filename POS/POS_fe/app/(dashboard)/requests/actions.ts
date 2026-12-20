@@ -9,6 +9,9 @@
 //                          on-the-spot approvals use, and the request is
 //                          marked Done
 //   declineRequestAction → an approver: a reason + name + PIN
+//   revertRequestAction  → an approver: a reason + name + PIN; puts back what
+//                          a completed request changed, if nobody changed it
+//                          again since (decision 0058)
 //   requestCountAction   → the bell's number (polled by the bell)
 //   bellListAction       → the list under the bell, read when it is opened
 //
@@ -23,20 +26,22 @@ import { toPositiveInt } from "@/lib/cart";
 import { checkEntry, entryChanges, type EntryKind } from "@/lib/cash-drawer";
 import { checkCustomerChanges, checkPrior } from "@/lib/customers";
 import { branchForAction, readBranches, readTabletBranch } from "@/lib/data/branches";
-import { readCustomers, saveCustomerChanges, setCustomerArchived, setCustomerPrior } from "@/lib/data/customers";
-import { deleteEntry, editEntry, getEntry } from "@/lib/data/cash-drawer";
-import { returnSaleToStock } from "@/lib/data/inventory";
-import { cancelParked, getParked } from "@/lib/data/parked";
-import { addRequest, bellListFor, closeRequest, getRequest, waitingCountFor } from "@/lib/data/requests";
-import { getSale, refundSale } from "@/lib/data/sales";
+import { readCustomers, revertCustomerChange, saveCustomerChanges, setCustomerArchived, setCustomerPrior } from "@/lib/data/customers";
+import { deleteEntry, editEntry, getEntry, revertEntryDelete, revertEntryEdit } from "@/lib/data/cash-drawer";
+import { returnSaleToStock, takeSaleBackOffStock } from "@/lib/data/inventory";
+import { cancelParked, getParked, revertCancel } from "@/lib/data/parked";
+import { addRequest, bellListFor, closeRequest, getRequest, markReverted, waitingCountFor } from "@/lib/data/requests";
+import { getSale, refundSale, revertRefund } from "@/lib/data/sales";
 import { checkStaffPin } from "@/lib/data/staff";
 import { formatClaimNo, formatPeso } from "@/lib/format";
 import {
   closeProblem,
+  revertProblem,
   requestReasonProblem,
   tidyReason,
   type BellList,
   type ChangeRequest,
+  type RequestBefore,
   type RequestTarget,
 } from "@/lib/requests";
 
@@ -182,7 +187,7 @@ export async function sendRequestAction(target: unknown, reason: unknown, pin: u
 }
 
 /** Makes the change a request asked for, with the approver recorded (same stores as on-the-spot approvals) */
-async function carryOut(request: ChangeRequest, approvedBy: { id: string; name: string }): Promise<{ ok: true } | { ok: false; error: string }> {
+async function carryOut(request: ChangeRequest, approvedBy: { id: string; name: string }): Promise<{ ok: true; before?: RequestBefore } | { ok: false; error: string }> {
   const t = request.target;
   const at = new Date().toISOString();
   switch (t.kind) {
@@ -214,7 +219,12 @@ async function carryOut(request: ChangeRequest, approvedBy: { id: string; name: 
     }
     case "customerEdit": {
       const result = await saveCustomerChanges([{ key: t.customerId, id: t.customerId, fields: t.details }], approvedBy);
-      return result.ok ? { ok: true } : { ok: false, error: Object.values(result.errors)[0] ?? "The details could not be saved." };
+      if (!result.ok) return { ok: false, error: Object.values(result.errors)[0] ?? "The details could not be saved." };
+      const old = result.before[0];
+      return {
+        ok: true,
+        before: { kind: "customerEdit", details: { name: old.name, phone: old.phone, location: old.location, email: old.email, notes: old.notes } },
+      };
     }
     case "customerArchive": {
       const result = await setCustomerArchived(t.customerId, t.archive, approvedBy);
@@ -222,7 +232,54 @@ async function carryOut(request: ChangeRequest, approvedBy: { id: string; name: 
     }
     case "customerTotals": {
       const result = await setCustomerPrior(t.customerId, t.orders, t.spent, approvedBy);
+      return result.ok ? { ok: true, before: { kind: "customerTotals", ...result.before } } : result;
+    }
+  }
+}
+
+/**
+ * Takes back what a completed request changed. Each store checks, inside its
+ * own write, that the item is still as the request left it: anything changed
+ * after `madeBy` (when the request was completed) stays.
+ */
+async function putBack(request: ChangeRequest, madeBy: string, reason: string, by: { id: string; name: string }): Promise<{ ok: true } | { ok: false; error: string }> {
+  const t = request.target;
+  switch (t.kind) {
+    case "refund": {
+      const result = await revertRefund(t.receiptNo, madeBy, by, reason);
+      if (!result.ok) return result;
+      // Off stock again (separate write, like the refund; the sale counts again even if this fails)
+      try {
+        await takeSaleBackOffStock(t.receiptNo, new Date().toISOString());
+      } catch (error) {
+        console.error(`revertRequestAction: refund ${t.receiptNo} reverted, but its products could not be taken off stock`, error);
+      }
+      return { ok: true };
+    }
+    case "cancelParked": {
+      const result = await revertCancel(request.branchId, t.claimNo, madeBy, by, reason);
+      return result.ok ? { ok: true } : { ok: false, error: `${formatClaimNo(t.claimNo)} isn't cancelled any more.` };
+    }
+    case "drawerEdit": {
+      const result = await revertEntryEdit(t.entryId, t, madeBy, reason, by);
       return result.ok ? { ok: true } : result;
+    }
+    case "drawerDelete": {
+      const result = await revertEntryDelete(t.entryId, madeBy, reason, by);
+      return result.ok ? { ok: true } : result;
+    }
+    case "customerArchive": {
+      const customer = (await readCustomers()).find((c) => c.id === t.customerId);
+      if (t.archive && customer?.archived && customer.archived.at > madeBy) return { ok: false, error: "That customer was archived again after this request." };
+      const result = await setCustomerArchived(t.customerId, !t.archive, by);
+      return result.ok ? { ok: true } : result;
+    }
+    case "customerEdit":
+    case "customerTotals": {
+      if (!request.before) return { ok: false, error: "The details from before weren't saved." };
+      const asked: RequestBefore =
+        t.kind === "customerEdit" ? { kind: t.kind, details: t.details } : { kind: t.kind, orders: t.orders, spent: t.spent };
+      return revertCustomerChange(t.customerId, asked, request.before, by);
     }
   }
 }
@@ -239,7 +296,7 @@ export async function doRequestAction(id: unknown, managerId: unknown, pin: unkn
   // The change first (its own store), then the request is marked Done.
   // If the item changed meanwhile, nothing happens and the request stays
   // waiting, so it can be declined.
-  let made: { ok: true } | { ok: false; error: string };
+  let made: Awaited<ReturnType<typeof carryOut>>;
   try {
     made = await carryOut(request, approval.approvedBy);
   } catch (error) {
@@ -248,10 +305,37 @@ export async function doRequestAction(id: unknown, managerId: unknown, pin: unkn
   }
   if (!made.ok) return { ok: false, error: `${made.error} Nothing was changed; you can Decline the request.` };
 
-  const closed = await closeRequest(request.id, "done", approval.approvedBy, "");
+  const closed = await closeRequest(request.id, "done", approval.approvedBy, "", new Date(), made.before);
   refreshAll();
   if (!closed.ok) return { ok: true, message: "The change was made." };
   return { ok: true, message: "Request completed. The change was made." };
+}
+
+export async function revertRequestAction(id: unknown, reason: unknown, managerId: unknown, pin: unknown): Promise<RequestActionResult> {
+  if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
+  const request = await getRequest(id);
+  const problem = revertProblem(request);
+  if (problem || !request?.closed) return { ok: false, error: problem ?? "That request was not found. Reload the page." };
+  const why = tidyReason(reason);
+  const issue = requestReasonProblem(why);
+  if (issue) return { ok: false, error: issue };
+
+  const approval = await approveByManager(managerId, pin, request.branchId);
+  if (!approval.ok) return approval;
+
+  // The item first (its own store), then the request is marked, like Approve
+  let done: { ok: true } | { ok: false; error: string };
+  try {
+    done = await putBack(request, request.closed.at, why, approval.approvedBy);
+  } catch (error) {
+    console.error("revertRequestAction: could not put the change back", error);
+    return { ok: false, error: "The change could not be saved. Please try again." };
+  }
+  if (!done.ok) return { ok: false, error: `${done.error} Nothing was reverted.` };
+
+  await markReverted(request.id, approval.approvedBy, why);
+  refreshAll();
+  return { ok: true, message: "Request reverted." };
 }
 
 export async function declineRequestAction(id: unknown, note: unknown, managerId: unknown, pin: unknown): Promise<RequestActionResult> {

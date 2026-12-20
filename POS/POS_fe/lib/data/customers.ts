@@ -18,6 +18,7 @@ import {
   type CustomerInput,
   type CustomerWithStats,
 } from "@/lib/customers";
+import type { RequestBefore } from "@/lib/requests";
 import type { StaffRef } from "@/lib/staff-rules";
 import { CUSTOMER_IMPORT_MAX_ROWS, phoneKey } from "@/lib/customer-import";
 import { tidyFileName } from "@/lib/other-expenses";
@@ -161,7 +162,8 @@ export function lastChange(customers: Customer[]): { at: string; by: string } | 
   return latest;
 }
 
-export type SaveCustomersResult = { ok: true; saved: number } | { ok: false; errors: Record<string, string> };
+/** `before` = the changed customers as they were (new ones aren't in it) */
+export type SaveCustomersResult = { ok: true; saved: number; before: Customer[] } | { ok: false; errors: Record<string, string> };
 
 /**
  * Customers page → Save Changes. All or nothing: every row is checked
@@ -184,7 +186,8 @@ export function saveCustomerChanges(changes: CustomerChange[], by: StaffRef, now
       }
     }
     await writeJson(CUSTOMERS_FILE, updated);
-    return { ok: true, saved: checked.rows.length };
+    const changed = new Set(checked.rows.map((row) => row.id));
+    return { ok: true, saved: checked.rows.length, before: customers.filter((c) => changed.has(c.id)) };
   });
 }
 
@@ -207,7 +210,7 @@ export function setCustomerArchived(id: unknown, archive: boolean, by: StaffRef,
   });
 }
 
-export type PriorResult = { ok: true; customer: Customer } | { ok: false; error: string };
+export type PriorResult = { ok: true; customer: Customer; before: { orders: number; spent: number } } | { ok: false; error: string };
 
 /**
  * Customers page → Edit: set "Before this POS" orders and amount spent
@@ -223,7 +226,41 @@ export function setCustomerPrior(id: unknown, rawOrders: unknown, rawSpent: unkn
     const updated = customers.slice();
     updated[index] = { ...customers[index], prior: { orders: checked.orders, spent: checked.spent, at: now.toISOString(), by } };
     await writeJson(CUSTOMERS_FILE, updated);
-    return { ok: true, customer: updated[index] };
+    const old = customers[index].prior;
+    return { ok: true, customer: updated[index], before: { orders: old?.orders ?? 0, spent: old?.spent ?? 0 } };
+  });
+}
+
+/**
+ * Requests → Revert on a customer change: puts the old values back, only
+ * while the customer still has exactly the values the request gave them.
+ */
+export function revertCustomerChange(id: string, asked: RequestBefore, before: RequestBefore, by: StaffRef, now: Date = new Date()): Promise<{ ok: true } | { ok: false; error: string }> {
+  return runExclusive<{ ok: true } | { ok: false; error: string }>(async () => {
+    const customers = await readCustomers();
+    const index = customers.findIndex((c) => c.id === id);
+    if (index === -1) return { ok: false, error: "That customer was not found. Reload the page." };
+    const current = customers[index];
+    const at = now.toISOString();
+    const changedSince = { ok: false as const, error: "That customer was changed again after this request, so reverting would lose the newer change. Fix it on the Customers page instead." };
+    let updated: Customer;
+    if (asked.kind === "customerTotals" && before.kind === "customerTotals") {
+      if ((current.prior?.orders ?? 0) !== asked.orders || (current.prior?.spent ?? 0) !== asked.spent) return changedSince;
+      updated = { ...current, prior: { orders: before.orders, spent: before.spent, at, by } };
+    } else if (asked.kind === "customerEdit" && before.kind === "customerEdit") {
+      const fields = Object.keys(asked.details) as (keyof typeof asked.details)[];
+      if (fields.some((f) => (current[f] ?? "") !== asked.details[f])) return changedSince;
+      // The same checks as saving: the old phone may belong to someone else by now
+      const checked = checkCustomerChanges(customers, [{ key: id, id, fields: before.details }]);
+      if (!checked.ok) return { ok: false, error: checked.errors[id] ?? "The old details could not be saved." };
+      updated = { ...current, ...checked.rows[0].fields, updatedAt: at, updatedBy: by };
+    } else {
+      return { ok: false, error: "That change could not be read." };
+    }
+    const next = customers.slice();
+    next[index] = updated;
+    await writeJson(CUSTOMERS_FILE, next);
+    return { ok: true };
   });
 }
 
