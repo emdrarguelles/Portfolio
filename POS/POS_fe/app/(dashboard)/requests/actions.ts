@@ -10,6 +10,7 @@
 //                          marked Done
 //   declineRequestAction → an approver: a reason + name + PIN
 //   requestCountAction   → the bell's number (polled by the bell)
+//   bellListAction       → the list under the bell, read when it is opened
 //
 // Anyone could call these, so every value is checked here again.
 // (A "use server" file may only export async functions; types are fine.)
@@ -26,7 +27,7 @@ import { readCustomers, saveCustomerChanges, setCustomerArchived, setCustomerPri
 import { deleteEntry, editEntry, getEntry } from "@/lib/data/cash-drawer";
 import { returnSaleToStock } from "@/lib/data/inventory";
 import { cancelParked, getParked } from "@/lib/data/parked";
-import { addRequest, closeRequest, getRequest, waitingCountFor } from "@/lib/data/requests";
+import { addRequest, bellListFor, closeRequest, getRequest, waitingCountFor } from "@/lib/data/requests";
 import { getSale, refundSale } from "@/lib/data/sales";
 import { checkStaffPin } from "@/lib/data/staff";
 import { formatClaimNo, formatPeso } from "@/lib/format";
@@ -34,6 +35,7 @@ import {
   closeProblem,
   requestReasonProblem,
   tidyReason,
+  type BellList,
   type ChangeRequest,
   type RequestTarget,
 } from "@/lib/requests";
@@ -176,7 +178,7 @@ export async function sendRequestAction(target: unknown, reason: unknown, pin: u
   });
   if (!result.ok) return result;
   refreshAll();
-  return { ok: true, message: "Request sent. An approver will see it under the bell and do it from the Requests page." };
+  return { ok: true, message: "Request sent. An approver will see it under the bell and can approve it on the Requests page." };
 }
 
 /** Makes the change a request asked for, with the approver recorded (same stores as on-the-spot approvals) */
@@ -249,7 +251,7 @@ export async function doRequestAction(id: unknown, managerId: unknown, pin: unkn
   const closed = await closeRequest(request.id, "done", approval.approvedBy, "");
   refreshAll();
   if (!closed.ok) return { ok: true, message: "The change was made." };
-  return { ok: true, message: "Done. The change was made." };
+  return { ok: true, message: "Request completed. The change was made." };
 }
 
 export async function declineRequestAction(id: unknown, note: unknown, managerId: unknown, pin: unknown): Promise<RequestActionResult> {
@@ -274,4 +276,10 @@ export async function declineRequestAction(id: unknown, note: unknown, managerId
 export async function requestCountAction(): Promise<number> {
   const me = await staffForAction();
   return me ? waitingCountFor(me) : 0;
+}
+
+/** The list under the bell: only what the signed-in person may see */
+export async function bellListAction(): Promise<{ ok: true; list: BellList } | { ok: false; error: string }> {
+  const me = await staffForAction();
+  return me ? { ok: true, list: await bellListFor(me) } : { ok: false, error: SIGNED_OUT_ERROR };
 }

@@ -7,7 +7,7 @@
 // Optional extras (Cash Drawer edit): `children` adds fields above the
 // reason (their state lives in the parent; `onOpen` resets it), `validate`
 // checks them first, and `variant="plain"` makes the button not red.
-// `askReason={false}` leaves the reason out (Requests page → Do it).
+// `askReason={false}` leaves the reason out (Requests page → Approve).
 //
 // `onRequest` (change requests, lib/requests.ts): adds the link "No
 // approver here? Send a request". It switches the dialog to the request
@@ -146,7 +146,7 @@ export default function ManagerActionButton({
       <p className={styles.text}>{description}</p>
       {asking && (
         <p className={styles.text}>
-          Nothing changes yet. An approver sees your request under the bell and does it from the Requests page.
+          Nothing changes yet. An approver sees your request under the bell and can approve it on the Requests page.
         </p>
       )}
 

@@ -1,10 +1,10 @@
 // /requests (server): change requests (lib/requests.ts). Opened from the
 // bell in the top bar. Anyone signed in may come in:
 //   approvers (Super Admin anywhere; ticked roles at their home branch) see
-//   every request at the branches they approve for, with Do it / Decline
+//   every request at the branches they approve for, with Approve / Decline
 //   on the waiting ones;
 //   everyone also sees their own requests and how each went.
-// Tabs (Waiting · Done · Declined) are links (?tab=done), newest first.
+// Tabs (Pending · Completed · Declined) are links (?tab=done), newest first.
 import Link from "next/link";
 import PageTitle from "@/components/header/PageTitle";
 import { requireStaff } from "@/lib/auth";
@@ -13,7 +13,7 @@ import { approverCheck, readRequests } from "@/lib/data/requests";
 import { listActiveStaff } from "@/lib/data/staff";
 import { formatPeso } from "@/lib/format";
 import { approversFor } from "@/lib/permissions";
-import { REQUEST_TABS, requestLabel, requestsFor, targetDetail } from "@/lib/requests";
+import { REQUEST_STATUS_LABEL, REQUEST_TABS, requestLabel, requestsFor, requestsTabHref, targetDetail } from "@/lib/requests";
 import { slipDateTime } from "@/lib/slip";
 import RequestActions from "./_components/RequestActions";
 import styles from "./_components/requests.module.css";
@@ -39,14 +39,14 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
       <PageTitle title="Requests" />
       <p className={styles.intro}>
         Changes staff asked for: a refund, cancelling a parked order, changing or deleting a Cash Drawer entry, or
-        changing, archiving or restoring a customer. An approver does each one here with their PIN, or declines it.
+        changing, archiving or restoring a customer. An approver approves each one here with their PIN, or declines it.
       </p>
 
       <nav className={styles.tabs} aria-label="Requests">
         {REQUEST_TABS.map((t) => (
           <Link
             key={t.status}
-            href={t.status === "waiting" ? "/requests" : `/requests?tab=${t.status}`}
+            href={requestsTabHref(t.status)}
             className={t.status === tab ? `${styles.tab} ${styles.tabActive}` : styles.tab}
             aria-current={t.status === tab ? "page" : undefined}
           >
@@ -57,7 +57,7 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
 
       {shown.length === 0 ? (
         <p className={styles.empty}>
-          {tab === "waiting" ? "No requests waiting." : tab === "done" ? "No requests done yet." : "No requests declined."}
+          {tab === "waiting" ? "No pending requests." : tab === "done" ? "No completed requests yet." : "No declined requests."}
         </p>
       ) : (
         <ul className={styles.list}>
@@ -80,7 +80,7 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
                 </p>
                 {r.closed && (
                   <p className={r.status === "declined" ? `${styles.meta} ${styles.declined}` : styles.meta}>
-                    {r.status === "done" ? "Done" : "Declined"} by {r.closed.by.name} · {slipDateTime(r.closed.at)}
+                    {REQUEST_STATUS_LABEL[r.status]} by {r.closed.by.name} · {slipDateTime(r.closed.at)}
                     {r.status === "declined" && r.closed.note && <>: {r.closed.note}</>}
                   </p>
                 )}

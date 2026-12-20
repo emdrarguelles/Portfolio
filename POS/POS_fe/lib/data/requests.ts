@@ -9,8 +9,10 @@ import { approvalProblem } from "@/lib/permissions";
 import {
   ALREADY_WAITING,
   bellCount,
+  bellList,
   closeProblem,
   waitingFor,
+  type BellList,
   type ChangeRequest,
   type RequestTarget,
 } from "@/lib/requests";
@@ -42,6 +44,12 @@ export async function approverCheck(me: StaffMember): Promise<(branchId: number)
 export async function waitingCountFor(me: StaffMember): Promise<number> {
   const [list, canApproveAt] = await Promise.all([readRequests(), approverCheck(me)]);
   return bellCount(list, canApproveAt);
+}
+
+/** The list under the bell for `me` (rules: bellList) */
+export async function bellListFor(me: StaffMember, now: Date = new Date()): Promise<BellList> {
+  const [list, canApproveAt] = await Promise.all([readRequests(), approverCheck(me)]);
+  return bellList(list, me.id, canApproveAt, now);
 }
 
 export async function getRequest(id: unknown): Promise<ChangeRequest | undefined> {

@@ -1,7 +1,7 @@
 "use client";
-// RequestActions (client): Do it / Decline on a waiting request (Requests
+// RequestActions (client): Approve / Decline on a waiting request (Requests
 // page). Both use the same approval pop-up as everywhere else: the
-// approver picks their name and types their PIN. Do it needs no reason
+// approver picks their name and types their PIN. Approve needs no reason
 // (the request has one); Decline asks why. The server checks everything
 // again (app/(dashboard)/requests/actions.ts).
 import ManagerActionButton from "@/components/ui/ManagerActionButton";
@@ -13,11 +13,11 @@ export default function RequestActions({ id, title, managers }: { id: string; ti
   return (
     <div className={styles.actions}>
       <ManagerActionButton
-        label="Do it"
+        label="Approve"
         title={title}
         description="The change is made exactly as asked, and you're recorded as the approver. It can't be undone."
         reasonPlaceholder=""
-        confirmLabel="Do it"
+        confirmLabel="Approve"
         managers={managers}
         askReason={false}
         onConfirm={async (_reason, managerId, pin) => {
