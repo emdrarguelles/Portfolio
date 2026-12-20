@@ -46,6 +46,8 @@ export type DrawerEntry = {
   edits: EntryEdit[];
   /** Deleted entries are kept, marked, and no longer counted */
   deleted: { at: string; by: StaffRef; reason: string } | null;
+  /** Deletes that were taken back (Requests → Revert, decision 0058) */
+  revertedDeletes?: { deleted: { at: string; by: StaffRef; reason: string }; at: string; by: StaffRef; reason: string }[];
 };
 
 /** A Starting Cash change for one day. The latest one for a day wins. */

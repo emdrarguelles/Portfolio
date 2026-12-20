@@ -192,6 +192,62 @@ export function deleteEntry(id: unknown, rawReason: unknown, approvedBy: StaffRe
   });
 }
 
+const CHANGED_SINCE = "That entry was changed again after this request, so reverting would lose the newer change. Fix it on the Cash Drawer page instead.";
+
+/**
+ * Requests → Revert on an edit: puts back the values from before, as a new
+ * edit, so the entry's history shows both. Only while that edit is still the
+ * latest one (`madeBy` = when the request was completed).
+ */
+export function revertEntryEdit(
+  id: unknown,
+  asked: { amount: number; name: string; paidWith: string },
+  madeBy: string,
+  reason: string,
+  by: StaffRef,
+  now: Date = new Date(),
+): Promise<DrawerResult> {
+  return runExclusive<DrawerResult>(async () => {
+    const file = await readDrawer();
+    const index = file.entries.findIndex((e) => e.id === id);
+    if (index === -1) return { ok: false, error: "That entry was not found. Reload the page." };
+    const entry = file.entries[index];
+    if (entry.deleted) return { ok: false, error: "That entry was deleted after this request, so it can't be reverted." };
+    const last = entry.edits.at(-1);
+    const same = entry.amount === asked.amount && entry.name === asked.name && entry.paidWith === asked.paidWith;
+    if (!last || last.at > madeBy || !same) return { ok: false, error: CHANGED_SINCE };
+
+    const old = Object.fromEntries(last.changes.map((c) => [c.field, c.from])) as Partial<Pick<DrawerEntry, "amount" | "name" | "paidWith">>;
+    const changes = last.changes.map((c) => ({ field: c.field, from: c.to, to: c.from }));
+    const updated: DrawerEntry = { ...entry, ...old, edits: [...entry.edits, { at: now.toISOString(), by, reason, changes }] };
+    const entries = file.entries.slice();
+    entries[index] = updated;
+    await writeJson(DRAWER_FILE, { ...file, entries });
+    return { ok: true, entry: updated };
+  });
+}
+
+/** Requests → Revert on a delete: the entry counts again */
+export function revertEntryDelete(id: unknown, madeBy: string, reason: string, by: StaffRef, now: Date = new Date()): Promise<DrawerResult> {
+  return runExclusive<DrawerResult>(async () => {
+    const file = await readDrawer();
+    const index = file.entries.findIndex((e) => e.id === id);
+    if (index === -1) return { ok: false, error: "That entry was not found. Reload the page." };
+    const entry = file.entries[index];
+    if (!entry.deleted) return { ok: false, error: "That entry isn't deleted any more." };
+    if (entry.deleted.at > madeBy) return { ok: false, error: "That entry was deleted again after this request." };
+    const updated: DrawerEntry = {
+      ...entry,
+      deleted: null,
+      revertedDeletes: [...(entry.revertedDeletes ?? []), { deleted: entry.deleted, at: now.toISOString(), by, reason }],
+    };
+    const entries = file.entries.slice();
+    entries[index] = updated;
+    await writeJson(DRAWER_FILE, { ...file, entries });
+    return { ok: true, entry: updated };
+  });
+}
+
 export type StartingCashResult = { ok: true; set: StartingCashSet } | { ok: false; error: string };
 
 /** Anyone signed in may change a day's Starting Cash of one branch's drawer, with a reason; it's recorded. */

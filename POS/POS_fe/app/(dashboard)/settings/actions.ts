@@ -163,13 +163,14 @@ export async function saveGrantsAction(grants: unknown): Promise<SettingsResult>
 
 /**
  * Demo site only (DEMO_MODE=1): deletes everything and puts the starting
- * demo data back (lib/data/demo.ts). Everyone is signed out, so it ends on
+ * demo data back, with or without the test data (lib/data/demo.ts). Everyone is signed out, so it ends on
  * the sign-in page. Returns only when something went wrong.
  */
-export async function resetDemoAction(): Promise<SettingsResult> {
+export async function resetDemoAction(startWith: unknown): Promise<SettingsResult> {
   if (!(await staffForAction("admin"))) return { ok: false, error: ADMIN_ONLY_ERROR };
   if (!isDemo()) return { ok: false, error: "This is not the demo site." };
-  const result = await resetDemo();
+  if (startWith !== "testData" && startWith !== "empty") return { ok: false, error: "Pick Test data or Empty." };
+  const result = await resetDemo(startWith);
   if (!result.ok) return result;
   revalidatePath("/", "layout");
   redirect("/login");

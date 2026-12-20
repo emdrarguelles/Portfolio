@@ -8,7 +8,8 @@
 //   "Customer: Ana (Walk-in) · 0917…  [Make customer]"  (managers, Walk-in sale)
 //   "Customer: Bianca Cruz · 0917…  First sold to Walk-in; linked … [Unlink]"
 // then the notes, then the lines and the side column (receipt, cashier,
-// payment, parked info, refund). Make customer links THIS sale to an
+// payment, parked info, then every refund and revert, oldest first, with
+// the next step's button: Refund or Revert refund). Make customer links THIS sale to an
 // existing or new customer (MakeCustomerDialog); one sale at a time.
 //
 // "Open receipt" shows the receipt in a panel over the right side of the
@@ -21,9 +22,9 @@ import type { Sale } from "@/lib/data/sales";
 import { formatDateTime } from "@/lib/date";
 import { formatClaimNo, formatPeso } from "@/lib/format";
 import type { StaffRef } from "@/lib/staff-rules";
-import { saleNotes, saleStaff } from "@/lib/transactions";
+import { refundHistory, saleNotes, saleStaff } from "@/lib/transactions";
 import RowExpandButton from "./RowExpandButton";
-import RefundButton from "./RefundButton";
+import RefundButton, { RevertRefundButton } from "./RefundButton";
 import MakeCustomerDialog from "./MakeCustomerDialog";
 import { unlinkWalkInAction } from "../actions";
 import { COLUMN_COUNT } from "./columns";
@@ -217,11 +218,14 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
                     Parked {formatDateTime(sale.parked.parkedAt)}, paid {formatDateTime(sale.createdAt)}
                   </p>
                 )}
-                {sale.refund ? (
-                  <p className={styles.refundNote}>
-                    Refunded {formatDateTime(sale.refund.at)}
-                    {sale.refund.approvedBy && ` · approved by ${sale.refund.approvedBy.name}`}: {sale.refund.reason}
+                {refundHistory(sale).map((step) => (
+                  <p key={`${step.kind} ${step.at}`} className={step.kind === "refunded" ? styles.refundNote : styles.revertNote}>
+                    {step.kind === "refunded" ? "Refunded" : "Refund reverted"} {formatDateTime(step.at)}
+                    {step.by && ` · approved by ${step.by}`}: {step.reason}
                   </p>
+                ))}
+                {sale.refund ? (
+                  <RevertRefundButton receiptNo={sale.receiptNo} refundAt={sale.refund.at} managers={managers} />
                 ) : (
                   <RefundButton receiptNo={sale.receiptNo} total={sale.total} managers={managers} />
                 )}

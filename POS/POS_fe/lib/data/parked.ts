@@ -42,6 +42,8 @@ export type ParkedOrder = Totals & {
   walkIn?: boolean;
   paid?: { at: string; receiptNo: number };
   cancelled?: ParkedCancel;
+  /** Cancels that were taken back (Requests → Revert, decision 0058) */
+  revertedCancels?: { cancelled: ParkedCancel; at: string; by: StaffRef; reason: string }[];
 };
 
 export type ParkedCancel = {
@@ -146,5 +148,21 @@ export function cancelParked(branchId: number, claimNo: number, cancelled: Parke
     next[index] = order;
     await writeParked(next);
     return { ok: true, order };
+  });
+}
+
+/** Puts an order a request cancelled back in Saved Park. `madeBy` = when that request was completed */
+export function revertCancel(branchId: number, claimNo: number, madeBy: string, by: StaffRef, reason: string, now: Date = new Date()): Promise<{ ok: true } | { ok: false }> {
+  return runExclusive<{ ok: true } | { ok: false }>(async () => {
+    const orders = await readParked();
+    const found = findClaim(orders, branchId, claimNo);
+    if (!found.ok) return { ok: false };
+    const { cancelled, ...order } = orders[found.index];
+    if (order.status !== "cancelled" || !cancelled || cancelled.at > madeBy) return { ok: false };
+    const at = now.toISOString();
+    const next = orders.slice();
+    next[found.index] = { ...order, status: "open", updatedAt: at, revertedCancels: [...(order.revertedCancels ?? []), { cancelled, at, by, reason }] };
+    await writeParked(next);
+    return { ok: true };
   });
 }

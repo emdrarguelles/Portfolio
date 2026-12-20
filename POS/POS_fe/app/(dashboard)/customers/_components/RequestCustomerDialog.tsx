@@ -115,7 +115,7 @@ export default function RequestCustomerDialog({ customer, onClose }: { customer:
         ) : (
           <>
             <p className={styles.meta}>
-              Nothing changes yet. An approver sees your request under the bell and does it from the Requests page.
+              Nothing changes yet. An approver sees your request under the bell and can approve it on the Requests page.
             </p>
 
             <fieldset className={styles.requestWhat}>

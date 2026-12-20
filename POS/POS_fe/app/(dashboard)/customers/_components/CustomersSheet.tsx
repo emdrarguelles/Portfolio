@@ -305,7 +305,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
 
       {!canEdit && (
         <p className={styles.readOnlyNote}>
-          You can look up customers here. To change one, tap Request change on its row: an approver does it from the
+          You can look up customers here. To change one, tap Request change on its row: an approver can approve it on the
           Requests page.
         </p>
       )}

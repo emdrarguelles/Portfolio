@@ -11,9 +11,16 @@ What the demo does differently (only when `DEMO_MODE=1` is set):
   here is real."
 - On its first start it fills itself with sample data (`lib/demo.ts`):
   5 staff, 2 branches, Business Details, the sample items, 5 products
-  with stock and Low at, Link Add-ons. No sales.
+  with stock and Low at, Link Add-ons.
+- On top of that, about two months of made-up days up to today
+  (`lib/demo-history.ts`): sales, refunds, customers, parked orders, Cash
+  Drawer, requests, stock, schedules, time records, payroll and expenses.
+  Phone numbers all start with 0900 000 or 0900 111, so nobody real gets
+  called.
 - **Settings → Demo → Reset demo data** (Super Admin) deletes everything
-  made in the demo and puts the sample data back. Everyone is signed out.
+  in the demo and starts it over, with **Test data** (dates counted from
+  that day) or **Empty** (only the staff, branches, items and products). Everyone is signed out. A demo set up before the test data
+  existed needs this once to get it.
 
 ## Set it up (once)
 
@@ -44,7 +51,7 @@ a little differently.
    3000). Railway picks the port itself. If the link says "Application
    failed to respond", edit the domain and fix the port.
 7. Railway builds and starts it. In the service's logs you should see
-   `Demo set up: 5 staff (alex, bea, carlo, dina, eli), 2 branches, 5 products.`
+   `Demo set up: 5 staff (alex, bea, carlo, dina, eli), 2 branches, 5 products; …`
    If it says `DEMO_PIN …` instead, fix the variable and redeploy. If a
    build fails at "Railpack failed to prepare the build", redeploy once
    before looking further (it went through on the second try).
