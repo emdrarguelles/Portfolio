@@ -88,24 +88,40 @@ button {
   }
 
   /*
-    When a receipt or claim slip is on screen (class "print-area"), print
-    ONLY that slip, at the top of the paper, whatever else is on the page
-    (the Register, the Transactions table…). Pages without a slip print
-    as normal, because of :has().
+    When a receipt, claim slip or payslip is on screen (class
+    "print-area"), print ONLY that, at the top of the paper, whatever else
+    is on the page (the Register, the Payroll tables…). Pages without one
+    print as normal, because of :has().
+
+    Everything else is taken off the page (display: none), not only made
+    invisible: an invisible page keeps its length, and the payslip came out
+    once on each of its pages (2026-12-20).
   */
-  body:has(.print-area) * {
-    visibility: hidden;
+  body:has(.print-area) :not(.print-area, .print-area *, :has(.print-area)) {
+    display: none !important;
   }
 
-  body:has(.print-area) .print-area,
-  body:has(.print-area) .print-area * {
-    visibility: visible;
+  /* What is around it (page, panel, pop-up) adds no space, and is never
+     pinned: browsers print a pinned (fixed) box again on every page */
+  body:has(.print-area),
+  body:has(.print-area) :has(.print-area) {
+    display: block !important;
+    position: static !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
   }
 
   body:has(.print-area) .print-area {
-    position: fixed;
-    top: 0;
-    left: 0;
+    margin: 0;
   }
 }
 
