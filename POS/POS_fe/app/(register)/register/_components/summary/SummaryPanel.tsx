@@ -35,6 +35,7 @@ import TotalsBlock from "./TotalsBlock";
 import PayButtons from "./PayButtons";
 import SavedParkPanel from "./SavedParkPanel";
 import CustomerPanel from "./CustomerPanel";
+import WalkInPanel from "./WalkInPanel";
 import CustomerButton from "../catalog/CustomerButton";
 import SlipPanel from "./SlipPanel";
 import SwitchPanel from "./SwitchPanel";
@@ -114,6 +115,9 @@ function PanelBody({ lastReceiptNo, openParked, tabletBranchId, parkBranchOption
   }
   if (view.name === "customer") {
     return <CustomerPanel onShowItems={onShowItems} />;
+  }
+  if (view.name === "walkIn") {
+    return <WalkInPanel onShowItems={onShowItems} />;
   }
   if (view.name === "slip") {
     return <SlipPanel slip={view.slip} back={view.back} onShowItems={onShowItems} />;

@@ -3,30 +3,36 @@
 //   - Search by name or phone (asked on the server, so the full customer
 //     list never sits on the tablet). Empty search = most recently added.
 //   - Tap a customer to link them to the order.
-//   - New customer: name (required), phone, location, email, notes. Saving
-//     adds them and links them straight away.
+//   - A customer saved without a phone number: asks for it first, and saves
+//     it to their details (decision 0050).
+//   - New customer: name and phone (required), location, email, notes.
+//     Saving adds them and links them straight away.
 // Every result shows Orders and Total spent (paid, not refunded).
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ChevronLeft, Footprints, Search, UserPlus } from "lucide-react";
-import { customerRefOf, WALK_IN } from "@/lib/cart";
+import { customerPhoneProblem, customerRefOf } from "@/lib/cart";
 import { checkCustomer, CUSTOMER_FIELD_MAX, customerRef, type Customer, type CustomerWithStats } from "@/lib/customers";
 import LocationPicker from "@/components/customers/LocationPicker";
 import { formatCount, formatPeso } from "@/lib/format";
-import { addCustomerAction, searchCustomersAction } from "../../actions";
+import { addCustomerAction, addMissingPhoneAction, searchCustomersAction } from "../../actions";
 import { useCart } from "../CartProvider";
 import { useRegisterView } from "../RegisterView";
+import FormField, { focusField } from "./FormField";
 import styles from "../register.module.css";
 
 const EMPTY_FORM = { name: "", phone: "", location: "", email: "", notes: "" };
 type Form = typeof EMPTY_FORM;
 
 const FIELDS: { key: keyof Form; label: string; placeholder?: string; type?: string; inputMode?: "tel" | "email" }[] = [
-  { key: "name", label: "Name" },
-  { key: "phone", label: "Phone (optional)", placeholder: "e.g. 0917 123 4567", type: "tel", inputMode: "tel" },
+  { key: "name", label: "Name (required)" },
+  { key: "phone", label: "Phone (required)", placeholder: "e.g. 0917 123 4567", type: "tel", inputMode: "tel" },
   { key: "location", label: "Location (optional)", placeholder: "e.g. Tower 2, unit 12B" },
   { key: "email", label: "Email (optional)", type: "email", inputMode: "email" },
   { key: "notes", label: "Notes (optional)", placeholder: "e.g. Prefers no fabric conditioner" },
 ];
+
+/** What linking needs to know about a customer */
+type Linkable = Pick<Customer, "id" | "name" | "phone"> & { location?: string };
 
 export default function CustomerPanel({ onShowItems }: { onShowItems: () => void }) {
   const { state, dispatch } = useCart();
@@ -35,6 +41,14 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
   const [results, setResults] = useState<CustomerWithStats[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  // A customer with no phone number yet: asked for before they're linked.
+  // Starts with the order's own customer if theirs is missing.
+  const [missing, setMissing] = useState<Linkable | null>(() => {
+    const linked = customerRefOf(state.customer);
+    return linked && !linked.phone ? linked : null;
+  });
+  const [problem, setProblem] = useState<{ field: string; error: string } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState<Form>(EMPTY_FORM);
   const [pending, startTransition] = useTransition();
 
@@ -55,21 +69,59 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
     };
   }, [query]);
 
-  function link(customer: Pick<Customer, "id" | "name" | "phone" | "location">) {
-    dispatch({ type: "setCustomer", customer: customerRef(customer) });
+  function link(customer: Linkable) {
+    if (!customer.phone) {
+      setForm(EMPTY_FORM);
+      clearErrors();
+      setMissing(customer);
+      return;
+    }
+    dispatch({ type: "setCustomer", customer: customerRef({ ...customer, location: customer.location ?? "" }) });
     show({ name: "order" });
+  }
+
+  function clearErrors() {
+    setError(null);
+    setProblem(null);
+  }
+
+  /** Under its own box when it belongs to one, else above the button */
+  function showProblem(p: { error: string; field?: string }) {
+    if (p.field && p.field !== "location") {
+      setProblem({ field: p.field, error: p.error });
+      focusField(formRef.current, p.field);
+    } else setError(p.error);
+  }
+
+  function backToSearch() {
+    setAdding(false);
+    setMissing(null);
+    clearErrors();
+  }
+
+  function savePhone(customer: Linkable) {
+    const bad = customerPhoneProblem(form.phone.trim());
+    if (bad) {
+      showProblem({ field: "phone", error: bad });
+      return;
+    }
+    startTransition(async () => {
+      const result = await addMissingPhoneAction(customer.id, form.phone);
+      if (!result.ok) showProblem(result);
+      else link(result.customer);
+    });
   }
 
   function save() {
     const checked = checkCustomer(form);
     if (!checked.ok) {
-      setError(checked.error);
+      showProblem(checked);
       return;
     }
     startTransition(async () => {
       const result = await addCustomerAction(form);
       if (!result.ok) {
-        setError(result.error);
+        showProblem(result);
         return;
       }
       link(result.customer);
@@ -83,19 +135,59 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
           <ChevronLeft size={18} aria-hidden="true" />
           Back
         </button>
-        <h2 className={styles.summaryTitle}>{adding ? "New customer" : "Customer"}</h2>
+        <h2 className={styles.summaryTitle}>{missing ? "Phone number" : adding ? "New customer" : "Customer"}</h2>
         <button
           type="button"
           className={styles.headerButton}
-          onClick={() => (adding ? (setAdding(false), setError(null)) : show({ name: "order" }))}
+          onClick={() => (adding || missing ? backToSearch() : show({ name: "order" }))}
         >
           <ArrowLeft size={16} aria-hidden="true" />
-          {adding ? "Back to search" : "Back to order"}
+          {adding || missing ? "Back to search" : "Back to order"}
         </button>
       </div>
 
-      {adding ? (
+      {missing ? (
         <form
+          ref={formRef}
+          noValidate
+          className={styles.customerForm}
+          onSubmit={(e) => {
+            e.preventDefault();
+            savePhone(missing);
+          }}
+        >
+          <p className={styles.panelNote} style={{ margin: 0 }}>
+            <strong>{missing.name}</strong> has no phone number yet. Ask for it, so the shop can call them. It is saved to
+            their customer details.
+          </p>
+          <FormField
+            name="phone"
+            label="Phone (required)"
+            type="tel"
+            inputMode="tel"
+            placeholder="e.g. 0917 123 4567"
+            maxLength={CUSTOMER_FIELD_MAX.phone}
+            autoFocus
+            value={form.phone}
+            error={problem?.field === "phone" ? problem.error : null}
+            onChange={(phone) => {
+              setForm({ ...form, phone });
+              clearErrors();
+            }}
+          />
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className={styles.buttonPrimary} disabled={pending}>
+            {pending ? "Saving…" : "Save and add to order"}
+          </button>
+        </form>
+      ) : adding ? (
+        <form
+          ref={formRef}
+          noValidate
           className={styles.customerForm}
           onSubmit={(e) => {
             e.preventDefault();
@@ -117,24 +209,22 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
                 />
               </div>
             ) : (
-            <label key={f.key}>
-              <span className={styles.fieldLabel}>{f.label}</span>
-              <input
-                className={styles.amountInput}
-                style={{ width: "100%" }}
+              <FormField
+                key={f.key}
+                name={f.key}
+                label={f.label}
                 type={f.type ?? "text"}
                 inputMode={f.inputMode}
                 maxLength={CUSTOMER_FIELD_MAX[f.key]}
-                autoComplete="off"
                 placeholder={f.placeholder}
                 autoFocus={f.key === "name"}
                 value={form[f.key]}
-                onChange={(e) => {
-                  setForm({ ...form, [f.key]: e.target.value });
-                  setError(null);
+                error={problem?.field === f.key ? problem.error : null}
+                onChange={(value) => {
+                  setForm({ ...form, [f.key]: value });
+                  clearErrors();
                 }}
               />
-            </label>
             ),
           )}
           {error && (
@@ -164,13 +254,10 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
             <button
               type="button"
               className={styles.buttonSecondary}
-              onClick={() => {
-                dispatch({ type: "setCustomer", customer: WALK_IN });
-                show({ name: "order" });
-              }}
+              onClick={() => show({ name: "walkIn" })}
             >
               <Footprints size={16} aria-hidden="true" />
-              Walk-in (no details)
+              Walk-in
             </button>
             <button
               type="button"
@@ -179,7 +266,7 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
                 // Typed a name that wasn't found? Start the form with it.
                 const typed = query.trim();
                 setForm({ ...EMPTY_FORM, ...(/\d{3}/.test(typed) ? { phone: typed } : { name: typed }) });
-                setError(null);
+                clearErrors();
                 setAdding(true);
               }}
             >
@@ -212,7 +299,7 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
                     <span className={styles.customerWho}>
                       <span className={styles.cartLineName}>{c.name}</span>
                       <span className={styles.cartLineDetail}>
-                        {[c.phone, c.location].filter(Boolean).join(" · ") || "No phone or location"}
+                        {[c.phone || "No phone number yet", c.location].filter(Boolean).join(" · ")}
                       </span>
                     </span>
                     <span className={styles.customerStats}>

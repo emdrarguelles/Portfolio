@@ -58,8 +58,8 @@ const PAGE_SIZE = 50;
 const EMPTY_VALUES: Values = { name: "", phone: "", location: "", email: "", notes: "" };
 
 const COLUMNS: SheetColumn[] = [
-  { key: "name", label: "Name", editable: true, maxLength: CUSTOMER_FIELD_MAX.name, width: 200 },
-  { key: "phone", label: "Phone", editable: true, maxLength: CUSTOMER_FIELD_MAX.phone, inputMode: "tel", width: 150 },
+  { key: "name", label: "Name (required)", editable: true, maxLength: CUSTOMER_FIELD_MAX.name, width: 200 },
+  { key: "phone", label: "Phone (required)", editable: true, maxLength: CUSTOMER_FIELD_MAX.phone, inputMode: "tel", width: 150 },
   { key: "location", label: "Location", editable: true, maxLength: CUSTOMER_FIELD_MAX.location, width: 140 },
   { key: "email", label: "Email", editable: true, maxLength: CUSTOMER_FIELD_MAX.email, inputMode: "email", width: 200 },
   { key: "notes", label: "Notes", editable: true, maxLength: CUSTOMER_FIELD_MAX.notes, width: 220 },
@@ -76,7 +76,7 @@ function matches(c: CustomerSheetRow, q: string): boolean {
 }
 
 /** Same columns, nothing editable (people who can only ask for changes) */
-const READ_ONLY_COLUMNS: SheetColumn[] = COLUMNS.map((c) => ({ ...c, editable: false }));
+const READ_ONLY_COLUMNS: SheetColumn[] = COLUMNS.map((c) => ({ ...c, label: c.label.replace(" (required)", ""), editable: false }));
 
 type CustomersSheetProps = {
   customers: CustomerSheetRow[];

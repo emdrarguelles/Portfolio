@@ -3,13 +3,15 @@
 // sale → Make customer, beside "Walk-in") to a customer.
 //   Existing customer → search by name or phone, tap one.
 //   New customer      → name, phone, location (Tower picker: RLC Tower 1–3
-//                       + unit, or Other), email, notes. The name starts
-//                       as the first sale's notes, to correct.
+//                       + unit, or Other), email, notes. Name and phone
+//                       are required and start as the walk-in's (older
+//                       sales have none: the name starts as the notes).
 // Proceed (green, left) links the sale; Cancel
 // (red, right). Each sale stays marked as first sold to Walk-in, with who
 // linked it and when. Checked again on the server (linkWalkInsAction).
 import { useEffect, useRef, useState, useTransition } from "react";
 import LocationPicker from "@/components/customers/LocationPicker";
+import type { WalkInContact } from "@/lib/cart";
 import { checkCustomer, CUSTOMER_FIELD_MAX, type CustomerWithStats } from "@/lib/customers";
 import { formatCount, formatPeso } from "@/lib/format";
 import { searchCustomersAction } from "@/app/(register)/register/actions";
@@ -17,7 +19,7 @@ import { linkWalkInsAction } from "../actions";
 import styles from "./transactions.module.css";
 
 /** The Walk-in sale(s) to link */
-export type LinkableSale = { receiptNo: number; total: number; notes: string };
+export type LinkableSale = { receiptNo: number; total: number; notes: string; contact?: WalkInContact };
 
 type MakeCustomerDialogProps = {
   sales: LinkableSale[];
@@ -34,7 +36,8 @@ export default function MakeCustomerDialog({ sales, onDone, onClose }: MakeCusto
   const [results, setResults] = useState<CustomerWithStats[] | null>(null);
   const [picked, setPicked] = useState<CustomerWithStats | null>(null);
   const firstNotes = sales.find((s) => s.notes)?.notes ?? "";
-  const [form, setForm] = useState({ name: firstNotes.slice(0, CUSTOMER_FIELD_MAX.name), phone: "", location: "", email: "", notes: "" });
+  const contact = sales.find((s) => s.contact)?.contact;
+  const [form, setForm] = useState({ name: contact?.name ?? firstNotes.slice(0, CUSTOMER_FIELD_MAX.name), phone: contact?.phone ?? "", location: "", email: "", notes: "" });
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -57,7 +60,8 @@ export default function MakeCustomerDialog({ sales, onDone, onClose }: MakeCusto
   }, [query, mode]);
 
   const total = sales.reduce((t, s) => t + s.total, 0);
-  const ready = mode === "existing" ? picked !== null : checkCustomer(form).ok;
+  // New customer: Proceed stays on, and says what is missing when pressed
+  const ready = mode === "new" || picked !== null;
 
   function proceed() {
     if (mode === "new") {
@@ -188,8 +192,8 @@ export default function MakeCustomerDialog({ sales, onDone, onClose }: MakeCusto
           </>
         ) : (
           <div className={styles.dialogFields}>
-            {field("name", "Name", { autoFocus: true })}
-            {field("phone", "Phone (optional)", { type: "tel", inputMode: "tel", placeholder: "e.g. 0917 123 4567" })}
+            {field("name", "Name (required)", { autoFocus: true })}
+            {field("phone", "Phone (required)", { type: "tel", inputMode: "tel", placeholder: "e.g. 0917 123 4567" })}
             <div className={styles.dialogField}>
               <span className={styles.dialogLabel}>Location (optional)</span>
               <LocationPicker

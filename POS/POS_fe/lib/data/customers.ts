@@ -5,12 +5,13 @@
 // Rules: lib/customers.ts. Orders and Total spent come from sales.json:
 // sales linked to the customer (sale.customer.id), refunded ones left out.
 import { randomBytes } from "node:crypto";
-import { roundMoney } from "@/lib/cart";
+import { customerPhoneProblem, roundMoney } from "@/lib/cart";
 import {
   checkCustomer,
   checkCustomerChanges,
   checkPrior,
   type CustomerChange,
+  type CustomerFields,
   matchesCustomerSearch,
   phoneDigits,
   type Customer,
@@ -75,7 +76,20 @@ export async function searchCustomers(query: string, limit: number = SEARCH_LIMI
     .map((c) => withTotals(c, stats));
 }
 
-export type AddCustomerResult = { ok: true; customer: Customer } | { ok: false; error: string };
+export type AddCustomerResult =
+  | { ok: true; customer: Customer }
+  /** `field` = the box the problem is in, when it is one box */
+  | { ok: false; error: string; field?: keyof CustomerFields };
+
+/** Why this phone can't be used: another customer already has it. null = free. */
+function phoneTaken(customers: readonly Customer[], phone: string): string | null {
+  const digits = phoneDigits(phone);
+  const same = customers.find((c) => phoneDigits(c.phone) === digits);
+  if (!same) return null;
+  return same.archived
+    ? `${same.name} (archived) already has the phone number ${same.phone}. Ask a manager to restore them on the Customers page.`
+    : `${same.name} already has the phone number ${same.phone}. Search for them instead.`;
+}
 
 /** Adds a customer. A phone number already used by someone else is refused. */
 export function addCustomer(input: CustomerInput, by: StaffRef, now: Date = new Date()): Promise<AddCustomerResult> {
@@ -83,16 +97,8 @@ export function addCustomer(input: CustomerInput, by: StaffRef, now: Date = new 
     const checked = checkCustomer(input);
     if (!checked.ok) return checked;
     const customers = await readCustomers();
-    const digits = phoneDigits(checked.fields.phone);
-    const same = digits && customers.find((c) => phoneDigits(c.phone) === digits);
-    if (same) {
-      return {
-        ok: false,
-        error: same.archived
-          ? `${same.name} (archived) already has the phone number ${same.phone}. Ask a manager to restore them on the Customers page.`
-          : `${same.name} already has the phone number ${same.phone}. Search for them instead.`,
-      };
-    }
+    const taken = phoneTaken(customers, checked.fields.phone);
+    if (taken) return { ok: false, field: "phone", error: taken };
     const at = now.toISOString();
     const customer: Customer = {
       id: randomBytes(8).toString("hex"),
@@ -103,6 +109,32 @@ export function addCustomer(input: CustomerInput, by: StaffRef, now: Date = new 
     };
     await writeJson(CUSTOMERS_FILE, [...customers, customer]);
     return { ok: true, customer };
+  });
+}
+
+/**
+ * Register: gives a phone number to a customer saved without one (before
+ * decision 0050). Only fills an EMPTY phone; changing one stays with the
+ * Customers page (decision 0029).
+ */
+export function addMissingPhone(id: unknown, rawPhone: unknown, by: StaffRef, now: Date = new Date()): Promise<AddCustomerResult> {
+  return runExclusive<AddCustomerResult>(async () => {
+    const phone = typeof rawPhone === "string" ? rawPhone.trim().replace(/\s+/g, " ") : "";
+    const problem = customerPhoneProblem(phone);
+    if (problem) return { ok: false, field: "phone", error: problem };
+    const customers = await readCustomers();
+    const index = customers.findIndex((c) => c.id === id);
+    if (index === -1) return { ok: false, error: "That customer was not found. Go back to search and pick them again." };
+    const current = customers[index];
+    if (current.phone) {
+      return { ok: false, error: `${current.name} already has the phone number ${current.phone}. Go back to search and pick them again.` };
+    }
+    const taken = phoneTaken(customers, phone);
+    if (taken) return { ok: false, field: "phone", error: taken };
+    const updated = customers.slice();
+    updated[index] = { ...current, phone, updatedAt: now.toISOString(), updatedBy: by };
+    await writeJson(CUSTOMERS_FILE, updated);
+    return { ok: true, customer: updated[index] };
   });
 }
 

@@ -11,7 +11,7 @@
 // be tapped twice and save the same sale twice.
 import { useState, useTransition } from "react";
 import { PauseCircle, Split } from "lucide-react";
-import { customerRefOf, isWalkIn } from "@/lib/cart";
+import { customerRefOf, orderCustomerName, orderCustomerProblem, walkInContactOf } from "@/lib/cart";
 import { formatClaimNo } from "@/lib/format";
 import { CASH_ID, type PayMethod } from "@/lib/payment-methods";
 import { methodIcon } from "@/components/payments/method-icon";
@@ -42,8 +42,9 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
   const [splitting, setSplitting] = useState(false);
 
   const empty = state.lines.length === 0;
-  // Every order needs a customer or Walk-in before paying or parking
-  const noCustomer = state.customer === null;
+  // Every order needs a customer or Walk-in, with a phone number, before paying or parking
+  const customerProblem = orderCustomerProblem(state.customer);
+  const noCustomer = customerProblem !== null;
   const cashShort = state.cashReceived < totals.total;
 
   /**
@@ -53,7 +54,7 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
   function offReason(needsCash = false): string | null {
     if (pending) return null;
     if (empty) return "Add an item first";
-    if (noCustomer) return "Pick a customer or Walk-in first";
+    if (customerProblem) return customerProblem;
     if (needsCash && changeOpen) return "Enter the cash received first";
     return null;
   }
@@ -74,7 +75,7 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
         cashReceived: split ? split.cashReceived : state.cashReceived,
         notes: state.notes,
         customerId: customerRefOf(state.customer)?.id,
-        walkIn: isWalkIn(state.customer),
+        walkIn: walkInContactOf(state.customer),
         paymentRef: detail.paymentRef,
         cardLast4: detail.cardLast4,
         claimNo: state.parked?.claimNo,
@@ -157,6 +158,10 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
       </HoverTip>
 
       {pending && <p className={styles.payHint}>Saving the sale…</p>}
+      {/* Written out, not only on hover: a tablet has no hover */}
+      {!pending && !empty && customerProblem && state.customer && (
+        <p className={styles.payHint}>{customerProblem}: tap the name beside the Order title.</p>
+      )}
       {!pending && !empty && !noCustomer && cashShort && (
         <p className={styles.payHint}>
           {changeOpen
@@ -175,7 +180,7 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
         <SplitPayDialog
           total={totals.total}
           lineCount={state.lines.length}
-          customerName={isWalkIn(state.customer) ? "Walk-in" : (customerRefOf(state.customer)?.name ?? null)}
+          customerName={orderCustomerName(state.customer)}
           methods={payMethods}
           onProceed={(split) => pay("Split", {}, split)}
           onCancel={() => setSplitting(false)}
@@ -186,7 +191,7 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
           method={confirming}
           total={totals.total}
           lineCount={state.lines.length}
-          customerName={isWalkIn(state.customer) ? "Walk-in" : (customerRefOf(state.customer)?.name ?? null)}
+          customerName={orderCustomerName(state.customer)}
           onProceed={(detail) => pay(confirming.id, detail)}
           onCancel={() => setConfirming(null)}
         />

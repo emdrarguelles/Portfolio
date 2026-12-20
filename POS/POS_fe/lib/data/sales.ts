@@ -3,7 +3,7 @@
 // Server only. Used by the Register (checkout, receipts) and Transactions
 // (list, refunds, CSV). In Phase 9 these functions become database
 // queries; the callers don't change.
-import type { SaleDraft } from "@/lib/cart";
+import type { SaleDraft, WalkInContact } from "@/lib/cart";
 import type { CustomerRef } from "@/lib/customers";
 import { getShopToday } from "@/lib/date";
 import type { StaffRef } from "@/lib/staff-rules";
@@ -48,6 +48,8 @@ export type Sale = SaleDraft & {
    * Make customer): then `customer` is set too, and customerLinks says when.
    */
   walkIn?: boolean;
+  /** The walk-in's name and phone, to call them (missing on walk-in sales before decision 0050) */
+  walkInContact?: WalkInContact;
   /** Walk-in sales linked to / unlinked from a customer later, oldest first */
   customerLinks?: CustomerLink[];
 };
