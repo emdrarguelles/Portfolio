@@ -15,6 +15,8 @@ export type ShopWords = {
   position: string;
   /** Trading name (Business Details) */
   tradingName: string;
+  /** The Register's empty order: "Tap … to start the order." */
+  startWith: string;
   /** The Register's item search */
   item: string;
   /** Transactions' Items search */
@@ -45,6 +47,7 @@ export const SHOP_WORDS: Record<ShopKind, ShopWords> = {
     roleLabel: ROLE_LABEL,
     position: "Laundry Attendant",
     tradingName: "The Laundry Butler",
+    startWith: "a service",
     item: "Detergent",
     soldItem: "Press",
     option: "Per Load",
@@ -65,6 +68,7 @@ export const SHOP_WORDS: Record<ShopKind, ShopWords> = {
     roleLabel: DEMO_ROLES,
     position: "Barista",
     tradingName: "The Coffee Butler",
+    startWith: "an item",
     item: "Latte",
     soldItem: "Croissant",
     option: "Iced 16oz",
@@ -85,6 +89,7 @@ export const SHOP_WORDS: Record<ShopKind, ShopWords> = {
     roleLabel: DEMO_ROLES,
     position: "Server",
     tradingName: "The Hungry Butler",
+    startWith: "an item",
     item: "Adobo",
     soldItem: "Sisig",
     option: "Good for 3",
