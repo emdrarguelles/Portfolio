@@ -13,12 +13,15 @@ What the demo does differently (only when `DEMO_MODE=1` is set):
   5 staff, 2 branches, Business Details, the sample items, 5 products
   with stock and Low at, Link Add-ons.
 - On top of that, about two months of made-up days up to today
-  (`lib/demo-history.ts`): sales, refunds, customers, parked orders, Cash
+  (`lib/demo-history.ts`; what each type of shop sells and
+  spends: `lib/demo-stories.ts`): sales, refunds, customers, parked orders, Cash
   Drawer, requests, stock, schedules, time records, payroll and expenses.
   Phone numbers all start with 0900 000 or 0900 111, so nobody real gets
   called.
 - **Settings → Demo → Reset demo data** (Super Admin) deletes everything
-  in the demo and starts it over, with **Test data** (dates counted from
+  in the demo and starts it over as the **Type of shop** picked: Laundry,
+  Cafe (The Coffee Butler) or Restaurant (The Hungry Butler), each with its
+  own name, logo, menu and products (`lib/demo-shops.ts`). It starts with **Test data** (dates counted from
   that day) or **Empty** (only the staff, branches, items and products). Everyone is signed out. A demo set up before the test data
   existed needs this once to get it.
 
@@ -41,7 +44,8 @@ a little differently.
    volume, or the service's Volumes section). **Mount path:** `/data`
 5. Service → **Variables**, add:
    - `DEMO_MODE` = `1`
-   - `DATA_DIR` = `/data`
+   - `DATA_DIR` = `/data` (without its own folder the demo refuses to set up
+     or reset, so it can never delete the shop's real data)
    - `DEMO_PIN` = a 4-digit PIN not starting with 0. Everyone in the demo
      signs in with it. Choose one that isn't any real PIN; share it only
      with the people trying the demo.
@@ -51,7 +55,7 @@ a little differently.
    3000). Railway picks the port itself. If the link says "Application
    failed to respond", edit the domain and fix the port.
 7. Railway builds and starts it. In the service's logs you should see
-   `Demo set up: 5 staff (alex, bea, carlo, dina, eli), 2 branches, 5 products; …`
+   `Demo set up as Laundry: 5 staff (alex, bea, carlo, dina, eli), 2 branches, 5 products; …`
    If it says `DEMO_PIN …` instead, fix the variable and redeploy. If a
    build fails at "Railpack failed to prepare the build", redeploy once
    before looking further (it went through on the second try).
@@ -66,6 +70,7 @@ a little differently.
 | `dina` | Dina Attendant | Laundry Attendant, Demo Branch North |
 | `eli` | Eli Attendant | Laundry Attendant, Demo Branch South |
 
+In the cafe and restaurant, a Laundry Attendant is called Attendant.
 All use the `DEMO_PIN`. First thing on each device: a Super Admin picks
 that device's branch in **Settings → Branches** (each tablet or browser
 picks its own), then the Register works.

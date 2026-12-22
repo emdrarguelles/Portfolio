@@ -4,6 +4,7 @@
 // Rules: lib/permissions.ts.
 import { checkGrantsDraft, grantsChanges, grantsFromFile, type Grants } from "@/lib/permissions";
 import type { StaffRef } from "@/lib/staff-rules";
+import { readShopWords } from "./demo-shop";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
 export const PERMISSIONS_FILE = dataFile("permissions.json");
@@ -31,7 +32,7 @@ export function saveGrants(raw: unknown, by: StaffRef, now: Date = new Date()): 
     const file = await readFile();
     const checked = checkGrantsDraft(raw);
     if (!checked.ok) return checked;
-    const changes = grantsChanges(grantsFromFile(file), checked.grants);
+    const changes = grantsChanges(grantsFromFile(file), checked.grants, (await readShopWords()).roleLabel);
     if (changes.length === 0) return { ok: false, error: "Nothing was changed." };
     await writeJson(PERMISSIONS_FILE, {
       grants: checked.grants,

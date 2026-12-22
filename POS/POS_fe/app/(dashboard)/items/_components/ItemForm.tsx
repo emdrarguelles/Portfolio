@@ -5,6 +5,7 @@
 // be removed, only hidden (sales point at it); a new, unsaved one can be
 // removed. The server checks everything again (lib/items.ts checkItemDraft).
 import { useState } from "react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import { moneyTyping } from "@/lib/pay-info";
 import {
   LABEL_MAX,
@@ -21,7 +22,7 @@ import {
 } from "@/lib/items";
 import styles from "./items.module.css";
 
-const toDraft = (item: CatalogItem | null, step: StepId): ItemDraft =>
+const toDraft = (item: CatalogItem | null, step: StepId, unit: Unit): ItemDraft =>
   item
     ? {
         name: item.name,
@@ -35,7 +36,7 @@ const toDraft = (item: CatalogItem | null, step: StepId): ItemDraft =>
           hidden: Boolean(o.hidden),
         })),
       }
-    : { name: "", step, needsStaff: step === 1, options: [{ id: null, label: "", price: "", unit: "load", hidden: false }] };
+    : { name: "", step, needsStaff: step === 1, options: [{ id: null, label: "", price: "", unit, hidden: false }] };
 
 type ItemFormProps = {
   /** null = a new item */
@@ -48,8 +49,9 @@ type ItemFormProps = {
 };
 
 export default function ItemForm({ item, steps, pending, onSave, onCancel }: ItemFormProps) {
+  const words = useShopWords();
   // A new item starts under the first shown step
-  const [draft, setDraft] = useState<ItemDraft>(() => toDraft(item, (steps.find((s) => !s.hidden) ?? steps[0]).id));
+  const [draft, setDraft] = useState<ItemDraft>(() => toDraft(item, (steps.find((s) => !s.hidden) ?? steps[0]).id, words.unit));
 
   const setOption = (i: number, change: Partial<OptionDraft>) =>
     setDraft((d) => ({ ...d, options: d.options.map((o, j) => (j === i ? { ...o, ...change } : o)) }));
@@ -108,7 +110,7 @@ export default function ItemForm({ item, steps, pending, onSave, onCancel }: Ite
                 className={styles.input}
                 required
                 maxLength={LABEL_MAX}
-                placeholder="e.g. Per Load"
+                placeholder={`e.g. ${words.option}`}
                 disabled={pending}
                 value={o.label}
                 onChange={(e) => setOption(i, { label: e.target.value })}
@@ -164,7 +166,7 @@ export default function ItemForm({ item, steps, pending, onSave, onCancel }: Ite
           className={styles.linkButton}
           disabled={pending || draft.options.length >= OPTIONS_MAX}
           onClick={() =>
-            setDraft((d) => ({ ...d, options: [...d.options, { id: null, label: "", price: "", unit: "load", hidden: false }] }))
+            setDraft((d) => ({ ...d, options: [...d.options, { id: null, label: "", price: "", unit: words.unit, hidden: false }] }))
           }
         >
           + Add an option
@@ -172,7 +174,7 @@ export default function ItemForm({ item, steps, pending, onSave, onCancel }: Ite
       </div>
 
       <p className={styles.payNote}>
-        A price of ₱0.00 is fine (for example Own Detergent or Pick-up). A saved option can&apos;t be removed, only hidden:
+        A price of ₱0.00 is fine (for example {words.freeOption}). A saved option can&apos;t be removed, only hidden:
         hidden options don&apos;t show on the Register but stay here. Past sales keep the price they were sold at.
       </p>
       <div className={styles.payActions}>

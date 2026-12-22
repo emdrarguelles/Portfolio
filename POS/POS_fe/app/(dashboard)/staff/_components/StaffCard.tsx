@@ -8,7 +8,7 @@
 // last Out; it can't be tapped.
 //   pin  → the same card asks for that person's PIN (ClockButtons).
 //   done → the same card shows the result for a moment.
-import { ROLE_LABEL } from "@/lib/staff-rules";
+import { useShopWords } from "@/components/shop/ShopWords";
 import ClockButtons from "./ClockButtons";
 import type { StaffCardData } from "./StaffGrid";
 import styles from "./staff.module.css";
@@ -24,12 +24,13 @@ type StaffCardProps = {
 };
 
 export default function StaffCard({ card, mode, readOnly, doneMessage, onPick, onCancel, onDone }: StaffCardProps) {
+  const { roleLabel } = useShopWords();
   const isIn = card.inSince !== null;
   const facts = (
     <>
       <span className={styles.cardName}>{card.name}</span>
       <span className={styles.cardRole}>
-        {ROLE_LABEL[card.role]}
+        {roleLabel[card.role]}
         {card.noHome && " · No home branch yet"}
       </span>
       <span className={styles.cardHours}>

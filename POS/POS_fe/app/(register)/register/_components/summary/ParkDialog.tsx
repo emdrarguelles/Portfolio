@@ -8,6 +8,7 @@
 // it saves the changes to it.
 // The same checks run again on the server (buildCustomer in lib/cart.ts).
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import {
   buildCustomer,
   CUSTOMER_NAME_MAX,
@@ -25,6 +26,7 @@ import FormField, { focusField } from "./FormField";
 import styles from "../register.module.css";
 
 export default function ParkDialog({ onClose }: { onClose: () => void }) {
+  const words = useShopWords();
   const { show } = useRegisterView();
   const { state, dispatch } = useCart();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -122,7 +124,7 @@ export default function ParkDialog({ onClose }: { onClose: () => void }) {
             className={styles.amountInput}
             style={{ width: "100%", height: 72, paddingTop: 8, resize: "vertical" }}
             maxLength={CUSTOMER_NOTES_MAX}
-            placeholder="e.g. Tower 2 unit 12B, no fabric conditioner"
+            placeholder={`e.g. ${words.parkNote}`}
             value={state.notes}
             onChange={(e) => dispatch({ type: "setNotes", notes: e.target.value })}
           />

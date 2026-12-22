@@ -5,6 +5,7 @@
 // MobileMenu.tsx): hidden until opened, with ✕ to close it.
 import Link from "next/link";
 import Image from "next/image";
+import type { Brand } from "@/lib/brand";
 import type { Permission } from "@/lib/permissions";
 import type { Role, StaffMember } from "@/lib/staff-rules";
 import { BACK_OFFICE_HOME } from "./nav-links";
@@ -15,11 +16,13 @@ import SignOutMenu from "./SignOutMenu";
 import styles from "./sidebar.module.css";
 
 export default function Sidebar({
+  brand,
   role,
   perms,
   badges,
   others,
 }: {
+  brand: Brand;
   role: Role;
   perms: Permission[];
   /** Number bubbles by link href (Inventory: low on stock) */
@@ -29,11 +32,11 @@ export default function Sidebar({
 }) {
   return (
     <aside id={SIDEBAR_ID} className={styles.sidebar} aria-label="Menu">
-      <Link href={BACK_OFFICE_HOME[role]} className={styles.logo} aria-label="The Laundry Butler, back office home">
-        {/* The logo is a JPG with a white background, so this whole area is
+      <Link href={BACK_OFFICE_HOME[role]} className={styles.logo} aria-label={`${brand.name}, back office home`}>
+        {/* The logo has a white background, so this whole area is
             white too and the logo blends in without a visible box. */}
-        <Image src="/logo.jpg" alt="" width={64} height={64} priority />
-        <span className={styles.logoText}>The Laundry Butler</span>
+        <Image src={brand.logo} alt="" width={64} height={64} priority />
+        <span className={styles.logoText}>{brand.name}</span>
       </Link>
 
       <MenuClose />

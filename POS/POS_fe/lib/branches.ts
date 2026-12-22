@@ -6,6 +6,7 @@
 // entries keep the branch id and the name it had when they were made.
 // Branches are never deleted (old records point at them), only hidden; a
 // hidden branch can't be a tablet's branch.
+import { ROLE_LABEL } from "./staff-rules";
 import { addressLines } from "./company";
 
 export type Branch = {
@@ -46,10 +47,11 @@ export function pickHomeBranch(
   raw: unknown,
   branches: readonly Branch[],
   currentHomeId: number | null = null,
+  attendant: string = ROLE_LABEL.attendant,
 ): { ok: true; id: number | null } | { ok: false; error: string } {
   if (isAdminRole) return { ok: true, id: null };
   if (raw === "" || raw === null || raw === undefined) {
-    return { ok: false, error: "Pick a home branch. Branch Supervisors and Laundry Attendants work at one branch." };
+    return { ok: false, error: `Pick a home branch. Branch Supervisors and ${attendant}s work at one branch.` };
   }
   if (currentHomeId !== null && String(raw) === String(currentHomeId)) return { ok: true, id: currentHomeId };
   const branch = branchFromId(branches, raw);

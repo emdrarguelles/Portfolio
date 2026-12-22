@@ -8,6 +8,7 @@
 // the bottom ("Linked under other headers"): they still take stock until
 // cleared (Clear asks first).
 import { Fragment, useState, useTransition } from "react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import { USES_PER_OPTION_MAX, formatPieces, type ProductUse } from "@/lib/inventory";
 import { saveLinkAction } from "../actions";
 import styles from "./inventory.module.css";
@@ -33,6 +34,7 @@ type Props = { rows: LinkOptionRow[]; oldRows: LinkOptionRow[]; products: Produc
 type EditRow = { productId: string; pieces: string };
 
 export default function LinkAddOns({ rows, oldRows, products }: Props) {
+  const words = useShopWords();
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<EditRow[]>([]);
@@ -80,8 +82,7 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
     <div className={styles.card}>
       <p className={styles.note}>
         The products each option takes, in whole pieces, for every kilo, load or piece sold. A paid sale takes them off that
-        branch&apos;s stock and a refund puts them back. Options with nothing linked take nothing, e.g. Wash &amp; Dry when the
-        customer brings their own detergent. Sales from before a link was saved don&apos;t change.
+        branch&apos;s stock and a refund puts them back. Options with nothing linked take nothing, e.g. {words.nothingLinked}. Sales from before a link was saved don&apos;t change.
       </p>
       {rows.length === 0 && (
         <p className={styles.note}>No header is set to Link to products. Tick it on Items → headers.</p>

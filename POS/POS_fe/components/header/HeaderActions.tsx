@@ -8,8 +8,9 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CircleUser } from "lucide-react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import { signOutAction } from "@/app/(auth)/login/actions";
-import { ROLE_LABEL, type StaffMember } from "@/lib/staff-rules";
+import { type StaffMember } from "@/lib/staff-rules";
 import BellMenu from "./BellMenu";
 import { useCloseMenu } from "./useCloseMenu";
 import styles from "./header.module.css";
@@ -26,6 +27,7 @@ function getInitials(name: string): string {
 }
 
 export default function HeaderActions({ staff, requestCount }: { staff: StaffMember; requestCount: number }) {
+  const { roleLabel } = useShopWords();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -55,7 +57,7 @@ export default function HeaderActions({ staff, requestCount }: { staff: StaffMem
               <span className={styles.avatar}>{getInitials(staff.name)}</span>
               <div>
                 <span className={styles.name}>{staff.name}</span>
-                <span className={styles.role}>{ROLE_LABEL[staff.role]}</span>
+                <span className={styles.role}>{roleLabel[staff.role]}</span>
               </div>
             </div>
             {staff.role === "admin" && (

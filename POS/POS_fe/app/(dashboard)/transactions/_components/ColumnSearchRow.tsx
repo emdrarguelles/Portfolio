@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useShopWords } from "@/components/shop/ShopWords";
 import styles from "./transactions.module.css";
 
 type SearchValues = {
@@ -36,6 +37,7 @@ export default function ColumnSearchRow({
   /** All branches: an empty cell under the Branch heading */
   extraColumn?: boolean;
 }) {
+  const words = useShopWords();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -100,7 +102,7 @@ export default function ColumnSearchRow({
       <th data-label="Items">
         <input
           className={styles.searchInput}
-          placeholder="Item, e.g. Press"
+          placeholder={`Item, e.g. ${words.soldItem}`}
           aria-label="Search item"
           value={item}
           onChange={(e) => {

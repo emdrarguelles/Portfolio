@@ -5,9 +5,12 @@
 
 :root {
   /* The Laundry Butler palette (Branding Guidelines Kit) */
-  --brand-royal: #1a4ea1;
-  --brand-navy: #112448;
-  --brand-sky: #69c8ef;
+  --royal-rgb: 26 78 161; /* #1a4ea1 */
+  --navy-rgb: 17 36 72; /* #112448 */
+  --sky-rgb: 105 200 239; /* #69c8ef */
+  --brand-royal: rgb(var(--royal-rgb));
+  --brand-navy: rgb(var(--navy-rgb));
+  --brand-sky: rgb(var(--sky-rgb));
   --brand-grey: #7c7877;
   --brand-black: #000000;
   --white: #ffffff;
@@ -17,7 +20,9 @@
   --text-muted: var(--brand-grey);
   --border: rgba(124, 120, 119, 0.3); /* brand grey, lightened */
   --page-bg: var(--white);
-  --surface: rgba(26, 78, 161, 0.05); /* royal blue, very light */
+  --surface: rgb(var(--royal-rgb) / 0.05); /* royal blue, very light */
+  --tint: #f4f6fa; /* solid: table heads and corners that rows scroll under */
+  --tint-light: #f8fafd;
   --sidebar-bg: var(--brand-royal);
   --accent: var(--brand-sky);
   --link: var(--brand-royal);
@@ -37,6 +42,51 @@
   --radius: 12px;
   --sidebar-width: 244px;
   --sidebar-width-collapsed: 64px;
+
+  /* Sign-in page: the background, and how strong the bubbles' rainbow is */
+  --login-top: #f2faff;
+  --login-bottom: #ddf1fc;
+  --bubble-rainbow: 0.7;
+}
+
+/*
+  The demo's other types of shop, in their logo's colours (decision 0061).
+  Same names, other colours: "royal" = the main dark colour (sidebar,
+  buttons), "navy" = text and dark parts, "sky" = the highlight. For
+  see-through ones, use rgb(var(--sky-rgb) / 0.25), never a fixed blue.
+  Red, green and amber mean something, so they are the same in every shop.
+  app/layout.tsx puts data-shop on <html>; the navy is repeated in
+  lib/demo-shops.ts (themeColor, the browser's own bar).
+*/
+
+/* The Coffee Butler: dark roast browns, caramel highlight */
+html[data-shop="cafe"] {
+  --royal-rgb: 79 43 22; /* #4f2b16 */
+  --navy-rgb: 31 15 7; /* #1f0f07 */
+  --sky-rgb: 217 160 102; /* #d9a066 */
+  --sidebar-bg: linear-gradient(180deg, #5c3519, #241107);
+  --link: #8a5226;
+  --brand-grey: #756a62;
+  --tint: #faf5ef;
+  --tint-light: #fcf9f5;
+  --login-top: #fdf8f1;
+  --login-bottom: #d9b993;
+  --bubble-rainbow: 0;
+}
+
+/* The Hungry Butler: dark steel, copper and wood highlight, leather links */
+html[data-shop="restaurant"] {
+  --royal-rgb: 58 66 71; /* #3a4247 */
+  --navy-rgb: 31 36 39; /* #1f2427 */
+  --sky-rgb: 211 154 95; /* #d39a5f */
+  --sidebar-bg: linear-gradient(180deg, #4a5459, #15181a);
+  --link: #8a4f22;
+  --brand-grey: #6c7073;
+  --tint: #f5f3f0;
+  --tint-light: #faf8f6;
+  --login-top: #f4f1ec;
+  --login-bottom: #d8c7b2;
+  --bubble-rainbow: 0;
 }
 
 *,

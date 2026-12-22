@@ -11,12 +11,12 @@
   padding: 16px;
   border: 0;
   border-radius: var(--radius);
-  box-shadow: 0 12px 40px rgba(17, 36, 72, 0.25);
+  box-shadow: 0 12px 40px rgb(var(--navy-rgb) / 0.25);
   color: var(--text);
 }
 
 .dialog::backdrop {
-  background: rgba(17, 36, 72, 0.45);
+  background: rgb(var(--navy-rgb) / 0.45);
 }
 
 .bar {
@@ -398,7 +398,7 @@
   padding: 10px 12px;
   border-radius: 8px;
   background: #fff4e0;
-  box-shadow: 0 6px 20px rgba(17, 36, 72, 0.2);
+  box-shadow: 0 6px 20px rgb(var(--navy-rgb) / 0.2);
   color: #7a4b00;
   font-size: 14px;
   line-height: 1.4;

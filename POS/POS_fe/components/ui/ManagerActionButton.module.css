@@ -27,13 +27,13 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius);
-  box-shadow: 0 12px 40px rgba(17, 36, 72, 0.25);
+  box-shadow: 0 12px 40px rgb(var(--navy-rgb) / 0.25);
   color: var(--text);
   text-align: left;
 }
 
 .dialog::backdrop {
-  background: rgba(17, 36, 72, 0.45);
+  background: rgb(var(--navy-rgb) / 0.45);
 }
 
 .body {
@@ -151,7 +151,7 @@
   margin: 0;
   padding: 12px;
   border-radius: 8px;
-  background: rgba(105, 200, 239, 0.18);
+  background: rgb(var(--sky-rgb) / 0.18);
   color: var(--brand-navy);
   font-weight: 600;
 }

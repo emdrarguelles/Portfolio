@@ -4,7 +4,9 @@
 // The names (trading name on top, "Owned and Operated By" + registered
 // name) and the address come from Business Details (lib/company.ts,
 // slipNames); the logo is the
-// fixed dark file. Store: lib/data/receipt-settings.ts (data/receipts.json).
+// fixed dark file (lib/brand.ts). Store: lib/data/receipt-settings.ts (data/receipts.json).
+
+import { SHOP_BRAND } from "./brand";
 
 export type TaxType = "" | "nonvat" | "vat";
 
@@ -43,6 +45,8 @@ export const DEFAULT_RECEIPT_SETTINGS: ReceiptSettings = {
 
 /** What a slip's top and bottom show, ready to draw */
 export type ReceiptHeader = {
+  /** The black-only logo at the very top (lib/brand.ts) */
+  logo: string;
   /** Top line: the trading name, else the registered name (Business Details); "" = no name line */
   businessName: string;
   /** From Business Details, one per line; [] = none */
@@ -73,8 +77,10 @@ export function receiptHeader(
   business: { name: string; tradingName: string; address: string[] },
   s: ReceiptSettings,
   branches: readonly { id: number; address: string[] }[] = [],
+  logo: string = SHOP_BRAND.receiptLogo,
 ): ReceiptHeader {
   return {
+    logo,
     ...slipNames(business),
     address: business.address,
     branchAddresses: Object.fromEntries(branches.filter((b) => b.address.length > 0).map((b) => [b.id, b.address])),

@@ -25,6 +25,7 @@ import HeaderActions from "@/components/header/HeaderActions";
 import { requireStaff } from "@/lib/auth";
 import { branchIdsFor, pickBranchView } from "@/lib/branch-view";
 import { readBranches, readTabletBranch } from "@/lib/data/branches";
+import { readBrand } from "@/lib/data/demo-shop";
 import { readInventory } from "@/lib/data/inventory";
 import { readGrants } from "@/lib/data/permissions";
 import { waitingCountFor } from "@/lib/data/requests";
@@ -51,10 +52,12 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const staff = await requireStaff();
+  const brand = await readBrand();
 
   return (
     <div className={styles.shell}>
       <Sidebar
+        brand={brand}
         role={staff.role}
         perms={permissionsOf(staff, await readGrants())}
         badges={{ "/inventory": await lowOnStock(staff) }}
@@ -64,8 +67,8 @@ export default async function DashboardLayout({
         <header className={styles.header}>
           <div className={styles.headerLeft}>
             <MenuButton />
-            <Link href={BACK_OFFICE_HOME[staff.role]} className={styles.headerLogo} aria-label="The Laundry Butler, back office home">
-              <Image src="/logo.jpg" alt="" width={40} height={40} />
+            <Link href={BACK_OFFICE_HOME[staff.role]} className={styles.headerLogo} aria-label={`${brand.name}, back office home`}>
+              <Image src={brand.logo} alt="" width={40} height={40} />
             </Link>
             <Link href="/register" className={styles.registerButton}>
               <ShoppingCart size={18} aria-hidden="true" />

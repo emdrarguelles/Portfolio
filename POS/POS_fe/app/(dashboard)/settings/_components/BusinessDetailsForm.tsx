@@ -5,6 +5,7 @@
 // yet). One Save; every value is checked again on the server
 // (lib/company.ts). History (n) lists who changed what, newest first.
 import { useState, useTransition } from "react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import { ADDRESS_LINES_MAX, BUSINESS_MAX, type BusinessDetails } from "@/lib/company";
 import { saveBusinessDetailsAction } from "../actions";
 import styles from "./settings.module.css";
@@ -16,6 +17,7 @@ type BusinessDetailsFormProps = {
 };
 
 export default function BusinessDetailsForm({ details, history }: BusinessDetailsFormProps) {
+  const words = useShopWords();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [showHistory, setShowHistory] = useState(false);
@@ -58,7 +60,7 @@ export default function BusinessDetailsForm({ details, history }: BusinessDetail
               className={styles.input}
               value={tradingName}
               maxLength={BUSINESS_MAX.tradingName}
-              placeholder="e.g. The Laundry Butler"
+              placeholder={`e.g. ${words.tradingName}`}
               onChange={(e) => setTradingName(e.target.value)}
             />
           </label>

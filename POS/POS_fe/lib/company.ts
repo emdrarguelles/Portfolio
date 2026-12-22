@@ -14,6 +14,8 @@ export type Company = {
   address: string[];
   /** Two names, printed over "(Signature over Printed Name)" */
   signatories: string[];
+  /** On payslips: set when read (lib/brand.ts), never saved */
+  logo?: string;
 };
 
 /** Everything the Business Details page edits ("" = not filled in) */

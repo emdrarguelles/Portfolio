@@ -11,8 +11,9 @@
 // a Super Admin may see every page).
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useShopWords } from "@/components/shop/ShopWords";
 import { switchCashierAction } from "@/app/(auth)/login/actions";
-import { ROLE_LABEL, type StaffMember, PIN_BOX_MAX } from "@/lib/staff-rules";
+import { type StaffMember, PIN_BOX_MAX } from "@/lib/staff-rules";
 import { isTouchScreen, openDialog } from "@/lib/touch-keyboard";
 import styles from "./change-user.module.css";
 
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export default function ChangeUserDialog({ others, onClose }: Props) {
+  const { roleLabel } = useShopWords();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [picked, setPicked] = useState<StaffMember | null>(null);
@@ -61,7 +63,7 @@ export default function ChangeUserDialog({ others, onClose }: Props) {
                 {others.map((person) => (
                   <button key={person.id} type="button" className={styles.name} onClick={() => setPicked(person)}>
                     {person.name}
-                    <span className={styles.role}>{ROLE_LABEL[person.role]}</span>
+                    <span className={styles.role}>{roleLabel[person.role]}</span>
                   </button>
                 ))}
               </div>
