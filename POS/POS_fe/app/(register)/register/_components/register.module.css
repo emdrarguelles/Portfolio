@@ -122,7 +122,7 @@
   color: var(--brand-navy); /* navy on light blue: 8.1:1 contrast */
   text-align: left;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(17, 36, 72, 0.15);
+  box-shadow: 0 1px 3px rgb(var(--navy-rgb) / 0.15);
   transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
@@ -140,7 +140,7 @@
 }
 
 .tile:hover {
-  box-shadow: 0 6px 14px rgba(17, 36, 72, 0.25);
+  box-shadow: 0 6px 14px rgb(var(--navy-rgb) / 0.25);
 }
 
 .tile:active {
@@ -159,7 +159,7 @@
   height: 32px;
   margin-bottom: auto; /* pushes name and price to the bottom */
   border-radius: 8px;
-  background: rgba(17, 36, 72, 0.1);
+  background: rgb(var(--navy-rgb) / 0.1);
 }
 
 .tileName {
@@ -361,12 +361,12 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius);
-  box-shadow: 0 12px 40px rgba(17, 36, 72, 0.25);
+  box-shadow: 0 12px 40px rgb(var(--navy-rgb) / 0.25);
   color: var(--text);
 }
 
 .dialog::backdrop {
-  background: rgba(17, 36, 72, 0.45);
+  background: rgb(var(--navy-rgb) / 0.45);
 }
 
 .dialogBody {
@@ -913,8 +913,8 @@
 /* Items in the order but no customer yet: the icons stand out */
 .customerIconNeeded {
   border-color: var(--brand-royal);
-  background: rgba(105, 200, 239, 0.3);
-  box-shadow: 0 0 0 2px rgba(105, 200, 239, 0.6);
+  background: rgb(var(--sky-rgb) / 0.3);
+  box-shadow: 0 0 0 2px rgb(var(--sky-rgb) / 0.6);
 }
 
 .customerChipName {
@@ -1162,7 +1162,7 @@
 }
 
 .quickCashButton:hover {
-  background: rgba(105, 200, 239, 0.15);
+  background: rgb(var(--sky-rgb) / 0.15);
 }
 
 .quickCashButton:disabled {
@@ -1322,7 +1322,7 @@
   margin: 0;
   padding: 10px 16px;
   font-size: 14px;
-  background: rgba(105, 200, 239, 0.25);
+  background: rgb(var(--sky-rgb) / 0.25);
   color: var(--brand-navy);
 }
 
@@ -1498,7 +1498,7 @@
 }
 
 .signInName:hover {
-  box-shadow: 0 4px 10px rgba(17, 36, 72, 0.2);
+  box-shadow: 0 4px 10px rgb(var(--navy-rgb) / 0.2);
 }
 
 .signInName:focus-visible,

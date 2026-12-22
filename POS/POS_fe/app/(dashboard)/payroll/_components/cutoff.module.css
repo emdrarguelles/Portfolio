@@ -142,7 +142,7 @@ tr.restRow td {
 }
 
 .tagSpecial {
-  background: rgba(105, 200, 239, 0.3);
+  background: rgb(var(--sky-rgb) / 0.3);
   color: var(--brand-navy);
 }
 
@@ -156,7 +156,7 @@ tr.restRow td {
 }
 
 .att_present {
-  background: rgba(26, 78, 161, 0.12);
+  background: rgb(var(--royal-rgb) / 0.12);
   color: var(--brand-royal);
 }
 
@@ -341,7 +341,7 @@ tr.restRow td {
 
 .closeBarClosed {
   border-color: var(--brand-navy);
-  background: rgba(17, 36, 72, 0.06);
+  background: rgb(var(--navy-rgb) / 0.06);
 }
 
 .closeText {
@@ -428,7 +428,7 @@ tr.restRow td {
 }
 
 .done {
-  background: rgba(105, 200, 239, 0.25);
+  background: rgb(var(--sky-rgb) / 0.25);
   color: var(--brand-navy);
 }
 

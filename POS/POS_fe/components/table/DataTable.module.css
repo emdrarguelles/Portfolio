@@ -45,7 +45,7 @@
   top: 0;
   z-index: 2;
   padding: 0;
-  background: #f4f6fa; /* solid: rows scrolling under it don't show through */
+  background: var(--tint); /* solid: rows scrolling under it don't show through */
   color: var(--brand-navy);
   font-weight: 600;
   line-height: 1.25;
@@ -143,7 +143,7 @@
 
 .chosen td,
 .chosen:hover td {
-  background: rgba(105, 200, 239, 0.15);
+  background: rgb(var(--sky-rgb) / 0.15);
 }
 
 /* Something under a row (a form, history): full width, tinted */
@@ -158,7 +158,7 @@
   bottom: 0;
   border-top: 2px solid var(--border);
   border-bottom: 0;
-  background: #f4f6fa;
+  background: var(--tint);
   color: var(--brand-navy);
   font-weight: 700;
 }
@@ -181,12 +181,12 @@
 
 .table th.pinned {
   z-index: 4; /* the corner: above both the header and the pinned cells */
-  background: #f4f6fa;
+  background: var(--tint);
 }
 
 .table tfoot td.pinned {
   z-index: 3;
-  background: #f4f6fa;
+  background: var(--tint);
 }
 
 .clickable:hover td.pinned {

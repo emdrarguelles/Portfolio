@@ -10,6 +10,7 @@
 // Every result shows Orders and Total spent (paid, not refunded).
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ChevronLeft, Footprints, Search, UserPlus } from "lucide-react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import { customerPhoneProblem, customerRefOf } from "@/lib/cart";
 import { checkCustomer, CUSTOMER_FIELD_MAX, customerRef, type Customer, type CustomerWithStats } from "@/lib/customers";
 import LocationPicker from "@/components/customers/LocationPicker";
@@ -29,13 +30,14 @@ const FIELDS: { key: keyof Form; label: string; placeholder?: string; type?: str
   { key: "phone", label: "Phone (required)", placeholder: "e.g. 0917 123 4567", type: "tel", inputMode: "tel" },
   { key: "location", label: "Location (optional)", placeholder: "e.g. Tower 2, unit 12B" },
   { key: "email", label: "Email (optional)", type: "email", inputMode: "email" },
-  { key: "notes", label: "Notes (optional)", placeholder: "e.g. Prefers no fabric conditioner" },
+  { key: "notes", label: "Notes (optional)" },
 ];
 
 /** What linking needs to know about a customer */
 type Linkable = Pick<Customer, "id" | "name" | "phone"> & { location?: string };
 
 export default function CustomerPanel({ onShowItems }: { onShowItems: () => void }) {
+  const words = useShopWords();
   const { state, dispatch } = useCart();
   const { show } = useRegisterView();
   const [query, setQuery] = useState("");
@@ -217,7 +219,7 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
                 type={f.type ?? "text"}
                 inputMode={f.inputMode}
                 maxLength={CUSTOMER_FIELD_MAX[f.key]}
-                placeholder={f.placeholder}
+                placeholder={f.key === "notes" ? `e.g. ${words.customerNote}` : f.placeholder}
                 autoFocus={f.key === "name" && !isTouchScreen()}
                 value={form[f.key]}
                 error={problem?.field === f.key ? problem.error : null}

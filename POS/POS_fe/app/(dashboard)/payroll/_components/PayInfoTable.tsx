@@ -6,6 +6,7 @@
 // every column ("—"), so the grid never breaks. The server checks
 // everything again (savePayInfoAction → savePayInfo).
 import { useState, useTransition } from "react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import DataTable, { type DataColumn } from "@/components/table/DataTable";
 import { formatPeso } from "@/lib/format";
 import { dailyRate, FULL_NAME_MAX, moneyTyping, POSITION_MAX, type PayFields } from "@/lib/pay-info";
@@ -50,6 +51,7 @@ const moneyColumn = (key: keyof PayFields, label: string, value: (f: PayFields) 
 });
 
 export default function PayInfoTable({ rows }: { rows: PayInfoRow[] }) {
+  const words = useShopWords();
   const [editing, setEditing] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY);
@@ -164,7 +166,7 @@ export default function PayInfoTable({ rows }: { rows: PayInfoRow[] }) {
           className={styles.input}
           required
           maxLength={POSITION_MAX}
-          placeholder="e.g. Laundry Attendant"
+          placeholder={`e.g. ${words.position}`}
           value={draft.position}
           onChange={set("position")}
         />

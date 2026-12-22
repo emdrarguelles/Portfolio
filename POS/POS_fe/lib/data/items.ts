@@ -22,6 +22,7 @@ import {
 } from "@/lib/items";
 import { SEED_CATALOG } from "@/lib/items-seed";
 import type { StaffRef } from "@/lib/staff-rules";
+import { readShopWords } from "./demo-shop";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
 export const ITEMS_FILE = dataFile("items.json");
@@ -62,6 +63,17 @@ export async function readSellableCatalog(): Promise<CatalogItem[]> {
   return sellableCatalog(catalogOf(file.items), file.steps);
 }
 
+/**
+ * The demo's cafe and restaurant start with their own menu (lib/demo-shops.ts)
+ * instead of the starting lists. Refuses if there is a menu already.
+ */
+export function startItems(steps: RegisterStep[], items: readonly CatalogItem[]): Promise<void> {
+  return runExclusive(async () => {
+    if ((await readJson<unknown>(ITEMS_FILE, null)) !== null) throw new Error("There is a menu already.");
+    await writeJson(ITEMS_FILE, { steps, stepsHistory: [], items: items.map((item) => ({ ...item, history: [] })) });
+  });
+}
+
 export type ItemSaveResult = { ok: true; message: string } | { ok: false; error: string };
 
 /** Add an item (`itemId` null) or change one. */
@@ -70,7 +82,7 @@ export function saveItem(itemId: unknown, raw: unknown, by: StaffRef, now: Date 
     if (itemId !== null && typeof itemId !== "string") return { ok: false, error: "Reload the page and try again." };
     const file = await readItemsFile();
     const items = file.items;
-    const checked = checkItemDraft(raw, catalogOf(items), itemId, file.steps);
+    const checked = checkItemDraft(raw, catalogOf(items), itemId, file.steps, await readShopWords());
     if (!checked.ok) return checked;
     const index = itemId === null ? -1 : items.findIndex((i) => i.id === itemId);
     const before = index === -1 ? null : items[index];

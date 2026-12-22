@@ -2,6 +2,7 @@
 // RefundButton (client): refunds a whole sale. Needs a reason and a manager's
 // own name + PIN; checked on the server in refundSaleAction.
 // RevertRefundButton: the same on a refunded sale, to take the refund back.
+import { useShopWords } from "@/components/shop/ShopWords";
 import ManagerActionButton from "@/components/ui/ManagerActionButton";
 import { formatPeso } from "@/lib/format";
 import type { StaffRef } from "@/lib/staff-rules";
@@ -16,6 +17,7 @@ type RefundButtonProps = {
 };
 
 export default function RefundButton({ receiptNo, total, managers }: RefundButtonProps) {
+  const words = useShopWords();
   return (
     <ManagerActionButton
       label="Refund"
@@ -26,7 +28,7 @@ export default function RefundButton({ receiptNo, total, managers }: RefundButto
           money back separately. A refund made by mistake can be reverted later.
         </>
       }
-      reasonPlaceholder="e.g. Customer cancelled before washing"
+      reasonPlaceholder={`e.g. ${words.refundReason}`}
       confirmLabel="Refund"
       managers={managers}
       onConfirm={(reason, managerId, pin) => refundSaleAction(receiptNo, reason, managerId, pin)}

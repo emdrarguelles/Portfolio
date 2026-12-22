@@ -30,6 +30,7 @@ import {
   type StockChange,
 } from "@/lib/inventory";
 import type { StaffRef } from "@/lib/staff-rules";
+import { readShopWords } from "./demo-shop";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
 export const INVENTORY_FILE = dataFile("inventory.json");
@@ -65,9 +66,10 @@ function change(fn: (data: InventoryData) => InventoryResult | { save: Inventory
 
 // ---------- Products ----------
 
-export function addProduct(raw: unknown): Promise<InventoryResult> {
+export async function addProduct(raw: unknown): Promise<InventoryResult> {
+  const words = await readShopWords();
   return change((data) => {
-    const checked = checkProduct(raw, data.products);
+    const checked = checkProduct(raw, data.products, null, words);
     if (!checked.ok) return checked;
     const product: Product = { id: newId(), sku: nextSku(data.products), ...checked.draft, lowAt: {} };
     return {
@@ -78,10 +80,11 @@ export function addProduct(raw: unknown): Promise<InventoryResult> {
 }
 
 /** Name, variant and cost (the SKU never changes; past sales keep their cost) */
-export function editProduct(id: unknown, raw: unknown): Promise<InventoryResult> {
+export async function editProduct(id: unknown, raw: unknown): Promise<InventoryResult> {
+  const words = await readShopWords();
   return change((data) => {
     if (typeof id !== "string") return NOT_FOUND;
-    const checked = checkProduct(raw, data.products, id);
+    const checked = checkProduct(raw, data.products, id, words);
     if (!checked.ok) return checked;
     const products = data.products.map((p) => (p.id === id ? { ...p, ...checked.draft } : p));
     return { save: { ...data, products }, message: `${productLabel(checked.draft)} was saved.` };

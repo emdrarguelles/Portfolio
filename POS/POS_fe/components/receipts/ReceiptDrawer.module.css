@@ -11,13 +11,13 @@
   padding: 0;
   border: 0;
   background: var(--surface);
-  box-shadow: -8px 0 32px rgba(17, 36, 72, 0.25);
+  box-shadow: -8px 0 32px rgb(var(--navy-rgb) / 0.25);
   color: var(--text);
   animation: slide-in 0.2s ease-out;
 }
 
 .drawer::backdrop {
-  background: rgba(17, 36, 72, 0.35);
+  background: rgb(var(--navy-rgb) / 0.35);
 }
 
 @keyframes slide-in {

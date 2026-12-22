@@ -38,7 +38,7 @@
   padding: 0;
   /* Solid (the app's --surface tint is see-through, so cells scrolling
      under the header showed through it) */
-  background: #f4f6fa;
+  background: var(--tint);
   color: var(--brand-navy);
   font-weight: 600;
   white-space: nowrap;
@@ -137,7 +137,7 @@
 /* The header's corner cell: pinned on the left AND the top, above the rest */
 .table th.numberCell {
   z-index: 4;
-  background: #f4f6fa; /* solid, like the header: nothing shows through the corner */
+  background: var(--tint); /* solid, like the header: nothing shows through the corner */
 }
 
 .rowNew .numberCell {
@@ -202,11 +202,11 @@
 
 /* Changed and not saved yet */
 .cellChanged {
-  background: rgba(105, 200, 239, 0.22);
+  background: rgb(var(--sky-rgb) / 0.22);
 }
 
 .rowNew td {
-  background: rgba(105, 200, 239, 0.12);
+  background: rgb(var(--sky-rgb) / 0.12);
 }
 
 .rowMuted td,
@@ -332,7 +332,7 @@
 
 /* Moved, not saved yet: a mark on the left of the row */
 .rowMoved .numberCell {
-  box-shadow: inset 4px 0 0 var(--brand-sky, #69c8ef), 1px 0 0 var(--border);
+  box-shadow: inset 4px 0 0 var(--brand-sky), 1px 0 0 var(--border);
 }
 
 .headingRow th {
@@ -505,6 +505,6 @@
   }
 
   .rowMoved {
-    box-shadow: inset 4px 0 0 var(--brand-sky, #69c8ef);
+    box-shadow: inset 4px 0 0 var(--brand-sky);
   }
 }

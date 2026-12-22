@@ -7,6 +7,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getCurrentStaff, HOME_FOR } from "@/lib/auth";
+import { readBrand } from "@/lib/data/demo-shop";
 import { hasAnyStaff } from "@/lib/data/staff";
 import Bubbles from "./Bubbles";
 import FirstManagerForm from "./FirstManagerForm";
@@ -23,13 +24,15 @@ export default async function LoginPage() {
     if (signedIn) redirect(HOME_FOR[signedIn.role]);
   }
 
+  const brand = await readBrand();
+
   return (
     <main className={styles.page}>
       <Bubbles />
       <div className={styles.card}>
         <div className={styles.brand}>
-          <Image src="/logo.jpg" alt="" width={72} height={72} priority />
-          <p className={styles.brandName}>The Laundry Butler</p>
+          <Image src={brand.logo} alt="" width={72} height={72} priority />
+          <p className={styles.brandName}>{brand.name}</p>
         </div>
         {firstRun ? <FirstManagerForm /> : <SignInForm />}
       </div>

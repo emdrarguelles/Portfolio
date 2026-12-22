@@ -11,8 +11,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { LayoutGrid, UserRound } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
+import { readBrand, readShopWords } from "@/lib/data/demo-shop";
 import { BACK_OFFICE_HOME } from "@/components/sidebar/nav-links";
-import { ROLE_LABEL } from "@/lib/staff-rules";
 import styles from "./layout.module.css";
 
 export default async function RegisterLayout({
@@ -21,6 +21,8 @@ export default async function RegisterLayout({
   children: React.ReactNode;
 }) {
   const staff = await requireStaff();
+  const brand = await readBrand();
+  const { roleLabel } = await readShopWords();
 
   return (
     <div className={styles.screen}>
@@ -34,14 +36,14 @@ export default async function RegisterLayout({
             <UserRound size={18} aria-hidden="true" />
             <span className={styles.whoText}>
               <span className={styles.whoName}>{staff.name}</span>
-              <span className={styles.whoRole}>{ROLE_LABEL[staff.role]}</span>
+              <span className={styles.whoRole}>{roleLabel[staff.role]}</span>
             </span>
           </span>
         </div>
         {/* Not a link on purpose: a mis-tap mustn't throw away an open order */}
         <div className={styles.logo}>
-          <Image src="/logo.jpg" alt="The Laundry Butler logo" width={64} height={64} priority />
-          <span className={styles.logoText}>The Laundry Butler</span>
+          <Image src={brand.logo} alt={`${brand.name} logo`} width={64} height={64} priority />
+          <span className={styles.logoText}>{brand.name}</span>
         </div>
       </header>
       {children}

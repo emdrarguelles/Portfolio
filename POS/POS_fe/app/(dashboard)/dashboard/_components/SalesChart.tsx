@@ -9,7 +9,7 @@
 // The slider under the chart is Recharts' <Brush>: drag its ends to zoom
 // into part of the range.
 //
-// Bars: only the bar under the mouse reacts. It turns light blue and the
+// Bars: only the bar under the mouse reacts. It turns the highlight colour and the
 // tooltip shows that one day's (or month's) sales. Recharts' default grey
 // band across the whole column is turned off.
 import { useState } from "react";
@@ -29,11 +29,10 @@ import {
 import { formatPeso, formatPesoShort } from "@/lib/format";
 import type { SalesPoint, SalesView } from "@/lib/types";
 
-// Chart colours are SVG attributes, which can't read CSS variables
-// reliably, so the brand hex codes are repeated here (see globals.css).
-const ROYAL = "#1a4ea1";
-const SKY = "#69c8ef";
-const GREY = "#7c7877";
+// The brand colours from globals.css, so the chart follows the type of shop
+const ROYAL = "var(--brand-royal)";
+const SKY = "var(--brand-sky)";
+const GREY = "var(--brand-grey)";
 const GRID = "rgba(124, 120, 119, 0.3)";
 
 // Up to this many bars, every bar gets its label (e.g. all 31 days of a

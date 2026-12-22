@@ -27,6 +27,8 @@ import styles from "./settings.module.css";
 
 type ReceiptSettingsFormProps = {
   settings: ReceiptSettings;
+  /** The black-only logo (lib/brand.ts) */
+  logo: string;
   /** From Business Details ("" / [] = not filled in) */
   businessName: string;
   tradingName: string;
@@ -35,7 +37,7 @@ type ReceiptSettingsFormProps = {
   history: string[];
 };
 
-export default function ReceiptSettingsForm({ settings, businessName, tradingName, address, history }: ReceiptSettingsFormProps) {
+export default function ReceiptSettingsForm({ settings, logo, businessName, tradingName, address, history }: ReceiptSettingsFormProps) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [showHistory, setShowHistory] = useState(false);
@@ -54,6 +56,8 @@ export default function ReceiptSettingsForm({ settings, businessName, tradingNam
       notice: noticeLines(notice),
       message: messageLines(receiptMessage),
     },
+    [],
+    logo,
   );
 
   function save(e: React.FormEvent) {
@@ -80,7 +84,7 @@ export default function ReceiptSettingsForm({ settings, businessName, tradingNam
             <div>
               <span className={styles.label}>Logo</span>
               <div className={styles.logoBox}>
-                <Image src="/logo-receipt.jpg" alt="The logo printed on receipts" width={64} height={64} />
+                <Image src={logo} alt="The logo printed on receipts" width={64} height={64} />
                 <span className={styles.fieldHint}>
                   Receipts print the dark logo (made for black-only printing). Changing it comes later.
                 </span>

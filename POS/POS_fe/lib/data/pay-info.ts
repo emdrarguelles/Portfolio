@@ -3,6 +3,7 @@
 // Rules: lib/pay-info.ts.
 import { checkPayFields, payChanges, type PayInfo } from "@/lib/pay-info";
 import type { StaffRef } from "@/lib/staff-rules";
+import { readShopWords } from "./demo-shop";
 import { listActiveStaff } from "./staff";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
@@ -16,7 +17,7 @@ export type PayInfoResult = { ok: true; message: string } | { ok: false; error: 
 export async function savePayInfo(staffId: unknown, raw: unknown, by: StaffRef, now: Date = new Date()): Promise<PayInfoResult> {
   const person = (await listActiveStaff()).find((s) => s.id === staffId);
   if (!person) return { ok: false, error: "That staff member was not found. Reload the page." };
-  const checked = checkPayFields(raw);
+  const checked = checkPayFields(raw, await readShopWords());
   if (!checked.ok) return checked;
   const fields = checked.fields;
 

@@ -123,7 +123,7 @@
 }
 
 .sky .icon {
-  background: rgba(17, 36, 72, 0.1);
+  background: rgb(var(--navy-rgb) / 0.1);
 }
 
 /* A card that opens a page (Low Stock → Inventory) */
