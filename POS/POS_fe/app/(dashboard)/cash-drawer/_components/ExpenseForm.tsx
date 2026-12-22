@@ -4,12 +4,14 @@
 // lower Cash In Drawer. Checked again on the server.
 import { useState, useTransition } from "react";
 import { Plus } from "lucide-react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import { checkEntry, NAME_MAX, type PaidWith } from "@/lib/cash-drawer";
 import { addExpenseAction } from "../actions";
 import styles from "./cash-drawer.module.css";
 
 /** branchId = the branch the expense goes to; null = can't add here, `note` says why */
 export default function ExpenseForm({ branchId, note }: { branchId: number | null; note: string | null }) {
+  const words = useShopWords();
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [paidWith, setPaidWith] = useState<PaidWith>("cash");
@@ -46,7 +48,7 @@ export default function ExpenseForm({ branchId, note }: { branchId: number | nul
           <input
             className={styles.input}
             maxLength={NAME_MAX}
-            placeholder="e.g. Detergent"
+            placeholder={`e.g. ${words.expense}`}
             value={name}
             onChange={(e) => {
               setName(e.target.value);

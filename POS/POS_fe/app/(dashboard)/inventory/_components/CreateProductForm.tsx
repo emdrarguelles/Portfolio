@@ -4,11 +4,13 @@
 // it the next SKU (INV-0001…). "Low at" is set per branch afterwards (Edit
 // on the row). Checked again on the server (lib/inventory.ts).
 import { useState, useTransition } from "react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import { PRODUCT_NAME_MAX, VARIANT_MAX } from "@/lib/inventory";
 import { addProductAction } from "../actions";
 import styles from "./inventory.module.css";
 
 export default function CreateProductForm({ nextSku }: { nextSku: string }) {
+  const words = useShopWords();
   const [pending, startTransition] = useTransition();
   const [name, setName] = useState("");
   const [variant, setVariant] = useState("");
@@ -33,7 +35,7 @@ export default function CreateProductForm({ nextSku }: { nextSku: string }) {
     <form className={styles.card} onSubmit={add}>
       <h2 className={styles.cardTitle}>Add product</h2>
       <p className={styles.note}>
-        Each size is its own product, e.g. Ariel 58ml and Ariel 1L. Stock is counted in whole pieces. This one gets SKU{" "}
+        Each size is its own product, e.g. {words.product} {words.variant} and {words.product} {words.otherVariant}. Stock is counted in whole pieces. This one gets SKU{" "}
         <strong>{nextSku}</strong>.
       </p>
       <div className={styles.form}>
@@ -42,7 +44,7 @@ export default function CreateProductForm({ nextSku }: { nextSku: string }) {
           <input
             className={styles.input}
             maxLength={PRODUCT_NAME_MAX}
-            placeholder="e.g. Ariel"
+            placeholder={`e.g. ${words.product}`}
             value={name}
             disabled={pending}
             onChange={(e) => setName(e.target.value)}
@@ -53,7 +55,7 @@ export default function CreateProductForm({ nextSku }: { nextSku: string }) {
           <input
             className={styles.input}
             maxLength={VARIANT_MAX}
-            placeholder="e.g. 58ml"
+            placeholder={`e.g. ${words.variant}`}
             value={variant}
             disabled={pending}
             onChange={(e) => setVariant(e.target.value)}

@@ -76,7 +76,7 @@
 .subTotal th,
 .subTotal td {
   font-weight: 600;
-  background: #f4f6fa;
+  background: var(--tint);
 }
 
 .strong th,
@@ -232,7 +232,7 @@
   margin-bottom: 12px;
   padding: 12px;
   border-radius: 8px;
-  background: #f4f6fa;
+  background: var(--tint);
 }
 
 .removeBox {
@@ -360,7 +360,7 @@
   margin-bottom: 16px;
   padding: 12px;
   border-radius: 8px;
-  background: #f4f6fa;
+  background: var(--tint);
 }
 
 .uploadPick {

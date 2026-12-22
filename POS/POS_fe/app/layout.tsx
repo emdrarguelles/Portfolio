@@ -1,7 +1,10 @@
 // Root layout (server). Every page in the app is rendered inside this.
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import DemoBanner from "@/components/demo/DemoBanner";
+import ShopWordsProvider from "@/components/shop/ShopWords";
+import { readBrand } from "@/lib/data/demo-shop";
 import { isDemoEnv } from "@/lib/demo";
 import "./globals.css";
 
@@ -23,28 +26,39 @@ const ptSerif = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: { default: "The Laundry Butler POS", template: "%s | The Laundry Butler" },
-  description: "Point of sale for The Laundry Butler",
-};
+// The shop's name; on the demo site, the name of the type of shop it shows
+export async function generateMetadata(): Promise<Metadata> {
+  const { name } = await readBrand();
+  return {
+    title: { default: `${name} POS`, template: `%s | ${name}` },
+    description: `Point of sale for ${name}`,
+  };
+}
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  // The tablet's keyboard makes the page shorter instead of lying over it
-  interactiveWidget: "resizes-content",
-  themeColor: "#112448", // --brand-navy, like app/manifest.ts
-};
+export async function generateViewport(): Promise<Viewport> {
+  return {
+    width: "device-width",
+    initialScale: 1,
+    // The tablet's keyboard makes the page shorter instead of lying over it
+    interactiveWidget: "resizes-content",
+    themeColor: (await readBrand()).themeColor,
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // The demo's shop can change at any time: never keep a page made at build time
+  if (isDemoEnv(process.env)) await connection();
+  const { kind } = await readBrand();
+
   return (
-    <html lang="en" className={`${outfit.variable} ${ptSerif.variable}`}>
+    // data-shop picks the colours (globals.css); ShopWordsProvider the words
+    <html lang="en" data-shop={kind} className={`${outfit.variable} ${ptSerif.variable}`}>
       <body>
-        {children}
+        <ShopWordsProvider kind={kind}>{children}</ShopWordsProvider>
         {/* Demo site only (DEMO_MODE=1 on the server) */}
         {isDemoEnv(process.env) && <DemoBanner />}
       </body>

@@ -6,6 +6,7 @@
 // (lib/data/receipt-settings.ts). Title and side nav: settings/layout.tsx.
 import { requireAdmin } from "@/lib/auth";
 import { readBusinessDetails } from "@/lib/data/company";
+import { readBrand } from "@/lib/data/demo-shop";
 import { readReceiptSettings } from "@/lib/data/receipt-settings";
 import { formatDateTime } from "@/lib/date";
 import ReceiptSettingsForm from "../_components/ReceiptSettingsForm";
@@ -14,7 +15,7 @@ export const metadata = { title: "Receipts" };
 
 export default async function ReceiptsPage() {
   await requireAdmin();
-  const [{ settings, history }, { details }] = await Promise.all([readReceiptSettings(), readBusinessDetails()]);
+  const [{ settings, history }, { details }, brand] = await Promise.all([readReceiptSettings(), readBusinessDetails(), readBrand()]);
   // Newest first
   const lines = history
     .slice()
@@ -23,6 +24,7 @@ export default async function ReceiptsPage() {
   return (
     <ReceiptSettingsForm
       settings={settings}
+      logo={brand.receiptLogo}
       businessName={details.name}
       tradingName={details.tradingName}
       address={details.address}

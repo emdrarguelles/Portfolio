@@ -39,7 +39,7 @@
 }
 
 .done {
-  background: rgba(105, 200, 239, 0.25);
+  background: rgb(var(--sky-rgb) / 0.25);
   color: var(--brand-navy);
 }
 
@@ -69,7 +69,7 @@
 }
 
 .table thead th {
-  background: #f4f6fa;
+  background: var(--tint);
   color: var(--brand-navy);
   font-weight: 600;
 }
@@ -89,7 +89,7 @@
 
 .rowChanged td,
 .rowChanged th {
-  background: rgba(105, 200, 239, 0.15);
+  background: rgb(var(--sky-rgb) / 0.15);
 }
 
 .dayCell {
@@ -247,7 +247,7 @@
 }
 
 .tagSpecial {
-  background: rgba(105, 200, 239, 0.3);
+  background: rgb(var(--sky-rgb) / 0.3);
   color: var(--brand-navy);
 }
 
@@ -263,7 +263,7 @@
   padding: 12px 14px;
   border: 1px dashed var(--brand-royal);
   border-radius: 10px;
-  background: #f8fafd;
+  background: var(--tint-light);
 }
 
 .pasteBox {
@@ -330,7 +330,7 @@ label.buttonSecondary:focus-within {
   margin: 0;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(105, 200, 239, 0.25);
+  background: rgb(var(--sky-rgb) / 0.25);
   color: var(--brand-navy);
   font-size: 14px;
   font-weight: 600;

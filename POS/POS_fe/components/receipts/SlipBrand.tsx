@@ -1,7 +1,7 @@
 // SlipBrand: the parts every slip shares (receipt, claim slip, the Receipts
 // settings preview), laid out like the shop's printed slips (developer's
 // example, 2026-12-04). Each part prints only when it's set.
-// - SlipTop: dark logo (logo-receipt.jpg: receipts print black only),
+// - SlipTop: dark logo (header.logo: receipts print black only),
 //   business name, "Owned and Operated By" / owner, tax type, address
 //   lines (the branch's own address when it has one, else Business
 //   Details), branch name (as saved on the sale / parked order).
@@ -27,7 +27,7 @@ export function SlipTop({
   const address = slipAddress(header.address, branchId === undefined ? undefined : header.branchAddresses[branchId]);
   return (
     <header className={styles.top}>
-      <Image src="/logo-receipt.jpg" alt="" width={96} height={96} className={styles.logo} />
+      <Image src={header.logo} alt="" width={96} height={96} className={styles.logo} />
       <div className={styles.block}>
         {header.businessName && <p>{header.businessName}</p>}
         {header.ownerName && (

@@ -14,6 +14,7 @@
 // unsaved one can be removed. The server checks again (checkStepsDraft).
 import { useRef, useState, useTransition } from "react";
 import { GripVertical } from "lucide-react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import { STEP_LABEL_MAX, STEPS_MAX, type RegisterStep, type StepDraft } from "@/lib/items";
 import { saveStepsAction } from "../actions";
 import styles from "./items.module.css";
@@ -41,6 +42,7 @@ type StepsEditorProps = {
 };
 
 export default function StepsEditor({ steps, itemCounts, history, onSaved, onCancel }: StepsEditorProps) {
+  const words = useShopWords();
   const saved = toRows(steps);
   const [rows, setRows] = useState<Row[]>(saved);
   const [dragging, setDragging] = useState<number | null>(null);
@@ -99,7 +101,7 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
       <p className={styles.hint}>
         The headers are the tabs along the top of the Register, in this order. Drag a header by its handle (or use ↑ ↓) to
         move it, type over a name to rename it, tick Hidden to take a header and all its items off the Register, and tick One item per order when an order can
-        have only one of that header&apos;s items, once (for example Drop-Off or Self-Service: no − or +, and picking the
+        have only one of that header&apos;s items, once (for example {words.onePerOrder}: no − or +, and picking the
         other one swaps them). Nothing
         changes until you press Save header. Up to {STEPS_MAX} headers; headers are never deleted, only hidden.
       </p>

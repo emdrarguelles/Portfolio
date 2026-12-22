@@ -12,5 +12,5 @@
   white-space: pre; /* no wrapping; "\n" starts a new line */
   line-height: 1.35;
   pointer-events: none;
-  box-shadow: 0 4px 12px rgba(17, 36, 72, 0.25);
+  box-shadow: 0 4px 12px rgb(var(--navy-rgb) / 0.25);
 }

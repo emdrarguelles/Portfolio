@@ -1,5 +1,5 @@
-// Saves the demo site's test data (what is made up: lib/demo-history.ts;
-// decision 0060). Server only, called by the demo's seed and reset
+// Saves the demo site's test data (what is made up: lib/demo-history.ts,
+// and per type of shop lib/demo-stories.ts; decisions 0060, 0063). Server only, called by the demo's seed and reset
 // (lib/data/demo.ts) right after the sample staff, branches and products.
 // It refuses to run anywhere but the demo, or where there are sales.
 //
@@ -12,17 +12,13 @@ import { addDays, getShopToday, toShopDateTimeInput } from "@/lib/date";
 import { DEMO_BRANCHES, isDemoEnv } from "@/lib/demo";
 import {
   buildDemoHistory,
-  DEMO_ARCHIVED,
-  DEMO_CUSTOMERS,
-  DEMO_DRAWER_EXPENSES,
-  DEMO_LOW,
-  DEMO_MONTHLY,
-  DEMO_PAY,
   DEMO_WEEKS,
+  demoPay,
   demoPhone,
   shopTime,
   weekDays,
 } from "@/lib/demo-history";
+import { DEMO_ARCHIVED, type DemoStory } from "@/lib/demo-stories";
 import { formatClaimNo, formatPeso } from "@/lib/format";
 import { lowAtFor, usesForLines, type StockChange } from "@/lib/inventory";
 import type { RequestTarget } from "@/lib/requests";
@@ -75,7 +71,7 @@ const HOLIDAYS: [string, string, "regular" | "special"][] = [
 ];
 
 /** Fills the demo with its test data; returns what was made, for the log. Throws if anything is refused */
-export async function seedDemoHistory(now: Date): Promise<string> {
+export async function seedDemoHistory(story: DemoStory, now: Date): Promise<string> {
   if (!isDemoEnv(process.env)) throw new Error("This is not the demo site.");
   if ((await readSales()).length > 0) throw new Error("There are sales already.");
 
@@ -100,7 +96,7 @@ export async function seedDemoHistory(now: Date): Promise<string> {
   const years = [...new Set([from, today, addDays(today, 60)].map((d) => d.slice(0, 4)))];
   const holidays = years.flatMap((y) => HOLIDAYS.map(([day, name, type]) => ({ date: `${y}-${day}`, name, type })));
   must("Holidays", await addHolidays(holidays, alex, opening));
-  for (const [username, fields] of Object.entries(DEMO_PAY)) must("Pay info", await savePayInfo(people[username].id, fields, alex, opening));
+  for (const [username, fields] of Object.entries(demoPay(story.position))) must("Pay info", await savePayInfo(people[username].id, fields, alex, opening));
 
   // Cut-offs that are over, oldest first. The last one stays open, for a tester to finish and close
   const ended: CutoffPeriod[] = [];
@@ -118,7 +114,7 @@ export async function seedDemoHistory(now: Date): Promise<string> {
 
   // ---------- Customers ----------
   const regulars = 22; // there from the start; the rest came one by one
-  for (const [i, c] of DEMO_CUSTOMERS.entries()) {
+  for (const [i, c] of story.customers.entries()) {
     const at = i < regulars ? when(from, 6, 35) : when(addDays(from, (i - regulars + 1) * 5), 7);
     const email = i % 3 === 0 ? `${c.name.toLowerCase().replace(/\s+/g, ".")}@example.com` : "";
     const { customer } = must(c.name, await addCustomer({ name: c.name, phone: demoPhone(i), location: c.location, email, notes: c.notes ?? "" }, carlo, at));
@@ -134,6 +130,7 @@ export async function seedDemoHistory(now: Date): Promise<string> {
   const missed = new Set([...away.map((m) => `${m.username} ${m.date}`), `dina ${tabletOff}`, `eli ${first(toFinish.from, 2)}`]);
   const { weeks, changes } = await readSchedules();
   const made = buildDemoHistory({
+    story,
     now,
     from,
     today,
@@ -223,8 +220,7 @@ export async function seedDemoHistory(now: Date): Promise<string> {
     must("Revert refund", await revertRefund(no, refundedAt.toISOString(), by, reason, at));
     await takeSaleBackOffStock(no, at.toISOString());
   };
-  const reasons = ["Charged twice", "Wrong customer", "Customer changed their mind", "Wrong number of loads", "Stain not removed"];
-  for (const [i, reason] of reasons.entries()) {
+  for (const [i, reason] of story.reasons.refunds.entries()) {
     const days = 12 + i * 9;
     await refund(saleAgo(days, i % 2 ? south : north).receiptNo, reason, i % 2 ? bea : alex, ago(days - 1, 10, 10 + i));
   }
@@ -243,18 +239,18 @@ export async function seedDemoHistory(now: Date): Promise<string> {
   for (let day = from; day < today; day = addDays(day, 2)) {
     for (const b of [north, south]) {
       turn += 1;
-      await enter(b, "expense", DEMO_DRAWER_EXPENSES[turn % DEMO_DRAWER_EXPENSES.length], b === north ? dina : eli, when(day, 13, (turn * 7) % 60));
+      await enter(b, "expense", story.drawerExpenses[turn % story.drawerExpenses.length], b === north ? dina : eli, when(day, 13, (turn * 7) % 60));
       if (turn % 11 === 0) await enter(b, "cashAdded", { amount: 500, name: "Coins for change", paidWith: "cash" }, b === north ? carlo : bea, when(day, 10, 20));
     }
   }
-  const typo = await enter(north, "expense", { amount: 1800, name: "Hangers", paidWith: "cash" }, dina, ago(15, 12));
-  must("Edit", await editEntry(typo.id, { amount: 180, name: "Hangers", paidWith: "cash" }, "One zero too many", alex, ago(15, 13)));
-  const double = await enter(south, "expense", { amount: 185, name: "Plastic bags", paidWith: "cash" }, eli, ago(20, 12));
+  const typo = await enter(north, "expense", { ...story.typo, amount: story.typo.amount * 10, paidWith: "cash" }, dina, ago(15, 12));
+  must("Edit", await editEntry(typo.id, { ...story.typo, paidWith: "cash" }, "One zero too many", alex, ago(15, 13)));
+  const double = await enter(south, "expense", { ...story.twice, paidWith: "cash" }, eli, ago(20, 12));
   must("Delete", await deleteEntry(double.id, "Entered twice", bea, ago(20, 13)));
 
   // ---------- Saved Park: one cancelled on the spot ----------
   const oldestOpen = async (branch: { id: number }) => (await readParked()).find((o) => o.status === "open" && o.branchId === branch.id)!;
-  const tookBack = { at: ago(1, 19, 10).toISOString(), reason: "Customer took the laundry back", approvedBy: alex };
+  const tookBack = { at: ago(1, 19, 10).toISOString(), reason: story.reasons.parkedCancelled, approvedBy: alex };
   must("Cancel", await cancelParked(north.id, (await oldestOpen(north)).claimNo, tookBack));
 
   // ---------- Requests: completed (one reverted), declined, pending ----------
@@ -265,9 +261,9 @@ export async function seedDemoHistory(now: Date): Promise<string> {
   const expenseLabel = (e: { name: string; amount: number }) => `Expense "${e.name}" · ${formatPeso(e.amount)}`;
   const personLabel = (c: { name: string; phone: string }) => `${c.name} · ${c.phone}`;
 
-  const extraLoad = saleAgo(6, north);
-  let id = await askRefund(extraLoad, north, dina, "Customer was charged for an extra load", ago(5, 11));
-  await refund(extraLoad.receiptNo, "Customer was charged for an extra load", alex, ago(5, 12));
+  const overcharged = saleAgo(6, north);
+  let id = await askRefund(overcharged, north, dina, story.reasons.refundDone, ago(5, 11));
+  await refund(overcharged.receiptNo, story.reasons.refundDone, alex, ago(5, 12));
   must("Completed", await closeRequest(id, "done", alex, "", ago(5, 12)));
 
   const paidOnce = saleAgo(5, south);
@@ -291,19 +287,19 @@ export async function seedDemoHistory(now: Date): Promise<string> {
   must("Customer", await saveCustomerChanges([{ key: moved.id, id: moved.id, fields: newPlace }], alex, ago(2, 12)));
   must("Completed", await closeRequest(id, "done", alex, "", ago(2, 12), { kind: "customerEdit", details: detailsOf(moved) }));
 
-  id = await askRefund(saleAgo(4, south), south, eli, "Customer didn't like the scent", ago(3, 11));
-  must("Declined", await closeRequest(id, "declined", bea, "We offered a free rewash instead", ago(3, 14)));
+  id = await askRefund(saleAgo(4, south), south, eli, story.reasons.refundDeclined, ago(3, 11));
+  must("Declined", await closeRequest(id, "declined", bea, story.reasons.declinedBecause, ago(3, 14)));
   const water = await enter(south, "expense", { amount: 60, name: "Drinking water", paidWith: "cash" }, eli, ago(2, 12));
   id = await ask({ kind: "drawerDelete", entryId: water.id }, expenseLabel(water), south, eli, "Not sure this was needed", ago(2, 12, 30));
   must("Declined", await closeRequest(id, "declined", bea, "The receipt is in the drawer, so it stays", ago(2, 15)));
 
   // Pending: the ones testers can approve or decline
-  await askRefund(saleAgo(2, north), north, dina, "Wrong number of loads", ago(1, 14));
-  const unwashed = await oldestOpen(south);
-  const unwashedLabel = `${formatClaimNo(unwashed.claimNo)} · ${unwashed.customer.name} · ${formatPeso(unwashed.total)}`;
-  await ask({ kind: "cancelParked", claimNo: unwashed.claimNo }, unwashedLabel, south, eli, "Customer picked it up unwashed", ago(1, 15));
-  const bags = await enter(north, "expense", { amount: 185, name: "Plastic bags", paidWith: "cash" }, dina, ago(1, 12));
-  await ask({ kind: "drawerDelete", entryId: bags.id }, expenseLabel(bags), north, dina, "Entered twice", ago(1, 12, 15));
+  await askRefund(saleAgo(2, north), north, dina, story.reasons.refundPending, ago(1, 14));
+  const notComing = await oldestOpen(south);
+  const notComingLabel = `${formatClaimNo(notComing.claimNo)} · ${notComing.customer.name} · ${formatPeso(notComing.total)}`;
+  await ask({ kind: "cancelParked", claimNo: notComing.claimNo }, notComingLabel, south, eli, story.reasons.cancelPending, ago(1, 15));
+  const again = await enter(north, "expense", { ...story.twice, paidWith: "cash" }, dina, ago(1, 12));
+  await ask({ kind: "drawerDelete", entryId: again.id }, expenseLabel(again), north, dina, "Entered twice", ago(1, 12, 15));
   const writer = customers[1];
   const newEmail = { ...detailsOf(writer), email: "ben.new@example.com" };
   await ask({ kind: "customerEdit", customerId: writer.id, details: newEmail }, personLabel(writer), north, carlo, "Customer gave an email", ago(1, 12, 40));
@@ -321,10 +317,11 @@ export async function seedDemoHistory(now: Date): Promise<string> {
 
   // ---------- Stock: used, bought again in the mornings, three products left low ----------
   const { products } = await readInventory();
+  const taking = ({ product, pieces, reason }: DemoStory["used"]) => ({ kind: "use" as const, productId: products[product].id, pieces, reason });
   for (let day = addDays(from, 6), n = 0; day < today; day = addDays(day, 9), n++) {
     const [b, by] = n % 2 ? [south, eli] : [north, dina];
-    must("Used", await recordStock({ kind: "use", productId: products[4].id, pieces: 6, reason: "Given to customers" }, b, by, when(day, 15)));
-    if (n === 2) must("Waste", await recordStock({ kind: "use", productId: products[1].id, pieces: 2, reason: "Pack leaked" }, b, by, when(day, 16)));
+    must("Used", await recordStock(taking(story.used), b, by, when(day, 15)));
+    if (n === 2) must("Waste", await recordStock(taking(story.wasted), b, by, when(day, 16)));
   }
   await runExclusive(async () => {
     const data = await readInventory();
@@ -332,10 +329,12 @@ export async function seedDemoHistory(now: Date): Promise<string> {
       data.products.flatMap((p, i) => {
         const mine = data.changes.filter((c) => c.branchId === b.id && c.productId === p.id);
         const restocks: StockChange[] = [];
+        // Bought again before it gets low: a busy day must not empty the shelf
+        const spare = Math.max(10, Math.round(story.restock[i] / 6));
         const stockAt = (at: string) => [...mine, ...restocks].reduce((n, c) => (c.at < at ? n + c.change : n), 0);
         for (let day = from; day <= today; day = addDays(day, 1)) {
           const at = when(day, 7, 5).toISOString();
-          if (at > now.toISOString() || stockAt(at) > lowAtFor(p, b.id) + 10) continue;
+          if (at > now.toISOString() || stockAt(at) > lowAtFor(p, b.id) + spare) continue;
           restocks.push({
             id: `demo-restock-${b.id}-${p.sku}-${day}`,
             at,
@@ -343,13 +342,13 @@ export async function seedDemoHistory(now: Date): Promise<string> {
             branchName: b.name,
             productId: p.id,
             kind: "restock",
-            change: 60,
-            paid: 60 * p.cost,
+            change: story.restock[i],
+            paid: story.restock[i] * p.cost,
             by: b === north ? carlo : eli,
           });
         }
         // Bought less the last time, so this one ends low (if even 1 piece is too many, the time before that)
-        const low = DEMO_LOW.find((l) => l.product === i && l.branchId === b.id);
+        const low = story.low.find((l) => l.product === i && l.branchId === b.id);
         while (low && restocks.length) {
           const last = restocks[restocks.length - 1];
           const pieces = last.change - (stockAt("9999") - low.pieces);
@@ -369,7 +368,7 @@ export async function seedDemoHistory(now: Date): Promise<string> {
   // ---------- Reports → Expenses ----------
   const rows: { key: string; id: null; fields: Record<string, string> }[] = [];
   for (let day = from; day <= today; day = addDays(day, 1)) {
-    for (const { amount, day: dueDay, ...e } of DEMO_MONTHLY) {
+    for (const { amount, day: dueDay, ...e } of story.monthly) {
       if (dueDay !== Number(day.slice(8))) continue;
       rows.push({ key: `new-${rows.length}`, id: null, fields: { ...e, amount: String(amount), date: day, tag: rows.length % 2 ? "Cash" : "Non-Cash" } });
     }

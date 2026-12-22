@@ -6,6 +6,7 @@
 // Documents (13th Month, Last Payslip). No hooks: works inside client parents.
 // On narrow screens the whole sheet shrinks to fit (FitToWidth); print unchanged.
 import Image from "next/image";
+import { SHOP_BRAND } from "@/lib/brand";
 import type { Company } from "@/lib/company";
 import type { DocPayslipNumbers } from "@/lib/documents";
 import { formatPeso } from "@/lib/format";
@@ -25,7 +26,7 @@ export function Indent({ children }: { children: React.ReactNode }) {
 export function CompanyHeader({ company }: { company: Company | null }) {
   return (
     <header className={styles.head}>
-      <Image src="/logo.jpg" alt="" width={150} height={150} className={styles.logo} />
+      <Image src={company?.logo ?? SHOP_BRAND.logo} alt="" width={150} height={150} className={styles.logo} />
       {company ? (
         <div className={styles.company}>
           <p className={styles.companyName}>{company.name}</p>

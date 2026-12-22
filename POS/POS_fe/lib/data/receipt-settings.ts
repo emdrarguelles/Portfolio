@@ -16,6 +16,7 @@ import {
 import type { StaffRef } from "@/lib/staff-rules";
 import { readBranches } from "./branches";
 import { readBusinessDetails } from "./company";
+import { readBrand } from "./demo-shop";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
 export const RECEIPTS_FILE = dataFile("receipts.json");
@@ -37,12 +38,13 @@ export async function readReceiptSettings(): Promise<{ settings: ReceiptSettings
 
 /** What every receipt and claim slip shows in its header and at the bottom */
 export async function readReceiptHeader(): Promise<ReceiptHeader> {
-  const [{ settings }, { details }, branches] = await Promise.all([
+  const [{ settings }, { details }, branches, brand] = await Promise.all([
     readReceiptSettings(),
     readBusinessDetails(),
     readBranches(),
+    readBrand(),
   ]);
-  return receiptHeader(details, settings, branches);
+  return receiptHeader(details, settings, branches, brand.receiptLogo);
 }
 
 export type ReceiptSaveResult = { ok: true; message: string } | { ok: false; error: string };

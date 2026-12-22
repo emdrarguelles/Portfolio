@@ -13,6 +13,7 @@ import NoBranchNotice from "@/components/branch/NoBranchNotice";
 import { requireStaff } from "@/lib/auth";
 import { branchIdsFor, branchViewLabel, branchViewOptions, picksBranch } from "@/lib/branch-view";
 import { readBranchView } from "@/lib/data/branches";
+import { readShopWords } from "@/lib/data/demo-shop";
 import { readInventory } from "@/lib/data/inventory";
 import { readGrants } from "@/lib/data/permissions";
 import { formatDateTime } from "@/lib/date";
@@ -32,6 +33,7 @@ const HISTORY_MAX = 30;
 export default async function InventoryPage({ searchParams }: PageProps) {
   await connection();
   const me = await requireStaff();
+  const words = await readShopWords();
   const raw = await searchParams;
   const shown = await readBranchView(raw.branch, me);
   if (shown.view === null) return <NoBranchNotice isAdmin={false} what="Inventory" />;
@@ -129,7 +131,7 @@ export default async function InventoryPage({ searchParams }: PageProps) {
             ? "Nothing is low here."
             : data.products.length === 0
               ? manage
-                ? "No products yet. Add the first one above, e.g. Ariel, variant 58ml."
+                ? `No products yet. Add the first one above, e.g. ${words.product}, variant ${words.variant}.`
                 : "No products yet. Someone with the Inventory tick adds them."
               : "No products to show."
         }

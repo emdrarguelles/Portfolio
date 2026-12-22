@@ -10,6 +10,7 @@
 //   split per cut-off is decided in P5b.
 // - Every save keeps who, when and what changed (old → new). Nothing is
 //   deleted.
+import { SHOP_WORDS, type ShopWords } from "./shop-words";
 import { formatPeso } from "./format";
 import type { StaffRef } from "./staff-rules";
 
@@ -82,13 +83,13 @@ export function readMoney(v: unknown): number | null {
 }
 
 /** Checks a form's values. Monthly rate must be above 0; deductions may be 0. */
-export function checkPayFields(raw: unknown): { ok: true; fields: PayFields } | { ok: false; error: string } {
+export function checkPayFields(raw: unknown, words: ShopWords = SHOP_WORDS.laundry): { ok: true; fields: PayFields } | { ok: false; error: string } {
   const r = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   const fullName = tidy(r.fullName);
   if (fullName.length < 2) return { ok: false, error: "Type the full name as it should print on the payslip." };
   if (fullName.length > FULL_NAME_MAX) return { ok: false, error: `Keep the full name under ${FULL_NAME_MAX} characters.` };
   const position = tidy(r.position);
-  if (position.length < 2) return { ok: false, error: "Type the position (e.g. Laundry Attendant)." };
+  if (position.length < 2) return { ok: false, error: `Type the position (e.g. ${words.position}).` };
   if (position.length > POSITION_MAX) return { ok: false, error: `Keep the position under ${POSITION_MAX} characters.` };
 
   const money: Partial<PayFields> = {};

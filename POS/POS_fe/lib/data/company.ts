@@ -12,6 +12,7 @@ import {
   type Company,
 } from "@/lib/company";
 import type { StaffRef } from "@/lib/staff-rules";
+import { readBrand } from "./demo-shop";
 import { dataFile, readJson, runExclusive, writeJson } from "./store";
 
 export const COMPANY_FILE = dataFile("company.json");
@@ -27,9 +28,10 @@ const historyOf = (raw: unknown): BusinessEdit[] => {
   return Array.isArray(h) ? (h as BusinessEdit[]) : [];
 };
 
-/** The payslip / Documents header, or null when something is missing */
+/** The payslip / Documents header with the logo, or null when something is missing */
 export async function readCompany(): Promise<Company | null> {
-  return readCompanyFields(await readFile());
+  const company = readCompanyFields(await readFile());
+  return company && { ...company, logo: (await readBrand()).logo };
 }
 
 /** For the Business Details form: what's saved (missing parts empty) and the history, oldest first */

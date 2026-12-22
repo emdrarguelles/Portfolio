@@ -191,7 +191,7 @@
   margin: 10px 0 0;
   padding: 8px 10px;
   border-radius: 8px;
-  background: rgba(105, 200, 239, 0.25);
+  background: rgb(var(--sky-rgb) / 0.25);
   color: var(--brand-navy);
   font-size: 14px;
 }
@@ -257,7 +257,7 @@
 }
 
 .badgeCashier {
-  background: rgba(105, 200, 239, 0.3);
+  background: rgb(var(--sky-rgb) / 0.3);
   color: var(--brand-navy);
 }
 

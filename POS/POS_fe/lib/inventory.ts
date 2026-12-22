@@ -15,6 +15,7 @@
 // - Low: below zero, or at / under its "Low at" for that branch (0 = no
 //   warning). Hidden products never count.
 // Store: lib/data/inventory.ts (data/inventory.json).
+import { SHOP_WORDS, type ShopWords } from "./shop-words";
 import { linkableStepIds, type CatalogItem, type RegisterStep, type Unit } from "./items";
 import type { StaffRef } from "./staff-rules";
 import { getShopToday } from "./date";
@@ -128,21 +129,22 @@ export function checkProduct(
   raw: unknown,
   existing: readonly Product[],
   editingId: string | null = null,
+  words: ShopWords = SHOP_WORDS.laundry,
 ): { ok: true; draft: ProductDraft } | { ok: false; error: string } {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   if (editingId && !existing.some((p) => p.id === editingId)) return { ok: false, error: "That product was not found. Reload the page." };
   const name = tidyText(r.name);
-  if (name.length < 2) return { ok: false, error: "Enter the product's name (at least 2 letters), like Ariel." };
+  if (name.length < 2) return { ok: false, error: `Enter the product's name (at least 2 letters), like ${words.product}.` };
   if (name.length > PRODUCT_NAME_MAX) return { ok: false, error: `Keep the name under ${PRODUCT_NAME_MAX} characters.` };
   const variant = tidyText(r.variant);
-  if (variant.length > VARIANT_MAX) return { ok: false, error: `Keep the variant under ${VARIANT_MAX} characters, like 58ml.` };
+  if (variant.length > VARIANT_MAX) return { ok: false, error: `Keep the variant under ${VARIANT_MAX} characters, like ${words.variant}.` };
   const same = existing.find(
     (p) => p.id !== editingId && p.name.toLowerCase() === name.toLowerCase() && p.variant.toLowerCase() === variant.toLowerCase(),
   );
   if (same) {
     return {
       ok: false,
-      error: `${productLabel({ name, variant })} is already on the list (${same.sku}). Use another variant, like 58ml or 1L.`,
+      error: `${productLabel({ name, variant })} is already on the list (${same.sku}). Use another variant, like ${words.variant} or ${words.otherVariant}.`,
     };
   }
   const cost = parseCost(r.cost);

@@ -5,10 +5,10 @@
 // reactivate. PINs are never shown: they're stored scrambled, so a forgotten
 // PIN is replaced with Reset PIN. Every change is checked again on the server.
 import { useState, useTransition } from "react";
+import { useShopWords } from "@/components/shop/ShopWords";
 import {
   hasHomeBranch,
   pinProblem,
-  ROLE_LABEL,
   ROLES,
   STAFF_NAME_MAX,
   tidyUsername,
@@ -62,6 +62,7 @@ export default function StaffPins({
   currentId: string;
   branches: BranchChoice[];
 }) {
+  const { roleLabel } = useShopWords();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
@@ -133,7 +134,7 @@ export default function StaffPins({
         Each person signs in with their username and 4-digit PIN (it can&apos;t start with 0). At
         the Register, Switch still lists names: tap yours, then enter the same PIN. The same PIN
         will also clock them in and out on the Staff page, at their home branch only. Super Admins
-        can open everything on every branch. Branch Supervisors and Laundry Attendants can use the
+        can open everything on every branch. Branch Supervisors and {roleLabel.attendant}s can use the
         Register, Cash Drawer, Transactions and Staff, plus what is ticked for their role in
         Settings → Access Level; a Branch Supervisor sees only their home branch.
       </p>
@@ -169,7 +170,7 @@ export default function StaffPins({
           <select className={styles.input} value={role} onChange={(e) => setRole(e.target.value as Role)}>
             {ROLES.map((r) => (
               <option key={r} value={r}>
-                {ROLE_LABEL[r]}
+                {roleLabel[r]}
               </option>
             ))}
           </select>
@@ -242,7 +243,7 @@ export default function StaffPins({
                           : styles.badgeCashier
                   }`}
                 >
-                  {person.active ? ROLE_LABEL[person.role] : "Deactivated"}
+                  {person.active ? roleLabel[person.role] : "Deactivated"}
                 </span>
 
                 {person.active && (
@@ -322,7 +323,7 @@ export default function StaffPins({
                     >
                       {ROLES.map((r) => (
                         <option key={r} value={r}>
-                          {ROLE_LABEL[r]}
+                          {roleLabel[r]}
                         </option>
                       ))}
                     </select>

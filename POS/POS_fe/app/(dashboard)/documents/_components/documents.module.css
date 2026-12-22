@@ -173,7 +173,7 @@
 }
 
 .done {
-  background: rgba(105, 200, 239, 0.25);
+  background: rgb(var(--sky-rgb) / 0.25);
   color: var(--brand-navy);
 }
 

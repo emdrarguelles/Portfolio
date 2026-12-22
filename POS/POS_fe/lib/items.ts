@@ -18,6 +18,7 @@
 //   quantity 1 only, and an order holds at most one of them
 //   (sellableCatalog stamps `onePerOrder` on those items; lib/cart.ts
 //   checks it).
+import { SHOP_WORDS, type ShopWords } from "./shop-words";
 import { readMoney } from "./pay-info";
 
 export type Unit = "kilo" | "load" | "each";
@@ -179,6 +180,7 @@ export function checkItemDraft(
   catalog: readonly CatalogItem[],
   editingId: string | null,
   steps: readonly RegisterStep[],
+  words: ShopWords = SHOP_WORDS.laundry,
 ): Checked {
   const r = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   const before = editingId === null ? null : findItem(catalog, editingId);
@@ -202,7 +204,7 @@ export function checkItemDraft(
     const o = (typeof rawOption === "object" && rawOption !== null ? rawOption : {}) as Record<string, unknown>;
     const n = i + 1;
     const label = tidy(o.label);
-    if (label.length < 1) return { ok: false, error: `Option ${n}: type its name (for example "Per Load").` };
+    if (label.length < 1) return { ok: false, error: `Option ${n}: type its name (for example "${words.option}").` };
     if (label.length > LABEL_MAX) return { ok: false, error: `Option ${n}: keep the name under ${LABEL_MAX} characters.` };
     if (options.some((x) => x.label.toLowerCase() === label.toLowerCase())) {
       return { ok: false, error: `Two options are called "${label}". Give each a different name.` };

@@ -66,7 +66,7 @@ export function checkGrantsDraft(raw: unknown): { ok: true; grants: Grants } | {
 const labelOf = (key: Permission) => PERMISSIONS.find((p) => p.key === key)!.label.split(" (")[0];
 
 /** History lines: "Branch Supervisor: ticked Dashboard; unticked Help" */
-export function grantsChanges(before: Grants, after: Grants): string[] {
+export function grantsChanges(before: Grants, after: Grants, roleLabel: Record<Role, string> = ROLE_LABEL): string[] {
   const lines: string[] = [];
   for (const role of GRANTED_ROLES) {
     // In table order
@@ -76,7 +76,7 @@ export function grantsChanges(before: Grants, after: Grants): string[] {
       ...(added.length ? [`ticked ${added.join(", ")}`] : []),
       ...(removed.length ? [`unticked ${removed.join(", ")}`] : []),
     ];
-    if (parts.length) lines.push(`${ROLE_LABEL[role]}: ${parts.join("; ")}`);
+    if (parts.length) lines.push(`${roleLabel[role]}: ${parts.join("; ")}`);
   }
   return lines;
 }
