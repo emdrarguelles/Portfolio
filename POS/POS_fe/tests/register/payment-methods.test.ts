@@ -75,7 +75,6 @@ eq("inListOrder", PM.inListOrder([{ method: "m6" }, { method: "zz" }, { method: 
 
 // ---------- Sales ----------
 const lines = [{ itemId: "wash", optionId: "per-load", qty: 2, staff: null }];
-const staffNames = undefined;
 const own: PM.PayMethod[] = [...seed, { id: "m6", name: "ShopeePay", needsRef: true }, { id: "m7", name: "Coins", needsRef: false }];
 const needsStaff = SEED_CATALOG.find((i) => i.id === "wash")?.needsStaff;
 const ln = needsStaff ? [{ ...lines[0], staff: "Ana" }] : lines;

@@ -101,6 +101,7 @@ function PanelBody({ lastReceiptNo, openParked, tabletBranchId, parkBranchOption
   const [openTab, setOpenTab] = useState<ActionTab | null>(null);
   const empty = state.lines.length === 0;
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- only when the order is emptied
     if (empty) setOpenTab(null);
   }, [empty]);
 

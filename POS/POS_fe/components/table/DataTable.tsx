@@ -165,6 +165,7 @@ export default function DataTable<R>({
       cancelled = true;
     };
     // headingKey stands for the columns' headings (a new columns array each render)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [headingKey, sortable]);
 
   /** On the first resize: keep every column at the width it is drawn now */

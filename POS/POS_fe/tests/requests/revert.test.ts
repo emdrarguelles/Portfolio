@@ -8,7 +8,7 @@ const rq = await import("@/lib/data/requests"), sl = await import("@/lib/data/sa
 const dir = process.env.DATA_DIR;
 const put = (f, v) => fs.writeFileSync(path.join(dir, f), JSON.stringify(v));
 
-const ana = { id: "a", name: "Ana" }, boss = { id: "b", name: "Boss" }, zed = { id: "z", name: "Zed" }; globalThis.ME = { id: "b", name: "Boss", role: "admin" };
+const ana = { id: "a", name: "Ana" }, zed = { id: "z", name: "Zed" }; globalThis.ME = { id: "b", name: "Boss", role: "admin" };
 const tick = () => new Promise((r) => setTimeout(r, 4)); const day = "2026-12-18T02:00:00.000Z";
 const ask = async (target) => { const r = await rq.addRequest({ target, summary: "s", branchId: 1, branchName: "N", reason: "please", requestedBy: ana }); assert.ok(r.ok, r.error); return r.request.id; };
 const approve = async (id) => { const r = await A.doRequestAction(id, "b", "ok"); assert.ok(r.ok, r.error); await tick(); };

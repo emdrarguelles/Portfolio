@@ -15,7 +15,7 @@ import {
   hideProductAction,
   restockAction,
   setLowAtAction,
-  useStockAction,
+  takeStockAction,
 } from "../actions";
 import { isTouchScreen } from "@/lib/touch-keyboard";
 import styles from "./inventory.module.css";
@@ -256,7 +256,7 @@ function UseForm({ row, branchId, onDone }: FormProps) {
       className={styles.form}
       onSubmit={(e) => {
         e.preventDefault();
-        submit(() => useStockAction(branchId, row.productId, amount, reason));
+        submit(() => takeStockAction(branchId, row.productId, amount, reason));
       }}
     >
       <label className={styles.field}>

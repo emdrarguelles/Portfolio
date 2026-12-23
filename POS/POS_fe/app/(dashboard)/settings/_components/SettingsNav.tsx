@@ -53,6 +53,7 @@ export default function SettingsNav({ demo = false }: { demo?: boolean }) {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 
   // A new page closes the dropped-down list
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- closing on a page change is the point
   useEffect(() => setOpenGroup(null), [pathname]);
 
   const shown = groups.find((g) => g.title === openGroup);

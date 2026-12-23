@@ -229,6 +229,7 @@ export default function SheetTable({
       cancelled = true;
     };
     // labelKey stands for the columns' labels (a new columns array each render)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [labelKey]);
 
   /** On the first resize: keep every column at the width it is drawn now */

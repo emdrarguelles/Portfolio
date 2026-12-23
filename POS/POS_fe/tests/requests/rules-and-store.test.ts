@@ -2,9 +2,9 @@
 import { ok } from "@/tests/helpers/story";
 import {
   ALREADY_WAITING, bellCount, closeProblem, requestReasonProblem, requestsFor, targetDetail, targetKey,
-  tidyReason, waitingFor, REQUEST_TABS, requestKindLabel, type ChangeRequest,
+  tidyReason, waitingFor, requestKindLabel, type ChangeRequest,
 } from "@/lib/requests";
-import { addRequest, closeRequest, getRequest, readRequests, REQUESTS_FILE, approverCheck } from "@/lib/data/requests";
+import { addRequest, closeRequest, getRequest, readRequests, approverCheck } from "@/lib/data/requests";
 
 // ---- rules
 ok("reason tidy", tidyReason("  typed   wrong  ") === "typed wrong" && tidyReason(5) === "");

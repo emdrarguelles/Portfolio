@@ -34,7 +34,7 @@ export async function restockAction(branchId: unknown, productId: unknown, piece
   return refresh(await recordStock({ kind: "restock", productId, pieces, paid }, to.branch, { id: me.id, name: me.name }));
 }
 
-export async function useStockAction(branchId: unknown, productId: unknown, pieces: unknown, reason: unknown): Promise<InventoryResult> {
+export async function takeStockAction(branchId: unknown, productId: unknown, pieces: unknown, reason: unknown): Promise<InventoryResult> {
   const me = await staffWithPermission("inventory");
   if (!me) return { ok: false, error: NOT_TICKED_ERROR };
   const to = await stockBranchFor(branchId, me);

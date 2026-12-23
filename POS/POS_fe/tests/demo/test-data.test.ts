@@ -6,7 +6,7 @@ import assert from "node:assert/strict"; import fs from "node:fs"; import path f
 const dir = process.env.DATA_DIR;
 const NOW = "2026-12-20T06:30:00Z", now = new Date(NOW);
 const im = (p) => import("@/" + p);
-const D = await im("lib/data/demo.ts"), H = await im("lib/data/demo-history.ts"), sl = await im("lib/data/sales.ts"), pk = await im("lib/data/parked.ts"), cu = await im("lib/data/customers.ts"), iv = await im("lib/data/inventory.ts"), I = await im("lib/inventory.ts"), tc = await im("lib/data/timeclock.ts"), T = await im("lib/timeclock.ts"), dr = await im("lib/data/cash-drawer.ts"), rq = await im("lib/data/requests.ts"), pf = await im("lib/data/payroll-file.ts"), pr = await im("lib/data/payroll.ts"), P = await im("lib/payroll.ts"), pl = await im("lib/data/pl.ts"), st = await im("lib/data/staff.ts"), dt = await im("lib/date.ts"), cart = await im("lib/cart.ts"), L = await im("lib/transactions.ts"), db = await im("lib/data/dashboard.ts"), it = await im("lib/data/items.ts"), br = await im("lib/data/branches.ts");
+const D = await im("lib/data/demo.ts"), H = await im("lib/data/demo-history.ts"), sl = await im("lib/data/sales.ts"), pk = await im("lib/data/parked.ts"), cu = await im("lib/data/customers.ts"), iv = await im("lib/data/inventory.ts"), I = await im("lib/inventory.ts"), tc = await im("lib/data/timeclock.ts"), T = await im("lib/timeclock.ts"), dr = await im("lib/data/cash-drawer.ts"), rq = await im("lib/data/requests.ts"), pf = await im("lib/data/payroll-file.ts"), pr = await im("lib/data/payroll.ts"), pl = await im("lib/data/pl.ts"), st = await im("lib/data/staff.ts"), dt = await im("lib/date.ts"), cart = await im("lib/cart.ts"), L = await im("lib/transactions.ts");
 const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
 
 delete process.env.DEMO_MODE;
@@ -15,7 +15,7 @@ process.env.DEMO_MODE = "1"; process.env.DEMO_PIN = "4321";
 const t0 = Date.now(); const r = await D.seedDemoIfEmpty(now); const took = Date.now() - t0;
 console.log(r.ok ? r.message : r.error, `(${took} ms)`); if (!r.ok) process.exit(1);
 const today = dt.getShopToday(now), day = (iso) => dt.getShopToday(new Date(iso));
-const sales = await sl.readSales(), parked = await pk.readParked(), shifts = await tc.readShifts(), inv = await iv.readInventory(), cust = await cu.readCustomers(), reqs = await rq.readRequests(), branches = await br.readBranches();
+const sales = await sl.readSales(), parked = await pk.readParked(), shifts = await tc.readShifts(), inv = await iv.readInventory(), cust = await cu.readCustomers(), reqs = await rq.readRequests();
 const from = day(sales[0].createdAt);
 await step("nothing is dated after now, in any file", () => { for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) { const bad = [...JSON.stringify(read(f)).matchAll(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g)].map((m) => m[0]).filter((x) => x > now.toISOString()); assert.deepEqual(bad.slice(0, 3), [], f); } });
 await step("receipts 1, 2, 3… in time order; totals, payment and change add up", () => { sales.forEach((s, i) => { assert.equal(s.receiptNo, i + 1); assert.ok(!i || s.createdAt >= sales[i - 1].createdAt); assert.equal(cart.roundMoney(s.lines.reduce((n, l) => n + l.total, 0)), s.subtotal); assert.equal(cart.roundMoney(s.subtotal - s.discount), s.total); assert.ok(s.total > 0); assert.equal(cart.roundMoney(cart.salePayments(s).reduce((n, p) => n + p.amount, 0)), s.total); assert.ok(s.change >= 0); }); });

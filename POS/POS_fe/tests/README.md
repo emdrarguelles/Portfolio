@@ -8,6 +8,7 @@ From `POS_fe`:
 | `npm test -- tests/register` | Only that folder (or one file) |
 | `npm run test:watch` | Runs again each time a file is saved; `q` stops it |
 | `npm run typecheck` | The type-check (separate from the tests) |
+| `npm run lint` | Finds likely mistakes in the code (ESLint) |
 
 **Your real data is safe.** `setup.ts` gives every test file its own empty
 folder and deletes it after; `POS_fe/data/` is never read or written.

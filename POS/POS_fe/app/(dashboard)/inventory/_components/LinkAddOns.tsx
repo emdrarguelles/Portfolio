@@ -77,7 +77,6 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
     return <p className={styles.note}>No products yet. Add them on the Inventory tab first, then link them here.</p>;
   }
 
-  let lastHeader = "";
   return (
     <div className={styles.card}>
       <p className={styles.note}>
@@ -88,9 +87,9 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
         <p className={styles.note}>No header is set to Link to products. Tick it on Items → headers.</p>
       )}
       <ul className={styles.options}>
-        {rows.map((row) => {
-          const header = row.header !== lastHeader ? row.header : null;
-          lastHeader = row.header;
+        {rows.map((row, i) => {
+          // The header's name, once, above its first row
+          const header = row.header !== rows[i - 1]?.header ? row.header : null;
           const isEditing = editing === row.key;
           const msg = message?.key === row.key ? message : null;
           return (

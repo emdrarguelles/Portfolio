@@ -14,6 +14,7 @@ export default function AmountInput() {
   // amount. (Typing here also changes it, but then text already matches.)
   useEffect(() => {
     if (Number(text || 0) !== state.cashReceived) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- only when the amount was changed elsewhere
       setText(state.cashReceived ? String(state.cashReceived) : "");
     }
   }, [state.cashReceived]); // eslint-disable-line react-hooks/exhaustive-deps -- text is read, not watched
