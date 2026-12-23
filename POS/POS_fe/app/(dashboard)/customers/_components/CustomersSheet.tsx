@@ -7,6 +7,9 @@
 // - Save Changes is all or nothing: the server checks every row (same rules
 //   as the Register, no duplicate phone). If any row has a problem, nothing
 //   is saved and only the rows with problems are shown, each with its message.
+//   They stay while being fixed; the full list is back with Show all rows,
+//   Add Row, Discard, a good save, or once the last of them is removed
+//   (lib/customer-sheet.ts).
 // - Orders and Total spent are read-only in the table: "Before this POS"
 //   (set with Edit, above Archive; or by import) + this POS's linked sales,
 //   refunded ones out.
@@ -24,6 +27,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { Plus, Search, ChevronLeft, ChevronRight, Upload } from "lucide-react";
 import UploadCustomers from "./UploadCustomers";
 import SheetTable, { type SheetColumn, type SheetRow, type SheetSort } from "@/components/sheet/SheetTable";
+import { refusedFrom, showsRow, withoutRow, type RefusedRows } from "@/lib/customer-sheet";
 import { CUSTOMER_FIELD_MAX, phoneDigits } from "@/lib/customers";
 import { formatCount, formatPeso } from "@/lib/format";
 import { archiveCustomerAction, saveCustomersAction } from "../actions";
@@ -96,7 +100,8 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
   const [sort, setSort] = useState<SheetSort>({ key: "name", dir: "asc" });
   const [page, setPage] = useState(1);
   const [showArchived, setShowArchived] = useState(false);
-  const [onlyProblems, setOnlyProblems] = useState(false);
+  // Rows the last save refused: only these show (empty = every row)
+  const [refused, setRefused] = useState<RefusedRows>([]);
   const [pending, startTransition] = useTransition();
   // Edit (orders and amount spent before this POS): the customer being edited
   const [editing, setEditing] = useState<CustomerSheetRow | null>(null);
@@ -134,7 +139,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
     const q = search.trim();
     const list = customers
       .filter((c) => showArchived || !c.archived)
-      .filter((c) => !onlyProblems || rowErrors[c.id])
+      .filter((c) => showsRow(refused, c.id))
       .filter((c) => matches(c, q));
     const dir = sort.dir === "asc" ? 1 : -1;
     return list.sort((a, b) => {
@@ -144,7 +149,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
       if (typeof x === "number" && typeof y === "number") return (x - y) * dir;
       return String(x).localeCompare(String(y), undefined, { sensitivity: "base" }) * dir;
     });
-  }, [customers, search, sort, showArchived, onlyProblems, rowErrors]);
+  }, [customers, search, sort, showArchived, refused]);
 
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
@@ -152,7 +157,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
 
   const rows: SheetRow[] = [
     ...newRows
-      .filter((r) => !onlyProblems || rowErrors[r.key])
+      .filter((r) => showsRow(refused, r.key))
       .map((r) => ({
         key: r.key,
         number: null,
@@ -176,7 +181,8 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
   ];
 
   function edit(rowKey: string, field: string, value: string) {
-    setMessage(null);
+    // While only the refused rows show, the message (with Show all rows) stays
+    if (refused.length === 0) setMessage(null);
     setRowErrors(({ [rowKey]: _gone, ...rest }) => rest);
     if (rowKey.startsWith("new-")) {
       setNewRows((prev) => prev.map((r) => (r.key === rowKey ? { ...r, values: { ...r.values, [field]: value } } : r)));
@@ -187,8 +193,19 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
 
   function addRow() {
     setMessage(null);
+    setRefused([]); // or the new row would be hidden
     setNewRows((prev) => [{ key: `new-${nextNew}`, values: { ...EMPTY_VALUES } }, ...prev]);
     setNextNew((n) => n + 1);
+  }
+
+  function removeNewRow(key: string) {
+    const left = withoutRow(refused, key);
+    const { [key]: _gone, ...errors } = rowErrors;
+    setNewRows((prev) => prev.filter((r) => r.key !== key));
+    setRowErrors(errors);
+    setRefused(left);
+    // No problem row left: "Nothing was saved…" no longer applies
+    if (left.length === 0 && Object.keys(errors).length === 0) setMessage(null);
   }
 
   function discard() {
@@ -196,7 +213,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
     setDrafts({});
     setNewRows([]);
     setRowErrors({});
-    setOnlyProblems(false);
+    setRefused([]);
     setMessage(null);
   }
 
@@ -213,14 +230,14 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
       const result = await saveCustomersAction(changes);
       if (!result.ok) {
         setRowErrors(result.rowErrors ?? {});
-        setOnlyProblems(Boolean(result.rowErrors && Object.keys(result.rowErrors).length));
+        setRefused(refusedFrom(result.rowErrors));
         setMessage({ ok: false, text: result.error });
         return;
       }
       setDrafts({});
       setNewRows([]);
       setRowErrors({});
-      setOnlyProblems(false);
+      setRefused([]);
       setMessage({ ok: true, text: result.message });
     });
   }
@@ -233,6 +250,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
     setMessage(null);
     startTransition(async () => {
       const result = await archiveCustomerAction(c.id, !c.archived);
+      if (result.ok) setRefused((prev) => withoutRow(prev, c.id));
       setMessage(result.ok ? { ok: true, text: result.message } : { ok: false, text: result.error });
     });
   }
@@ -318,10 +336,10 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
       {message && (
         <p className={message.ok ? styles.done : styles.error} role={message.ok ? "status" : "alert"}>
           {message.text}
-          {onlyProblems && (
+          {refused.length > 0 && (
             <>
               {" "}
-              <button type="button" className={styles.linkButton} onClick={() => setOnlyProblems(false)}>
+              <button type="button" className={styles.linkButton} onClick={() => setRefused([])}>
                 Show all rows
               </button>
             </>
@@ -345,10 +363,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
               <button
                 type="button"
                 className={styles.rowButton}
-                onClick={() => {
-                  setNewRows((prev) => prev.filter((r) => r.key !== row.key));
-                  setRowErrors(({ [row.key]: _gone, ...rest }) => rest);
-                }}
+                onClick={() => removeNewRow(row.key)}
               >
                 Remove
               </button>
@@ -368,7 +383,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
                 type="button"
                 className={styles.rowButton}
                 onClick={() => {
-                  setMessage(null);
+                  if (refused.length === 0) setMessage(null);
                   setEditing(c);
                 }}
                 disabled={pending}
