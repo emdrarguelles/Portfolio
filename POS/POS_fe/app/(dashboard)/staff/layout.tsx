@@ -11,16 +11,9 @@ import { can } from "@/lib/permissions";
 
 const TABS = [{ label: "Staff", href: "/staff" }];
 
-const MANAGER_TABS = [
-  ...TABS,
-  { label: "Time Records", href: "/staff/records" },
-];
+const MANAGER_TABS = [...TABS, { label: "Time Records", href: "/staff/records" }];
 
-export default async function StaffLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function StaffLayout({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
   return (
     <>

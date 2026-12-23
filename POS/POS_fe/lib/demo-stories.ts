@@ -10,7 +10,11 @@ import type { DemoShopType } from "./demo-shops";
 /** Who is ordering: `tower` = lives in one of the towers; `shop` = a business, orders in bulk */
 export type Who = { tower: boolean; shop: boolean };
 /** The repeatable dice: `roll` gives 0 up to (not including) 1 */
-export type Dice = { roll: () => number; int: (min: number, max: number) => number; pick: <T>(list: readonly T[]) => T };
+export type Dice = {
+  roll: () => number;
+  int: (min: number, max: number) => number;
+  pick: <T>(list: readonly T[]) => T;
+};
 
 type StoryCustomer = { name: string; location: string; notes?: string; prior?: { orders: number; spent: number } };
 type OrderLine = { itemId: string; optionId: string; qty: number; staff: string | null };
@@ -127,29 +131,62 @@ const RENT_AND_BILLS: DemoStory["monthly"] = [
 
 const laundry: DemoStory = {
   customers: LAUNDRY_CUSTOMERS,
-  orderNotes: ["Separate the whites", "No fabric conditioner", "Pick up after 5 PM", "Fragile buttons", "Cold wash only"],
+  orderNotes: [
+    "Separate the whites",
+    "No fabric conditioner",
+    "Pick up after 5 PM",
+    "Fragile buttons",
+    "Cold wash only",
+  ],
   ordersADay: [4, 8],
   minute: (roll) => 7 * 60 + 15 + roll * 690,
   aheadChance: 0.15,
   openDaysAgo: [5, 4, 3, 2, 2, 1, 1],
   order: (who, staff, card, { roll, int, pick }) => {
     const loads = pick([1, 1, 2, 2, 2, 3, 4]);
-    const line = (itemId: string, optionId: string, qty = 1, handled = false) => ({ itemId, optionId, qty, staff: handled ? staff : null });
+    const line = (itemId: string, optionId: string, qty = 1, handled = false) => ({
+      itemId,
+      optionId,
+      qty,
+      staff: handled ? staff : null,
+    });
     const washing = !who.shop && roll() < 0.85;
     const self = washing && roll() < 0.3;
     const lines = who.shop
-      ? [line(pick(["napkins-wash-dry-press-fold", "table-cloth-wash-dry-press-fold"]), "per-kilo", int(30, 90) / 10, true)]
+      ? [
+          line(
+            pick(["napkins-wash-dry-press-fold", "table-cloth-wash-dry-press-fold"]),
+            "per-kilo",
+            int(30, 90) / 10,
+            true,
+          ),
+        ]
       : washing
         ? [line("wash", "per-load", loads, true), line("dry", "per-load", loads, true)]
         : [line(pick(["press", "handwash-wash-dry-fold"]), "per-kilo", int(20, 75) / 10, true)];
     lines.push(line(self ? "self-service" : "drop-off", "regular", 1, true));
     if (washing) {
-      lines.push(roll() < 0.2 ? line("laundry-detergent", "own-detergent") : line("laundry-detergent", pick(["detergent-a", "detergent-a", "detergent-b", "detergent-c"]), loads));
-      lines.push(roll() < 0.25 ? line("fabric-conditioner", "no-fabric-conditioner") : line("fabric-conditioner", pick(["conditioner-a", "conditioner-a", "conditioner-b"]), loads));
+      lines.push(
+        roll() < 0.2
+          ? line("laundry-detergent", "own-detergent")
+          : line("laundry-detergent", pick(["detergent-a", "detergent-a", "detergent-b", "detergent-c"]), loads),
+      );
+      lines.push(
+        roll() < 0.25
+          ? line("fabric-conditioner", "no-fabric-conditioner")
+          : line("fabric-conditioner", pick(["conditioner-a", "conditioner-a", "conditioner-b"]), loads),
+      );
       if (roll() < 0.15) lines.push(line("bleach", "regular"));
     }
-    if (!self && who.tower) lines.push(line("resident", pick(["lobby-a", "lobby-b", "lobby-c", "door-to-door", "pick-up"])));
-    if (!self && !who.tower) lines.push(line("walk-in", roll() < 0.7 ? "pick-up" : loads >= 3 ? "deliver-3-or-more-loads" : "deliver-less-than-3-loads"));
+    if (!self && who.tower)
+      lines.push(line("resident", pick(["lobby-a", "lobby-b", "lobby-c", "door-to-door", "pick-up"])));
+    if (!self && !who.tower)
+      lines.push(
+        line(
+          "walk-in",
+          roll() < 0.7 ? "pick-up" : loads >= 3 ? "deliver-3-or-more-loads" : "deliver-less-than-3-loads",
+        ),
+      );
     if (card) lines.push(line("credit-debit-card", "per-load", washing ? loads : 1, true));
     const off = roll();
     const discount = off < 0.06 ? { kind: "percent", value: 10 } : off < 0.1 ? { kind: "amount", value: 50 } : null;
@@ -188,7 +225,13 @@ const laundry: DemoStory = {
   used: { product: 4, pieces: 6, reason: "Given to customers" },
   wasted: { product: 1, pieces: 2, reason: "Pack leaked" },
   reasons: {
-    refunds: ["Charged twice", "Wrong customer", "Customer changed their mind", "Wrong number of loads", "Stain not removed"],
+    refunds: [
+      "Charged twice",
+      "Wrong customer",
+      "Customer changed their mind",
+      "Wrong number of loads",
+      "Stain not removed",
+    ],
     parkedCancelled: "Customer took the laundry back",
     refundDone: "Customer was charged for an extra load",
     refundDeclined: "Customer didn't like the scent",
@@ -245,7 +288,10 @@ const cafe: DemoStory = {
     for (let n = 0; n < food; n++) add(...pick(PASTRIES));
     add(who.shop || roll() < 0.55 ? "take-out" : "dine-in", "regular");
     const off = roll();
-    return { lines, discount: off < 0.05 ? { kind: "percent", value: 10 } : off < 0.08 ? { kind: "amount", value: 20 } : null };
+    return {
+      lines,
+      discount: off < 0.05 ? { kind: "percent", value: 10 } : off < 0.08 ? { kind: "amount", value: 20 } : null,
+    };
   },
   position: "Barista",
   monthly: [
@@ -345,13 +391,28 @@ const restaurant: DemoStory = {
     else if (how < 0.85) add("take-out", "regular");
     else add("delivery", who.tower || roll() < 0.6 ? "up-to-3-km" : "over-3-km");
     const off = roll();
-    return { lines, discount: off < 0.06 ? { kind: "percent", value: 10 } : off < 0.09 ? { kind: "amount", value: 50 } : null };
+    return {
+      lines,
+      discount: off < 0.06 ? { kind: "percent", value: 10 } : off < 0.09 ? { kind: "amount", value: 50 } : null,
+    };
   },
   position: "Server",
   monthly: [
     ...RENT_AND_BILLS,
-    ...[2, 9, 16, 23].map((day, i) => ({ day, section: "direct-materials", branch: "whole", name: "Meat and fish", amount: 27500 + i * 850 })),
-    ...[3, 10, 17, 24].map((day, i) => ({ day, section: "direct-materials", branch: "whole", name: "Vegetables and fruit", amount: 9200 + i * 340 })),
+    ...[2, 9, 16, 23].map((day, i) => ({
+      day,
+      section: "direct-materials",
+      branch: "whole",
+      name: "Meat and fish",
+      amount: 27500 + i * 850,
+    })),
+    ...[3, 10, 17, 24].map((day, i) => ({
+      day,
+      section: "direct-materials",
+      branch: "whole",
+      name: "Vegetables and fruit",
+      amount: 9200 + i * 340,
+    })),
     { day: 6, section: "direct-materials", branch: "whole", name: "Rice, 10 sacks", amount: 24000 },
     { day: 11, section: "direct-materials", branch: "whole", name: "Cooking gas", amount: 7600 },
     { day: 12, section: "repairs", branch: "1", name: "Kitchen exhaust cleaning", amount: 2800 },
@@ -377,7 +438,13 @@ const restaurant: DemoStory = {
   used: { product: 0, pieces: 5, reason: "For leftovers of dine-in guests" },
   wasted: { product: 4, pieces: 3, reason: "Cracked" },
   reasons: {
-    refunds: ["Charged twice", "Wrong dish served", "Customer changed their mind", "Dish was sold out", "Food came late"],
+    refunds: [
+      "Charged twice",
+      "Wrong dish served",
+      "Customer changed their mind",
+      "Dish was sold out",
+      "Food came late",
+    ],
     parkedCancelled: "Customer cancelled the advance order",
     refundDone: "Customer was charged for an extra dish",
     refundDeclined: "Customer found it too salty",

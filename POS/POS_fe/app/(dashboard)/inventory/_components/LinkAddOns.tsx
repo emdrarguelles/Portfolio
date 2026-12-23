@@ -53,7 +53,11 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
   function startEdit(row: LinkOptionRow) {
     setMessage(null);
     setEditing(row.key);
-    setDraft(row.uses.length ? row.uses.map((u) => ({ productId: u.productId, pieces: String(u.pieces) })) : [{ productId: "", pieces: "1" }]);
+    setDraft(
+      row.uses.length
+        ? row.uses.map((u) => ({ productId: u.productId, pieces: String(u.pieces) }))
+        : [{ productId: "", pieces: "1" }],
+    );
   }
 
   function save(row: LinkOptionRow) {
@@ -80,8 +84,9 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
   return (
     <div className={styles.card}>
       <p className={styles.note}>
-        The products each option takes, in whole pieces, for every kilo, load or piece sold. A paid sale takes them off that
-        branch&apos;s stock and a refund puts them back. Options with nothing linked take nothing, e.g. {words.nothingLinked}. Sales from before a link was saved don&apos;t change.
+        The products each option takes, in whole pieces, for every kilo, load or piece sold. A paid sale takes them off
+        that branch&apos;s stock and a refund puts them back. Options with nothing linked take nothing, e.g.{" "}
+        {words.nothingLinked}. Sales from before a link was saved don&apos;t change.
       </p>
       {rows.length === 0 && (
         <p className={styles.note}>No header is set to Link to products. Tick it on Items → headers.</p>
@@ -94,14 +99,25 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
           const msg = message?.key === row.key ? message : null;
           return (
             <Fragment key={row.key}>
-              {header && <li className={styles.cardTitle} style={{ paddingTop: 12 }}>{header}</li>}
+              {header && (
+                <li className={styles.cardTitle} style={{ paddingTop: 12 }}>
+                  {header}
+                </li>
+              )}
               <li className={styles.optionRow}>
                 <span className={styles.optionName}>
                   {row.title} <span className={styles.label}>({row.perUnit})</span>
                 </span>
-                <span className={styles.optionUses}>{row.uses.length ? label(row.uses) : "Takes nothing from stock"}</span>
+                <span className={styles.optionUses}>
+                  {row.uses.length ? label(row.uses) : "Takes nothing from stock"}
+                </span>
                 {!isEditing && (
-                  <button type="button" className={`${styles.button} ${styles.small}`} disabled={pending} onClick={() => startEdit(row)}>
+                  <button
+                    type="button"
+                    className={`${styles.button} ${styles.small}`}
+                    disabled={pending}
+                    onClick={() => startEdit(row)}
+                  >
                     Edit
                   </button>
                 )}
@@ -115,7 +131,11 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
                             className={styles.input}
                             value={d.productId}
                             disabled={pending}
-                            onChange={(e) => setDraft((rows) => rows.map((r, j) => (j === i ? { ...r, productId: e.target.value } : r)))}
+                            onChange={(e) =>
+                              setDraft((rows) =>
+                                rows.map((r, j) => (j === i ? { ...r, productId: e.target.value } : r)),
+                              )
+                            }
                           >
                             <option value="">Pick a product</option>
                             {products
@@ -135,7 +155,9 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
                             inputMode="numeric"
                             value={d.pieces}
                             disabled={pending}
-                            onChange={(e) => setDraft((rows) => rows.map((r, j) => (j === i ? { ...r, pieces: e.target.value } : r)))}
+                            onChange={(e) =>
+                              setDraft((rows) => rows.map((r, j) => (j === i ? { ...r, pieces: e.target.value } : r)))
+                            }
                           />
                         </label>
                         <button
@@ -155,19 +177,34 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
                         disabled={pending || draft.length >= USES_PER_OPTION_MAX}
                         onClick={() => setDraft((rows) => [...rows, { productId: "", pieces: "1" }])}
                       >
-                        + Add product{draft.length >= USES_PER_OPTION_MAX ? ` (${USES_PER_OPTION_MAX} is the most)` : ""}
+                        + Add product
+                        {draft.length >= USES_PER_OPTION_MAX ? ` (${USES_PER_OPTION_MAX} is the most)` : ""}
                       </button>
-                      <button type="button" className={styles.buttonPrimary} disabled={pending} onClick={() => save(row)}>
+                      <button
+                        type="button"
+                        className={styles.buttonPrimary}
+                        disabled={pending}
+                        onClick={() => save(row)}
+                      >
                         {pending ? "Saving…" : "Save"}
                       </button>
-                      <button type="button" className={styles.button} disabled={pending} onClick={() => setEditing(null)}>
+                      <button
+                        type="button"
+                        className={styles.button}
+                        disabled={pending}
+                        onClick={() => setEditing(null)}
+                      >
                         Cancel
                       </button>
                     </div>
                   </div>
                 )}
                 {msg && (
-                  <p className={msg.ok ? styles.done : styles.error} role={msg.ok ? "status" : "alert"} style={{ flexBasis: "100%" }}>
+                  <p
+                    className={msg.ok ? styles.done : styles.error}
+                    role={msg.ok ? "status" : "alert"}
+                    style={{ flexBasis: "100%" }}
+                  >
                     {msg.text}
                   </p>
                 )}
@@ -182,8 +219,8 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
             Linked under other headers
           </h3>
           <p className={styles.note}>
-            Saved before only some headers could be linked. They still take stock at every sale. Clear them, or tick their
-            header &quot;Link to products&quot; on Items → headers to edit them here.
+            Saved before only some headers could be linked. They still take stock at every sale. Clear them, or tick
+            their header &quot;Link to products&quot; on Items → headers to edit them here.
           </p>
           <ul className={styles.options}>
             {oldRows.map((row) => {
@@ -191,14 +228,26 @@ export default function LinkAddOns({ rows, oldRows, products }: Props) {
               return (
                 <li key={row.key} className={styles.optionRow}>
                   <span className={styles.optionName}>
-                    {row.title} <span className={styles.label}>({row.header} · {row.perUnit})</span>
+                    {row.title}{" "}
+                    <span className={styles.label}>
+                      ({row.header} · {row.perUnit})
+                    </span>
                   </span>
                   <span className={styles.optionUses}>{label(row.uses)}</span>
-                  <button type="button" className={`${styles.button} ${styles.small}`} disabled={pending} onClick={() => clear(row)}>
+                  <button
+                    type="button"
+                    className={`${styles.button} ${styles.small}`}
+                    disabled={pending}
+                    onClick={() => clear(row)}
+                  >
                     Clear
                   </button>
                   {msg && (
-                    <p className={msg.ok ? styles.done : styles.error} role={msg.ok ? "status" : "alert"} style={{ flexBasis: "100%" }}>
+                    <p
+                      className={msg.ok ? styles.done : styles.error}
+                      role={msg.ok ? "status" : "alert"}
+                      style={{ flexBasis: "100%" }}
+                    >
                       {msg.text}
                     </p>
                   )}

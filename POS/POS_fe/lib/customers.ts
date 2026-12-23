@@ -44,8 +44,12 @@ export const PRIOR_SPENT_MAX = 100_000_000;
  * Checks "Before this POS" figures: orders a whole number from 0, amount
  * spent in pesos from 0 with at most 2 decimals.
  */
-export function checkPrior(rawOrders: unknown, rawSpent: unknown): { ok: true; orders: number; spent: number } | { ok: false; error: string } {
-  const text = (v: unknown) => (typeof v === "number" ? String(v) : typeof v === "string" ? v.trim().replace(/,/g, "") : "");
+export function checkPrior(
+  rawOrders: unknown,
+  rawSpent: unknown,
+): { ok: true; orders: number; spent: number } | { ok: false; error: string } {
+  const text = (v: unknown) =>
+    typeof v === "number" ? String(v) : typeof v === "string" ? v.trim().replace(/,/g, "") : "";
   const o = text(rawOrders);
   const s = text(rawSpent);
   if (!/^\d+$/.test(o || "0") || Number(o || 0) > PRIOR_ORDERS_MAX) {
@@ -105,14 +109,17 @@ export function checkCustomer(
   };
   const max = CUSTOMER_FIELD_MAX;
   if (fields.name.length < CUSTOMER_NAME_MIN) return { ok: false, field: "name", error: "Enter the customer's name." };
-  if (fields.name.length > max.name) return { ok: false, field: "name", error: `Keep the name under ${max.name} characters.` };
+  if (fields.name.length > max.name)
+    return { ok: false, field: "name", error: `Keep the name under ${max.name} characters.` };
   const badPhone = customerPhoneProblem(fields.phone);
   if (badPhone) return { ok: false, field: "phone", error: badPhone };
-  if (fields.location.length > max.location) return { ok: false, field: "location", error: `Keep the location under ${max.location} characters.` };
+  if (fields.location.length > max.location)
+    return { ok: false, field: "location", error: `Keep the location under ${max.location} characters.` };
   if (fields.email && (fields.email.length > max.email || !EMAIL_SHAPE.test(fields.email))) {
     return { ok: false, field: "email", error: "Enter a valid email, like name@example.com, or leave it empty." };
   }
-  if (fields.notes.length > max.notes) return { ok: false, field: "notes", error: `Keep the notes under ${max.notes} characters.` };
+  if (fields.notes.length > max.notes)
+    return { ok: false, field: "notes", error: `Keep the notes under ${max.notes} characters.` };
   return { ok: true, fields };
 }
 
@@ -146,7 +153,8 @@ export function parseLocation(location: string): { choice: LocationChoice; text:
   const loc = location.trim();
   if (!loc) return { choice: "", text: "" };
   const m = /^(T[1-3])(?:\s+(.*))?$/i.exec(loc);
-  if (m && TOWER_CODES.includes(m[1].toUpperCase())) return { choice: m[1].toUpperCase() as TowerCode, text: m[2] ?? "" };
+  if (m && TOWER_CODES.includes(m[1].toUpperCase()))
+    return { choice: m[1].toUpperCase() as TowerCode, text: m[2] ?? "" };
   return { choice: "other", text: loc };
 }
 

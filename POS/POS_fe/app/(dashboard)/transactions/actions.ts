@@ -19,7 +19,15 @@ import { addCustomer, getCustomer } from "@/lib/data/customers";
 import { OLDEST_BRANCH_ID } from "@/lib/branch-view";
 import { returnSaleToStock, takeSaleBackOffStock } from "@/lib/data/inventory";
 import { markReverted, refundRequestOf } from "@/lib/data/requests";
-import { getSale, linkWalkInSales, readSales, refundSale, revertRefund, unlinkWalkInSale, walkInLinkProblem } from "@/lib/data/sales";
+import {
+  getSale,
+  linkWalkInSales,
+  readSales,
+  refundSale,
+  revertRefund,
+  unlinkWalkInSale,
+  walkInLinkProblem,
+} from "@/lib/data/sales";
 import { REFUND_REASON_MAX, REFUND_REASON_MIN } from "@/lib/transactions";
 
 export type RefundActionResult = { ok: true } | { ok: false; error: string };
@@ -164,8 +172,14 @@ export async function linkWalkInsAction(receiptNos: unknown, target: unknown): P
     if (!customer) return { ok: false, error: "That customer was not found. Pick them again." };
     ref = customerRef(customer);
   } else {
-    const f = (typeof t.newCustomer === "object" && t.newCustomer !== null ? t.newCustomer : {}) as Record<string, unknown>;
-    const added = await addCustomer({ name: f.name, phone: f.phone, location: f.location, email: f.email, notes: f.notes }, by);
+    const f = (typeof t.newCustomer === "object" && t.newCustomer !== null ? t.newCustomer : {}) as Record<
+      string,
+      unknown
+    >;
+    const added = await addCustomer(
+      { name: f.name, phone: f.phone, location: f.location, email: f.email, notes: f.notes },
+      by,
+    );
     if (!added.ok) return added;
     ref = customerRef(added.customer);
   }

@@ -64,7 +64,8 @@ export function mergeSectionOrder(full: readonly string[], shownOrder: readonly 
 /** The sheet's groups: one per section shown, its row keys in order */
 export type Groups = { section: string; keys: string[] }[];
 
-const without = (groups: Groups, key: string): Groups => groups.map((g) => ({ ...g, keys: g.keys.filter((k) => k !== key) }));
+const without = (groups: Groups, key: string): Groups =>
+  groups.map((g) => ({ ...g, keys: g.keys.filter((k) => k !== key) }));
 
 /**
  * Drag and drop: `key` dropped onto `target` (another row: goes just

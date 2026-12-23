@@ -87,12 +87,18 @@ type LineInput = Omit<CartLine, "lineId">;
  * staffNames = the active staff, to check "Handled by" against. The server
  * always passes it; the browser passes it too, from the Register.
  */
-export function lineProblem(line: LineInput, catalog: readonly CatalogItem[], staffNames?: readonly string[]): string | null {
+export function lineProblem(
+  line: LineInput,
+  catalog: readonly CatalogItem[],
+  staffNames?: readonly string[],
+): string | null {
   const item = findItem(catalog, line.itemId);
-  if (!item || item.hidden) return `${item ? item.name : "This item"} is no longer on the menu. Remove it from the order.`;
+  if (!item || item.hidden)
+    return `${item ? item.name : "This item"} is no longer on the menu. Remove it from the order.`;
   const option = findOption(item, line.optionId);
   if (!option) return `Pick an option for ${item.name}.`;
-  if (option.hidden) return `${item.name}: ${option.label} is no longer on the menu. Tap the line to pick another option.`;
+  if (option.hidden)
+    return `${item.name}: ${option.label} is no longer on the menu. Tap the line to pick another option.`;
   // "One item per order" header (e.g. Drop-Off / Self-Service): always 1
   if (item.onePerOrder && line.qty !== 1) return `${item.name}: only 1 per order.`;
 
@@ -101,9 +107,7 @@ export function lineProblem(line: LineInput, catalog: readonly CatalogItem[], st
     return `Enter a quantity from ${formatQty(min, option.unit)} to ${formatQty(max, option.unit)}.`;
   }
   if (!isOnStep(line.qty, option.unit)) {
-    return option.unit === "kilo"
-      ? "Kilos can have one decimal, like 6.5."
-      : "Quantity must be a whole number.";
+    return option.unit === "kilo" ? "Kilos can have one decimal, like 6.5." : "Quantity must be a whole number.";
   }
   if (item.needsStaff && !line.staff) return `Pick who handled ${item.name}.`;
   if (line.staff && (line.staff.length > 40 || (staffNames && !staffNames.includes(line.staff)))) {
@@ -137,7 +141,11 @@ export function priceLine(line: LineInput, catalog: readonly CatalogItem[]): Sal
  * item from a "one item per order" header, so adding Self-Service replaces
  * a Drop-Off already there. undefined = just add it.
  */
-export function lineToReplace<L extends LineInput>(lines: readonly L[], itemId: string, catalog: readonly CatalogItem[]): L | undefined {
+export function lineToReplace<L extends LineInput>(
+  lines: readonly L[],
+  itemId: string,
+  catalog: readonly CatalogItem[],
+): L | undefined {
   const item = findItem(catalog, itemId);
   if (!item?.onePerOrder) return undefined;
   return lines.find((l) => {
@@ -174,9 +182,7 @@ export function discountProblem(discount: Discount, subtotal: number): string | 
 
 export function discountAmount(subtotal: number, discount: Discount | null): number {
   if (!discount || discountProblem(discount, subtotal)) return 0;
-  return discount.kind === "percent"
-    ? roundMoney((subtotal * discount.value) / 100)
-    : roundMoney(discount.value);
+  return discount.kind === "percent" ? roundMoney((subtotal * discount.value) / 100) : roundMoney(discount.value);
 }
 
 export function totalsFor(lines: SaleLine[], discount: Discount | null): Totals {
@@ -318,9 +324,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     case "updateLine":
       return {
         ...state,
-        lines: state.lines.map((line) =>
-          line.lineId === action.lineId ? { ...line, ...action.changes } : line,
-        ),
+        lines: state.lines.map((line) => (line.lineId === action.lineId ? { ...line, ...action.changes } : line)),
       };
     case "removeLine":
       return { ...state, lines: state.lines.filter((line) => line.lineId !== action.lineId) };
@@ -410,8 +414,7 @@ export type OrderResult = { ok: true; order: OrderDraft } | { ok: false; error: 
 
 const MAX_LINES = 100;
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** A positive whole number from the browser (receipt or claim number), or null. */
 export function toPositiveInt(value: unknown): number | null {
@@ -420,7 +423,11 @@ export function toPositiveInt(value: unknown): number | null {
 }
 
 /** Checks the lines and discount, and prices them from the catalog. Used by checkout and Park. */
-export function buildOrder(input: unknown, catalog: readonly CatalogItem[], staffNames?: readonly string[]): OrderResult {
+export function buildOrder(
+  input: unknown,
+  catalog: readonly CatalogItem[],
+  staffNames?: readonly string[],
+): OrderResult {
   if (!isRecord(input) || !Array.isArray(input.lines)) {
     return { ok: false, error: "The order could not be read. Please try again." };
   }
@@ -482,7 +489,14 @@ export function buildSale(
     if (!split.ok) return split;
     return {
       ok: true,
-      sale: { ...order, method: "Split", parts: split.parts, cashReceived: split.cashReceived, change: split.change, notes },
+      sale: {
+        ...order,
+        method: "Split",
+        parts: split.parts,
+        cashReceived: split.cashReceived,
+        change: split.change,
+        notes,
+      },
     };
   }
 
@@ -559,7 +573,12 @@ function paymentDetail(
 
 /** A money amount from the browser: a number with at most 2 decimals, or null */
 function toMoney(value: unknown): number | null {
-  const n = typeof value === "string" && value.trim() !== "" ? Number(value.replace(/,/g, "")) : typeof value === "number" ? value : NaN;
+  const n =
+    typeof value === "string" && value.trim() !== ""
+      ? Number(value.replace(/,/g, ""))
+      : typeof value === "number"
+        ? value
+        : NaN;
   if (!Number.isFinite(n) || Math.abs(roundMoney(n) - n) > 1e-9) return null;
   return roundMoney(n);
 }
@@ -624,7 +643,13 @@ export function salePayments(sale: {
   if (sale.method === "Split" && sale.parts?.length) return sale.parts.map((p) => ({ ...p, name: p.name ?? p.method }));
   const method = sale.method as PaymentMethod;
   return [
-    { method, name: sale.methodName ?? method, amount: sale.total, paymentRef: sale.paymentRef, cardLast4: sale.cardLast4 },
+    {
+      method,
+      name: sale.methodName ?? method,
+      amount: sale.total,
+      paymentRef: sale.paymentRef,
+      cardLast4: sale.cardLast4,
+    },
   ];
 }
 
@@ -693,8 +718,7 @@ export const CUSTOMER_NOTES_MAX = NOTES_MAX;
 export type Customer = { name: string; phone: string; notes: string };
 /** `field` = the box the problem is in, so the form can show it there */
 export type CustomerResult =
-  | { ok: true; customer: Customer }
-  | { ok: false; error: string; field: "name" | "phone" | "notes" };
+  { ok: true; customer: Customer } | { ok: false; error: string; field: "name" | "phone" | "notes" };
 
 const tidy = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
 
@@ -711,10 +735,13 @@ export function phoneProblem(phone: string): string | null {
 /** Why a customer's phone number can't be used, or null. Required for every customer (decision 0050). */
 export function customerPhoneProblem(phone: string): string | null {
   if (!phone) return "Enter the customer's phone number.";
-  return phone.length <= CUSTOMER_PHONE_MAX && looksLikePhone(phone) ? null : "Enter a valid phone number, like 0917 123 4567.";
+  return phone.length <= CUSTOMER_PHONE_MAX && looksLikePhone(phone)
+    ? null
+    : "Enter a valid phone number, like 0917 123 4567.";
 }
 
-export type WalkInResult = { ok: true; contact: WalkInContact } | { ok: false; error: string; field: "name" | "phone" | "notes" };
+export type WalkInResult =
+  { ok: true; contact: WalkInContact } | { ok: false; error: string; field: "name" | "phone" | "notes" };
 
 /** Checks a walk-in's name and phone (both required). Used by the form and again on the server. */
 export function buildWalkIn(input: unknown): WalkInResult {
@@ -731,9 +758,11 @@ export function buildCustomer(input: unknown): CustomerResult {
   const phone = tidy(raw.phone);
   const notes = tidy(raw.notes);
   if (name.length < CUSTOMER_NAME_MIN) return { ok: false, field: "name", error: "Enter the customer's name." };
-  if (name.length > CUSTOMER_NAME_MAX) return { ok: false, field: "name", error: `Keep the name under ${CUSTOMER_NAME_MAX} characters.` };
+  if (name.length > CUSTOMER_NAME_MAX)
+    return { ok: false, field: "name", error: `Keep the name under ${CUSTOMER_NAME_MAX} characters.` };
   const problem = customerPhoneProblem(phone);
   if (problem) return { ok: false, field: "phone", error: problem };
-  if (notes.length > CUSTOMER_NOTES_MAX) return { ok: false, field: "notes", error: `Keep the notes under ${CUSTOMER_NOTES_MAX} characters.` };
+  if (notes.length > CUSTOMER_NOTES_MAX)
+    return { ok: false, field: "notes", error: `Keep the notes under ${CUSTOMER_NOTES_MAX} characters.` };
   return { ok: true, customer: { name, phone, notes } };
 }

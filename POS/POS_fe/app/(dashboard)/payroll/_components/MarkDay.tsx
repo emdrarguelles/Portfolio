@@ -78,7 +78,9 @@ export default function MarkDay({ staffId, date, value, stamp }: MarkDayProps) {
       ) : (
         <span className={styles.markLine}>
           <Tip tip={stamp}>
-            <span className={`${styles.badge} ${styles[`att_${value}`]}`}>{value === "absent" ? "Absent" : "On Leave"}</span>
+            <span className={`${styles.badge} ${styles[`att_${value}`]}`}>
+              {value === "absent" ? "Absent" : "On Leave"}
+            </span>
           </Tip>
           <button type="button" className={styles.clearButton} disabled={pending} onClick={() => save(null)}>
             Clear

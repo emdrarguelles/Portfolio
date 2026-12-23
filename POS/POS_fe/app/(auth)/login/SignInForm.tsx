@@ -82,11 +82,7 @@ export default function SignInForm() {
         </p>
       )}
       <div className={styles.actions}>
-        <button
-          type="submit"
-          className={styles.primary}
-          disabled={pending || username.trim() === "" || pin === ""}
-        >
+        <button type="submit" className={styles.primary} disabled={pending || username.trim() === "" || pin === ""}>
           {pending ? "Checking…" : "Sign in"}
         </button>
       </div>

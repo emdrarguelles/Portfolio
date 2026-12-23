@@ -36,7 +36,17 @@ export default function BusinessDetailsForm({ details, history }: BusinessDetail
     e.preventDefault();
     setMessage(null);
     startTransition(async () => {
-      const result = await saveBusinessDetailsAction({ name, tradingName, tin, address, signatory1, signatory2, email, phone, contactPerson });
+      const result = await saveBusinessDetailsAction({
+        name,
+        tradingName,
+        tin,
+        address,
+        signatory1,
+        signatory2,
+        email,
+        phone,
+        contactPerson,
+      });
       setMessage(result.ok ? { ok: true, text: result.message } : { ok: false, text: result.error });
     });
   }
@@ -47,7 +57,8 @@ export default function BusinessDetailsForm({ details, history }: BusinessDetail
       <p className={styles.sectionHint}>
         Receipts and claim slips print the trading name, with &quot;Owned and Operated By&quot; and the registered
         business name under it. Payslips and documents (13th Month, Last Payslip) print the registered business name,
-        TIN, address and signatories saved here. They always use what is saved now, also when an older payslip is viewed or printed again.
+        TIN, address and signatories saved here. They always use what is saved now, also when an older payslip is viewed
+        or printed again.
       </p>
 
       <form className={styles.card} onSubmit={save}>
@@ -65,15 +76,20 @@ export default function BusinessDetailsForm({ details, history }: BusinessDetail
             />
           </label>
           <p className={styles.fieldHint}>
-            Printed at the top of receipts. Leave it empty if you trade under the registered business name; receipts then
-            print that name only.
+            Printed at the top of receipts. Leave it empty if you trade under the registered business name; receipts
+            then print that name only.
           </p>
 
           <h3 className={styles.formGroup}>Printed on payslips and documents</h3>
 
           <label className={styles.field}>
             <span className={styles.label}>Registered business name (as registered with BIR / DTI / SEC)</span>
-            <input className={styles.input} value={name} maxLength={BUSINESS_MAX.name} onChange={(e) => setName(e.target.value)} />
+            <input
+              className={styles.input}
+              value={name}
+              maxLength={BUSINESS_MAX.name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </label>
 
           <label className={styles.field}>
@@ -90,20 +106,37 @@ export default function BusinessDetailsForm({ details, history }: BusinessDetail
 
           <label className={styles.field}>
             <span className={styles.label}>Address (one line per printed line, up to {ADDRESS_LINES_MAX} lines)</span>
-            <textarea className={styles.textarea} rows={ADDRESS_LINES_MAX} value={address} onChange={(e) => setAddress(e.target.value)} />
+            <textarea
+              className={styles.textarea}
+              rows={ADDRESS_LINES_MAX}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
           </label>
 
           <div className={styles.fieldPair}>
             <label className={styles.field}>
               <span className={styles.label}>Signatory 1 (full name)</span>
-              <input className={styles.input} value={signatory1} maxLength={BUSINESS_MAX.signatory} onChange={(e) => setSignatory1(e.target.value)} />
+              <input
+                className={styles.input}
+                value={signatory1}
+                maxLength={BUSINESS_MAX.signatory}
+                onChange={(e) => setSignatory1(e.target.value)}
+              />
             </label>
             <label className={styles.field}>
               <span className={styles.label}>Signatory 2 (full name)</span>
-              <input className={styles.input} value={signatory2} maxLength={BUSINESS_MAX.signatory} onChange={(e) => setSignatory2(e.target.value)} />
+              <input
+                className={styles.input}
+                value={signatory2}
+                maxLength={BUSINESS_MAX.signatory}
+                onChange={(e) => setSignatory2(e.target.value)}
+              />
             </label>
           </div>
-          <p className={styles.fieldHint}>Printed under &quot;Prepared and Authorized by&quot;, over &quot;(Signature over Printed Name)&quot;.</p>
+          <p className={styles.fieldHint}>
+            Printed under &quot;Prepared and Authorized by&quot;, over &quot;(Signature over Printed Name)&quot;.
+          </p>
 
           <h3 className={styles.formGroup}>Contact (saved here, not printed yet)</h3>
 
@@ -156,7 +189,12 @@ export default function BusinessDetailsForm({ details, history }: BusinessDetail
 
       {history.length > 0 && (
         <>
-          <button type="button" className={styles.linkButton} aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
+          <button
+            type="button"
+            className={styles.linkButton}
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory((v) => !v)}
+          >
             History ({history.length})
           </button>
           {showHistory && (

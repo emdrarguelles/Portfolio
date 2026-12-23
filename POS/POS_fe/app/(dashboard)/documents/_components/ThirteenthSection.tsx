@@ -26,8 +26,7 @@ export default async function ThirteenthSection({ rawYear, today, company }: Thi
   const rows: ThirteenthRow[] = people.map((p) => {
     const doc = documents.thirteenth.find((d) => d.staffId === p.id && d.year === year) ?? null;
     const numbers = doc && thirteenthNumbers(doc.lines, formatPeso);
-    const payslip: DocPayslipData | null =
-      doc &&
+    const payslip: DocPayslipData | null = doc &&
       numbers && {
         fullName: p.pay.fullName,
         position: p.pay.position,

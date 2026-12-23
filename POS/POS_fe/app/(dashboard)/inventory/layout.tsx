@@ -16,11 +16,7 @@ const MANAGE_TABS = [
   { label: "Tips", href: "/inventory/tips" },
 ];
 
-export default async function InventoryLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function InventoryLayout({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
   return (
     <>

@@ -9,7 +9,13 @@ import { OTHER_SECTION_ID, SECTION_NAME_MAX } from "@/lib/other-expenses";
 import { addSectionAction, removeSectionAction, renameSectionAction } from "../actions";
 import styles from "./reports.module.css";
 
-export default function ManageSections({ sections, inUse }: { sections: ExpenseSection[]; inUse: Record<string, number> }) {
+export default function ManageSections({
+  sections,
+  inUse,
+}: {
+  sections: ExpenseSection[];
+  inUse: Record<string, number>;
+}) {
   const [names, setNames] = useState<Record<string, string>>({});
   const [newName, setNewName] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -26,8 +32,8 @@ export default function ManageSections({ sections, inUse }: { sections: ExpenseS
     <div className={styles.upload}>
       <h3 className={styles.asideTitle}>Sections</h3>
       <p className={styles.asideHint}>
-        Each expense sits in one section. Other can be renamed but not removed. A section with expenses in it can&apos;t be
-        removed until they&apos;re moved.
+        Each expense sits in one section. Other can be renamed but not removed. A section with expenses in it can&apos;t
+        be removed until they&apos;re moved.
       </p>
       {message && (
         <p className={message.ok ? styles.done : styles.error} role={message.ok ? "status" : "alert"}>
@@ -90,7 +96,12 @@ export default function ManageSections({ sections, inUse }: { sections: ExpenseS
             type="button"
             className={styles.buttonPrimary}
             disabled={pending || !newName.trim()}
-            onClick={() => run(() => addSectionAction(newName), () => setNewName(""))}
+            onClick={() =>
+              run(
+                () => addSectionAction(newName),
+                () => setNewName(""),
+              )
+            }
           >
             Add section
           </button>

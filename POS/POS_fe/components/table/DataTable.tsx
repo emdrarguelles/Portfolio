@@ -172,7 +172,10 @@ export default function DataTable<R>({
   function freeze(): Record<string, number> {
     if (manual) return widths;
     const drawn = Object.fromEntries(
-      columns.map((c) => [c.key, Math.round(headerRefs.current[c.key]?.getBoundingClientRect().width ?? widths[c.key] ?? DEFAULT_WIDTH)]),
+      columns.map((c) => [
+        c.key,
+        Math.round(headerRefs.current[c.key]?.getBoundingClientRect().width ?? widths[c.key] ?? DEFAULT_WIDTH),
+      ]),
     );
     setWidths(drawn);
     setManual(true);
@@ -206,7 +209,13 @@ export default function DataTable<R>({
   /** true = the smallest widths are wider than the box: px widths, the box scrolls */
   const overflow = fitted !== null && fittedTotal > box! + 0.5;
   const colWidth = (i: number, w: number) =>
-    manual ? w : fitted === null ? `${(w / tableWidth) * 100}%` : overflow ? fitted[i] : `${(fitted[i] / fittedTotal) * 100}%`;
+    manual
+      ? w
+      : fitted === null
+        ? `${(w / tableWidth) * 100}%`
+        : overflow
+          ? fitted[i]
+          : `${(fitted[i] / fittedTotal) * 100}%`;
 
   function toggleSort(key: string) {
     setSort((prev) => (prev?.key === key ? { key, dir: prev.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
@@ -233,7 +242,10 @@ export default function DataTable<R>({
     if (!step) return;
     e.preventDefault();
     freeze();
-    setWidths((prev) => ({ ...prev, [key]: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, (prev[key] ?? DEFAULT_WIDTH) + step)) }));
+    setWidths((prev) => ({
+      ...prev,
+      [key]: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, (prev[key] ?? DEFAULT_WIDTH) + step)),
+    }));
   }
 
   const pin = (i: number) => (pinFirst && i === 0 ? styles.pinned : "");
@@ -343,11 +355,7 @@ export default function DataTable<R>({
             shown.map((row) => {
               const key = rowKey(row);
               const under = panel?.(row) ?? null;
-              const classes = [
-                onRowClick && styles.clickable,
-                isChosen?.(row) && styles.chosen,
-                rowClassName?.(row),
-              ]
+              const classes = [onRowClick && styles.clickable, isChosen?.(row) && styles.chosen, rowClassName?.(row)]
                 .filter(Boolean)
                 .join(" ");
               return (

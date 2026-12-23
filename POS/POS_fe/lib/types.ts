@@ -5,14 +5,7 @@
 export type StatFormat = "peso" | "count";
 
 export type StatId =
-  | "netSales"
-  | "discounts"
-  | "transactions"
-  | "costOfGoods"
-  | "items"
-  | "profit"
-  | "refunds"
-  | "lowStock";
+  "netSales" | "discounts" | "transactions" | "costOfGoods" | "items" | "profit" | "refunds" | "lowStock";
 
 export type Stat = {
   id: StatId;

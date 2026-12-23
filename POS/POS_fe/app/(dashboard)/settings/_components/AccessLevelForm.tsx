@@ -44,11 +44,11 @@ export default function AccessLevelForm({ grants, history }: { grants: Grants; h
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>Access Level</h2>
       <p className={styles.sectionHint}>
-        What each role can do. A Super Admin can do everything, on every branch. Tick a box to let Branch
-        Supervisors or {roleLabel.attendant}s do it too; a Branch Supervisor only ever sees their home branch.
-        Everyone can use the Register, Cash Drawer, Transactions, clock in on Staff, and see Inventory stock and record a restock without a tick. Nothing
-        changes until you press Save. Roles and home branches are set per person in Settings → Password &amp; PIN
-        Codes.
+        What each role can do. A Super Admin can do everything, on every branch. Tick a box to let Branch Supervisors or{" "}
+        {roleLabel.attendant}s do it too; a Branch Supervisor only ever sees their home branch. Everyone can use the
+        Register, Cash Drawer, Transactions, clock in on Staff, and see Inventory stock and record a restock without a
+        tick. Nothing changes until you press Save. Roles and home branches are set per person in Settings → Password
+        &amp; PIN Codes.
       </p>
 
       <div className={styles.card}>
@@ -109,7 +109,12 @@ export default function AccessLevelForm({ grants, history }: { grants: Grants; h
                 {GRANTED_ROLES.map((r) => (
                   <td key={r}>
                     <label className={styles.permTick}>
-                      <input type="checkbox" checked={false} disabled aria-label={`${roleLabel[r]}: ${area} (not allowed)`} />
+                      <input
+                        type="checkbox"
+                        checked={false}
+                        disabled
+                        aria-label={`${roleLabel[r]}: ${area} (not allowed)`}
+                      />
                       <span className={styles.permRole} aria-hidden="true">
                         {roleLabel[r]}
                       </span>
@@ -136,7 +141,12 @@ export default function AccessLevelForm({ grants, history }: { grants: Grants; h
 
       {history.length > 0 && (
         <>
-          <button type="button" className={styles.linkButton} aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
+          <button
+            type="button"
+            className={styles.linkButton}
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory((v) => !v)}
+          >
             History ({history.length})
           </button>
           {showHistory && (

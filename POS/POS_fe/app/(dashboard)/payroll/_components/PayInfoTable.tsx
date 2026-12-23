@@ -158,7 +158,13 @@ export default function PayInfoTable({ rows }: { rows: PayInfoRow[] }) {
     >
       <label className={styles.payWide}>
         <span className={styles.label}>Full name (as printed on the payslip)</span>
-        <input className={styles.input} required maxLength={FULL_NAME_MAX} value={draft.fullName} onChange={set("fullName")} />
+        <input
+          className={styles.input}
+          required
+          maxLength={FULL_NAME_MAX}
+          value={draft.fullName}
+          onChange={set("fullName")}
+        />
       </label>
       <label className={styles.payWide}>
         <span className={styles.label}>Position</span>
@@ -195,8 +201,8 @@ export default function PayInfoTable({ rows }: { rows: PayInfoRow[] }) {
     <section className={styles.section} aria-label="Pay info">
       <h2 className={styles.title}>Pay info</h2>
       <p className={styles.hint}>
-        Used for payslips. Only Super Admins can see this page. Amounts are monthly; SSS, PhilHealth and Pag-IBIG are the
-        employee&apos;s share for the month. Daily rate = monthly rate × 12 ÷ 313, shown only for checking. Tap a
+        Used for payslips. Only Super Admins can see this page. Amounts are monthly; SSS, PhilHealth and Pag-IBIG are
+        the employee&apos;s share for the month. Daily rate = monthly rate × 12 ÷ 313, shown only for checking. Tap a
         heading to sort.
       </p>
       {message && (

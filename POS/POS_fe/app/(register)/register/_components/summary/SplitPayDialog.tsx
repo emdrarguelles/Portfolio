@@ -43,7 +43,14 @@ const money = (text: string) => {
   return text.trim() && Number.isFinite(n) ? roundMoney(n) : 0;
 };
 
-export default function SplitPayDialog({ total, lineCount, customerName, methods, onProceed, onCancel }: SplitPayDialogProps) {
+export default function SplitPayDialog({
+  total,
+  lineCount,
+  customerName,
+  methods,
+  onProceed,
+  onCancel,
+}: SplitPayDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Starts as Cash + the first other method that is on
   const [parts, setParts] = useState<SplitPartInput[]>(() => [
@@ -66,7 +73,8 @@ export default function SplitPayDialog({ total, lineCount, customerName, methods
   const hasCash = cashPartInput !== undefined;
   const cashPartAmount = hasCash ? money(cashPartInput.amount) : 0;
   const cashReceived = typedCash ?? cashPartInput?.amount ?? "";
-  const change = hasCash && money(cashReceived) >= cashPartAmount ? roundMoney(money(cashReceived) - cashPartAmount) : null;
+  const change =
+    hasCash && money(cashReceived) >= cashPartAmount ? roundMoney(money(cashReceived) - cashPartAmount) : null;
 
   // The same check the server runs
   const check = buildSplit(parts, total, cashReceived, methods);
@@ -95,8 +103,8 @@ export default function SplitPayDialog({ total, lineCount, customerName, methods
         </h2>
         <p className={styles.panelNote} style={{ margin: 0 }}>
           {lineCount} {lineCount === 1 ? "line" : "lines"}
-          {customerName && ` · ${customerName}`}. One transaction, two payment methods. Check each payment went
-          through before you proceed.
+          {customerName && ` · ${customerName}`}. One transaction, two payment methods. Check each payment went through
+          before you proceed.
         </p>
 
         {/* Laid out as a sum, top to bottom */}

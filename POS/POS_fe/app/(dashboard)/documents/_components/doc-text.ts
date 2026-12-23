@@ -10,5 +10,7 @@ export const linesText = (lines: ThirteenthLine[]) =>
 /** "Made Dec 3, 2026, 9:00 AM by Mia" (+ "; last changed … by …") */
 export function savedText(doc: DocStamps): string {
   const made = `Made ${formatDateTime(doc.created.at)} by ${doc.created.by.name}`;
-  return doc.updated.at === doc.created.at ? made : `${made}; last changed ${formatDateTime(doc.updated.at)} by ${doc.updated.by.name}`;
+  return doc.updated.at === doc.created.at
+    ? made
+    : `${made}; last changed ${formatDateTime(doc.updated.at)} by ${doc.updated.by.name}`;
 }

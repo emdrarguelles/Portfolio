@@ -55,7 +55,9 @@ export default function ChangeUserDialog({ others, onClose }: Props) {
 
         {!picked ? (
           others.length === 0 ? (
-            <p className={styles.note}>There&apos;s nobody else to change to. Add staff under Settings → Password &amp; PIN Codes.</p>
+            <p className={styles.note}>
+              There&apos;s nobody else to change to. Add staff under Settings → Password &amp; PIN Codes.
+            </p>
           ) : (
             <>
               <p className={styles.note}>Next person: tap your name.</p>

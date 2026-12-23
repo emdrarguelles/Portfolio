@@ -9,13 +9,7 @@
 // goes back with nothing saved. The detail box has the focus, so Enter on
 // an empty box can't pay.
 import { useEffect, useRef, useState } from "react";
-import {
-  cardLast4Problem,
-  PAYMENT_REF_MAX,
-  paymentRefProblem,
-  tidyCardLast4,
-  tidyPaymentRef,
-} from "@/lib/cart";
+import { cardLast4Problem, PAYMENT_REF_MAX, paymentRefProblem, tidyCardLast4, tidyPaymentRef } from "@/lib/cart";
 import { formatPeso } from "@/lib/format";
 import { methodDetail, type PayMethod } from "@/lib/payment-methods";
 import { isTouchScreen, openDialog } from "@/lib/touch-keyboard";
@@ -33,7 +27,14 @@ type ConfirmPayDialogProps = {
   onCancel: () => void;
 };
 
-export default function ConfirmPayDialog({ method: payMethod, total, lineCount, customerName, onProceed, onCancel }: ConfirmPayDialogProps) {
+export default function ConfirmPayDialog({
+  method: payMethod,
+  total,
+  lineCount,
+  customerName,
+  onProceed,
+  onCancel,
+}: ConfirmPayDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const method = payMethod.name;
   const isCard = methodDetail(payMethod) === "card";
@@ -80,8 +81,8 @@ export default function ConfirmPayDialog({ method: payMethod, total, lineCount, 
         </h2>
         <p className={styles.panelNote} style={{ margin: 0 }}>
           {lineCount} {lineCount === 1 ? "line" : "lines"}
-          {customerName && ` · ${customerName}`}. Check that the {method} payment went through before you proceed.
-          The sale is saved and the receipt shows.
+          {customerName && ` · ${customerName}`}. Check that the {method} payment went through before you proceed. The
+          sale is saved and the receipt shows.
         </p>
 
         {(needsRef || isCard) && (

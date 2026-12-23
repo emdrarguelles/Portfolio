@@ -11,11 +11,7 @@ export default function TypePicker({ value }: { value: DocType }) {
   return (
     <label className={styles.typePicker}>
       <span className={styles.label}>Document type</span>
-      <select
-        className={styles.input}
-        value={value}
-        onChange={(e) => router.push(`/documents?type=${e.target.value}`)}
-      >
+      <select className={styles.input} value={value} onChange={(e) => router.push(`/documents?type=${e.target.value}`)}>
         {DOC_TYPES.map((t) => (
           <option key={t.key} value={t.key}>
             {t.label}

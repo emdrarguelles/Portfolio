@@ -47,7 +47,10 @@ export default function ItemsManager({ rows, steps, stepsHistory }: ItemsManager
   }
 
   const save = (itemId: string | null) => (draft: ItemDraft) =>
-    run(() => saveItemAction(itemId, draft), () => setEditing(null));
+    run(
+      () => saveItemAction(itemId, draft),
+      () => setEditing(null),
+    );
 
   const columns: DataColumn<ItemRow>[] = [
     {
@@ -144,9 +147,9 @@ export default function ItemsManager({ rows, steps, stepsHistory }: ItemsManager
           Edit Register Header
         </button>
         <p className={styles.hint}>
-          What staff can ring up on the Register, in the order the tiles show. Changes show on the Register the next time it
-          loads. Hidden items and options don&apos;t show on the Register; nothing is ever deleted. Past sales keep the price
-          they were sold at.
+          What staff can ring up on the Register, in the order the tiles show. Changes show on the Register the next
+          time it loads. Hidden items and options don&apos;t show on the Register; nothing is ever deleted. Past sales
+          keep the price they were sold at.
         </p>
       </div>
       {headerOpen && (
@@ -178,7 +181,8 @@ export default function ItemsManager({ rows, steps, stepsHistory }: ItemsManager
         return (
           <section key={step.id} className={styles.section} aria-label={step.label}>
             <h2 className={styles.title}>
-              {step.label} ({stepRows.length}){step.hidden && <span className={styles.tag}>Hidden header: not on the Register</span>}
+              {step.label} ({stepRows.length})
+              {step.hidden && <span className={styles.tag}>Hidden header: not on the Register</span>}
             </h2>
             <DataTable
               label={step.label}
@@ -201,7 +205,15 @@ export default function ItemsManager({ rows, steps, stepsHistory }: ItemsManager
                         ))}
                       </ul>
                     )}
-                    {form && <ItemForm item={r.item} steps={steps} pending={pending} onSave={save(r.item.id)} onCancel={() => setEditing(null)} />}
+                    {form && (
+                      <ItemForm
+                        item={r.item}
+                        steps={steps}
+                        pending={pending}
+                        onSave={save(r.item.id)}
+                        onCancel={() => setEditing(null)}
+                      />
+                    )}
                   </>
                 );
               }}

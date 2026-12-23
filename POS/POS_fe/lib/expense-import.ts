@@ -90,7 +90,10 @@ export function parseImportDate(raw: string): string {
 
 /** "Cash", "non-cash", "NonCash" → the tag; anything else → null */
 export function parseTag(raw: string | undefined): ImportTag | null {
-  const t = (raw ?? "").trim().toLowerCase().replace(/[\s_-]/g, "");
+  const t = (raw ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]/g, "");
   if (t === "cash") return "Cash";
   if (t === "noncash") return "Non-Cash";
   return null;
@@ -123,7 +126,10 @@ export function previewImport(
   const body = cells.slice(1);
   if (body.length === 0) return { ok: false, error: "The file has column names but no expenses under them." };
   if (body.length > IMPORT_MAX_ROWS) {
-    return { ok: false, error: `The file has ${body.length} rows. Upload at most ${IMPORT_MAX_ROWS} at a time (split it by month).` };
+    return {
+      ok: false,
+      error: `The file has ${body.length} rows. Upload at most ${IMPORT_MAX_ROWS} at a time (split it by month).`,
+    };
   }
 
   const rows = body.map((r, i): ImportRow => {
@@ -132,16 +138,22 @@ export function previewImport(
     const name = (r[iName] ?? "").trim().replace(/\s+/g, " ");
     const date = parseImportDate(rawDate);
     const base = { line: i + 2, date, name, rawDate, rawAmount, tag: iTag >= 0 ? parseTag(r[iTag]) : null };
-    if (!date) return { ...base, amount: 0, status: "problem", problem: `"${rawDate || "(blank)"}" isn't a date like Nov 01, 2026.` };
-    const checked = checkOtherExpense({ date, branch: opts.branch, name, amount: rawAmount }, opts.today, opts.branchIds);
+    if (!date)
+      return {
+        ...base,
+        amount: 0,
+        status: "problem",
+        problem: `"${rawDate || "(blank)"}" isn't a date like Nov 01, 2026.`,
+      };
+    const checked = checkOtherExpense(
+      { date, branch: opts.branch, name, amount: rawAmount },
+      opts.today,
+      opts.branchIds,
+    );
     if (!checked.ok) return { ...base, amount: 0, status: "problem", problem: checked.error };
     const { amount, branchId } = checked.value;
     const key = duplicateKey(date, name, amount, branchId);
-    const status = isDeposit(name)
-      ? "deposit"
-      : opts.existing.has(key)
-        ? "duplicate"
-        : "add";
+    const status = isDeposit(name) ? "deposit" : opts.existing.has(key) ? "duplicate" : "add";
     return { ...base, amount, status };
   });
   return { ok: true, rows };

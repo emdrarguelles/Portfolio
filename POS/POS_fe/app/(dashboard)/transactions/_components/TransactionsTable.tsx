@@ -85,14 +85,18 @@ export default function TransactionsTable({
           {rows.length === 0 ? (
             <tr>
               <td colSpan={columns} className={styles.empty}>
-                {searching
-                  ? "No sales match these searches in this date range."
-                  : "No sales in this date range."}
+                {searching ? "No sales match these searches in this date range." : "No sales in this date range."}
               </td>
             </tr>
           ) : (
             rows.map((sale) => (
-              <TransactionRow key={sale.receiptNo} sale={sale} managers={managers} canLink={canLink} showBranch={showBranch} />
+              <TransactionRow
+                key={sale.receiptNo}
+                sale={sale}
+                managers={managers}
+                canLink={canLink}
+                showBranch={showBranch}
+              />
             ))
           )}
         </tbody>

@@ -47,7 +47,12 @@ export type DrawerEntry = {
   /** Deleted entries are kept, marked, and no longer counted */
   deleted: { at: string; by: StaffRef; reason: string } | null;
   /** Deletes that were taken back (Requests → Revert, decision 0058) */
-  revertedDeletes?: { deleted: { at: string; by: StaffRef; reason: string }; at: string; by: StaffRef; reason: string }[];
+  revertedDeletes?: {
+    deleted: { at: string; by: StaffRef; reason: string };
+    at: string;
+    by: StaffRef;
+    reason: string;
+  }[];
 };
 
 /** A Starting Cash change for one day. The latest one for a day wins. */
@@ -74,7 +79,8 @@ export const REASON_MAX = 200;
 
 /** "1,250.50" or 1250.5 → 1250.5; null if it isn't a money amount (max 2 decimals). */
 export function parseAmount(value: unknown): number | null {
-  const text = typeof value === "number" ? String(value) : typeof value === "string" ? value.trim().replace(/,/g, "") : "";
+  const text =
+    typeof value === "number" ? String(value) : typeof value === "string" ? value.trim().replace(/,/g, "") : "";
   if (!/^\d+(\.\d{1,2})?$/.test(text)) return null;
   const amount = Number(text);
   return Number.isFinite(amount) ? roundMoney(amount) : null;
@@ -120,7 +126,10 @@ export function reasonProblem(reason: string): string | null {
 }
 
 /** What an edit would change, field by field (empty = nothing). */
-export function entryChanges(entry: DrawerEntry, next: { amount: number; name: string; paidWith: PaidWith }): EntryChange[] {
+export function entryChanges(
+  entry: DrawerEntry,
+  next: { amount: number; name: string; paidWith: PaidWith },
+): EntryChange[] {
   const changes: EntryChange[] = [];
   if (next.amount !== entry.amount) changes.push({ field: "amount", from: entry.amount, to: next.amount });
   if (next.name !== entry.name) changes.push({ field: "name", from: entry.name, to: next.name });
@@ -223,8 +232,7 @@ function movesByDay(entries: DrawerEntry[], sales: DrawerSale[]): Map<string, Da
 }
 
 /** Net change of the drawer during one day. */
-const dayNet = (m: DayMoves | undefined) =>
-  m ? m.cashAdded + m.cashSales - m.cashRefunds - m.cashExpenses : 0;
+const dayNet = (m: DayMoves | undefined) => (m ? m.cashAdded + m.cashSales - m.cashRefunds - m.cashExpenses : 0);
 
 /** The latest Starting Cash change per day. */
 function latestSets(sets: StartingCashSet[]): Map<string, StartingCashSet> {

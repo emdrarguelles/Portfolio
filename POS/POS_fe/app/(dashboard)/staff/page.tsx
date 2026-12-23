@@ -61,29 +61,29 @@ export default async function StaffPage({ searchParams }: PageProps) {
     cards = (await listClockStatus(now))
       .filter(({ staff, clockedInSince, cardShift }) => shows(staff, clockedInSince !== null || cardShift !== null))
       .map(({ staff, clockedInSince, cardShift }) => ({
-      id: staff.id,
-      name: staff.name,
-      role: staff.role,
-      noHome: noHome(staff),
-      inSince: clockedInSince ? clockTimeLabel(clockedInSince, now) : null,
-      // Always with the date: "Dec 3, 8:02 AM"
-      timeIn: dated(cardShift?.clockIn),
-      timeOut: dated(cardShift?.clockOut),
-      ...hoursOf(staff.id),
-    }));
+        id: staff.id,
+        name: staff.name,
+        role: staff.role,
+        noHome: noHome(staff),
+        inSince: clockedInSince ? clockTimeLabel(clockedInSince, now) : null,
+        // Always with the date: "Dec 3, 8:02 AM"
+        timeIn: dated(cardShift?.clockIn),
+        timeOut: dated(cardShift?.clockOut),
+        ...hoursOf(staff.id),
+      }));
   } else {
     cards = dayCards
       .filter(({ staff, work: w }) => shows(staff, w.minutes > 0 || w.open))
       .map(({ staff, work: w }) => ({
-      id: staff.id,
-      name: staff.name,
-      role: staff.role,
-      noHome: noHome(staff),
-      inSince: null,
-      timeIn: dated(w.firstIn),
-      timeOut: dated(w.lastOut),
-      ...hoursOf(staff.id),
-    }));
+        id: staff.id,
+        name: staff.name,
+        role: staff.role,
+        noHome: noHome(staff),
+        inSince: null,
+        timeIn: dated(w.firstIn),
+        timeOut: dated(w.lastOut),
+        ...hoursOf(staff.id),
+      }));
   }
 
   return (

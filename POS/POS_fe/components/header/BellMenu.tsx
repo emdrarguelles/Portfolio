@@ -142,9 +142,15 @@ function BellGroup({ title, items, onPick }: { title: string; items: BellItem[];
             <Link href={requestsTabHref(item.status)} className={styles.bellItem} onClick={onPick}>
               <span className={styles.bellLabel}>{item.label}</span>
               <span className={styles.bellText}>{item.summary}</span>
-              <span className={item.status === "declined" || item.reverted ? `${styles.bellMeta} ${styles.bellDeclined}` : styles.bellMeta}>
-                {item.status === "waiting" ? "Asked" : item.reverted ? "Reverted" : REQUEST_STATUS_LABEL[item.status]} by {item.by} ·{" "}
-                {slipDateTime(item.at)}
+              <span
+                className={
+                  item.status === "declined" || item.reverted
+                    ? `${styles.bellMeta} ${styles.bellDeclined}`
+                    : styles.bellMeta
+                }
+              >
+                {item.status === "waiting" ? "Asked" : item.reverted ? "Reverted" : REQUEST_STATUS_LABEL[item.status]}{" "}
+                by {item.by} · {slipDateTime(item.at)}
                 {item.note && <>: {item.note}</>}
               </span>
               {item.status === "waiting" && <span className={styles.bellMeta}>{item.branchName}</span>}

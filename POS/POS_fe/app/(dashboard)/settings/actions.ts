@@ -42,7 +42,13 @@ export async function addStaffAction(
 ): Promise<SettingsResult> {
   if (!(await staffForAction("admin"))) return { ok: false, error: ADMIN_ONLY_ERROR };
   if (!isRole(role)) return { ok: false, error: "Pick a role." };
-  const home = pickHomeBranch(role === "admin", homeBranchId, await readBranches(), null, (await readShopWords()).roleLabel.attendant);
+  const home = pickHomeBranch(
+    role === "admin",
+    homeBranchId,
+    await readBranches(),
+    null,
+    (await readShopWords()).roleLabel.attendant,
+  );
   if (!home.ok) return home;
   if (asPin(pin) !== asPin(confirm)) return { ok: false, error: "The two PINs don't match." };
   const result = await addStaff(name, username, role, home.id, asPin(pin), new Date().toISOString());
@@ -65,7 +71,13 @@ export async function updateStaffAction(
   if (changes.role !== undefined) {
     const current = await getStaff(id);
     if (!current) return { ok: false, error: "That staff member was not found." };
-    const home = pickHomeBranch(changes.role === "admin", changes.homeBranchId, await readBranches(), current.homeBranchId, (await readShopWords()).roleLabel.attendant);
+    const home = pickHomeBranch(
+      changes.role === "admin",
+      changes.homeBranchId,
+      await readBranches(),
+      current.homeBranchId,
+      (await readShopWords()).roleLabel.attendant,
+    );
     if (!home.ok) return home;
     homeBranchId = home.id;
   }

@@ -35,8 +35,8 @@ export default function CreateProductForm({ nextSku }: { nextSku: string }) {
     <form className={styles.card} onSubmit={add}>
       <h2 className={styles.cardTitle}>Add product</h2>
       <p className={styles.note}>
-        Each size is its own product, e.g. {words.product} {words.variant} and {words.product} {words.otherVariant}. Stock is counted in whole pieces. This one gets SKU{" "}
-        <strong>{nextSku}</strong>.
+        Each size is its own product, e.g. {words.product} {words.variant} and {words.product} {words.otherVariant}.
+        Stock is counted in whole pieces. This one gets SKU <strong>{nextSku}</strong>.
       </p>
       <div className={styles.form}>
         <label className={`${styles.field} ${styles.fieldWide}`}>
@@ -77,7 +77,11 @@ export default function CreateProductForm({ nextSku }: { nextSku: string }) {
         </button>
       </div>
       {message && (
-        <p className={message.ok ? styles.done : styles.error} role={message.ok ? "status" : "alert"} style={{ marginTop: 10 }}>
+        <p
+          className={message.ok ? styles.done : styles.error}
+          role={message.ok ? "status" : "alert"}
+          style={{ marginTop: 10 }}
+        >
           {message.text}
         </p>
       )}

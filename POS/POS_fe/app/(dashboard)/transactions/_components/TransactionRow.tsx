@@ -58,7 +58,8 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
   }
 
   function unlink() {
-    if (!window.confirm(`Unlink receipt ${sale.receiptNo} from ${sale.customer!.name}? It goes back to Walk-in.`)) return;
+    if (!window.confirm(`Unlink receipt ${sale.receiptNo} from ${sale.customer!.name}? It goes back to Walk-in.`))
+      return;
     startUnlink(async () => {
       const result = await unlinkWalkInAction(sale.receiptNo);
       setMessage(result.ok ? { ok: true, text: result.message } : { ok: false, text: result.error });
@@ -67,10 +68,7 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
 
   return (
     <>
-      <tr
-        className={`${styles.row} ${styles.clickable} ${refunded ? styles.refundedRow : ""}`}
-        onClick={toggleFromRow}
-      >
+      <tr className={`${styles.row} ${styles.clickable} ${refunded ? styles.refundedRow : ""}`} onClick={toggleFromRow}>
         {/* data-label + c… classes: on phones the row is a card (transactions.module.css) */}
         <td className={styles.cExpand}>
           <RowExpandButton open={open} onToggle={() => setOpen((o) => !o)} receiptNo={sale.receiptNo} />
@@ -127,7 +125,8 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
                     <span className={styles.muted}>
                       First sold to Walk-in
                       {sale.walkInContact && ` (${sale.walkInContact.name} · ${sale.walkInContact.phone})`}
-                      {lastLink?.action === "linked" && `; linked ${formatDateTime(lastLink.at)} by ${lastLink.by.name}`}
+                      {lastLink?.action === "linked" &&
+                        `; linked ${formatDateTime(lastLink.at)} by ${lastLink.by.name}`}
                     </span>
                   )}
                   {sale.walkIn && canLink && (
@@ -164,7 +163,10 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
                 <span className={styles.muted}>Customer: not recorded (sold before customers were required)</span>
               )}
               {message && (
-                <span className={message.ok ? styles.linkDone : styles.linkError} role={message.ok ? "status" : "alert"}>
+                <span
+                  className={message.ok ? styles.linkDone : styles.linkError}
+                  role={message.ok ? "status" : "alert"}
+                >
                   {message.text}
                 </span>
               )}
@@ -219,7 +221,10 @@ export default function TransactionRow({ sale, managers, canLink, showBranch = f
                   </p>
                 )}
                 {refundHistory(sale).map((step) => (
-                  <p key={`${step.kind} ${step.at}`} className={step.kind === "refunded" ? styles.refundNote : styles.revertNote}>
+                  <p
+                    key={`${step.kind} ${step.at}`}
+                    className={step.kind === "refunded" ? styles.refundNote : styles.revertNote}
+                  >
                     {step.kind === "refunded" ? "Refunded" : "Refund reverted"} {formatDateTime(step.at)}
                     {step.by && ` · approved by ${step.by}`}: {step.reason}
                   </p>

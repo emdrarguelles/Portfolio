@@ -112,7 +112,12 @@ export function parsePieces(raw: unknown, { allowZero = false } = {}): number | 
 
 /** Pesos: up to 2 decimals, 0 allowed */
 export function parseCost(raw: unknown): number | null {
-  const text = typeof raw === "number" ? String(raw) : typeof raw === "string" ? raw.trim().replace(/,/g, "").replace(/^₱/, "") : "";
+  const text =
+    typeof raw === "number"
+      ? String(raw)
+      : typeof raw === "string"
+        ? raw.trim().replace(/,/g, "").replace(/^₱/, "")
+        : "";
   if (!/^\d+(\.\d{1,2})?$/.test(text)) return null;
   const n = Number(text);
   return n > 1_000_000 ? null : n;
@@ -132,14 +137,21 @@ export function checkProduct(
   words: ShopWords = SHOP_WORDS.laundry,
 ): { ok: true; draft: ProductDraft } | { ok: false; error: string } {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  if (editingId && !existing.some((p) => p.id === editingId)) return { ok: false, error: "That product was not found. Reload the page." };
+  if (editingId && !existing.some((p) => p.id === editingId))
+    return { ok: false, error: "That product was not found. Reload the page." };
   const name = tidyText(r.name);
-  if (name.length < 2) return { ok: false, error: `Enter the product's name (at least 2 letters), like ${words.product}.` };
-  if (name.length > PRODUCT_NAME_MAX) return { ok: false, error: `Keep the name under ${PRODUCT_NAME_MAX} characters.` };
+  if (name.length < 2)
+    return { ok: false, error: `Enter the product's name (at least 2 letters), like ${words.product}.` };
+  if (name.length > PRODUCT_NAME_MAX)
+    return { ok: false, error: `Keep the name under ${PRODUCT_NAME_MAX} characters.` };
   const variant = tidyText(r.variant);
-  if (variant.length > VARIANT_MAX) return { ok: false, error: `Keep the variant under ${VARIANT_MAX} characters, like ${words.variant}.` };
+  if (variant.length > VARIANT_MAX)
+    return { ok: false, error: `Keep the variant under ${VARIANT_MAX} characters, like ${words.variant}.` };
   const same = existing.find(
-    (p) => p.id !== editingId && p.name.toLowerCase() === name.toLowerCase() && p.variant.toLowerCase() === variant.toLowerCase(),
+    (p) =>
+      p.id !== editingId &&
+      p.name.toLowerCase() === name.toLowerCase() &&
+      p.variant.toLowerCase() === variant.toLowerCase(),
   );
   if (same) {
     return {
@@ -148,7 +160,8 @@ export function checkProduct(
     };
   }
   const cost = parseCost(r.cost);
-  if (cost === null) return { ok: false, error: "Enter the cost per piece in pesos, like 12.00 (0 if you don't know it)." };
+  if (cost === null)
+    return { ok: false, error: "Enter the cost per piece in pesos, like 12.00 (0 if you don't know it)." };
   return { ok: true, draft: { name, variant, cost } };
 }
 
@@ -245,7 +258,8 @@ export function checkOptionLink(
   if (rawUses.length > 0 && !linkableStepIds(steps).has(item.step)) {
     return { ok: false, error: "This item's header isn't set to Link to products. Tick it on Items → headers first." };
   }
-  if (rawUses.length > USES_PER_OPTION_MAX) return { ok: false, error: `Link up to ${USES_PER_OPTION_MAX} products per option.` };
+  if (rawUses.length > USES_PER_OPTION_MAX)
+    return { ok: false, error: `Link up to ${USES_PER_OPTION_MAX} products per option.` };
   const before = data.links.find((l) => l.itemId === item.id && l.optionId === option.id)?.uses ?? [];
   const uses: ProductUse[] = [];
   for (const raw of rawUses) {
@@ -256,7 +270,8 @@ export function checkOptionLink(
     if (product.hidden && !before.some((u) => u.productId === product.id)) {
       return { ok: false, error: `${label} is hidden. Show it again on Inventory to link it.` };
     }
-    if (uses.some((u) => u.productId === product.id)) return { ok: false, error: `${label} is listed twice. Keep one row.` };
+    if (uses.some((u) => u.productId === product.id))
+      return { ok: false, error: `${label} is listed twice. Keep one row.` };
     const pieces = parsePieces(r.pieces);
     if (pieces === null) {
       return {

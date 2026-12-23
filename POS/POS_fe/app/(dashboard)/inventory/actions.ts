@@ -26,28 +26,49 @@ const refresh = (result: InventoryResult) => {
   return result;
 };
 
-export async function restockAction(branchId: unknown, productId: unknown, pieces: unknown, paid: unknown): Promise<InventoryResult> {
+export async function restockAction(
+  branchId: unknown,
+  productId: unknown,
+  pieces: unknown,
+  paid: unknown,
+): Promise<InventoryResult> {
   const me = await staffForAction();
   if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
   const to = await stockBranchFor(branchId, me);
   if (!to.ok) return to;
-  return refresh(await recordStock({ kind: "restock", productId, pieces, paid }, to.branch, { id: me.id, name: me.name }));
+  return refresh(
+    await recordStock({ kind: "restock", productId, pieces, paid }, to.branch, { id: me.id, name: me.name }),
+  );
 }
 
-export async function takeStockAction(branchId: unknown, productId: unknown, pieces: unknown, reason: unknown): Promise<InventoryResult> {
+export async function takeStockAction(
+  branchId: unknown,
+  productId: unknown,
+  pieces: unknown,
+  reason: unknown,
+): Promise<InventoryResult> {
   const me = await staffWithPermission("inventory");
   if (!me) return { ok: false, error: NOT_TICKED_ERROR };
   const to = await stockBranchFor(branchId, me);
   if (!to.ok) return to;
-  return refresh(await recordStock({ kind: "use", productId, pieces, reason }, to.branch, { id: me.id, name: me.name }));
+  return refresh(
+    await recordStock({ kind: "use", productId, pieces, reason }, to.branch, { id: me.id, name: me.name }),
+  );
 }
 
-export async function countStockAction(branchId: unknown, productId: unknown, counted: unknown, reason: unknown): Promise<InventoryResult> {
+export async function countStockAction(
+  branchId: unknown,
+  productId: unknown,
+  counted: unknown,
+  reason: unknown,
+): Promise<InventoryResult> {
   const me = await staffWithPermission("inventory");
   if (!me) return { ok: false, error: NOT_TICKED_ERROR };
   const to = await stockBranchFor(branchId, me);
   if (!to.ok) return to;
-  return refresh(await recordStock({ kind: "count", productId, pieces: counted, reason }, to.branch, { id: me.id, name: me.name }));
+  return refresh(
+    await recordStock({ kind: "count", productId, pieces: counted, reason }, to.branch, { id: me.id, name: me.name }),
+  );
 }
 
 export async function setLowAtAction(branchId: unknown, productId: unknown, lowAt: unknown): Promise<InventoryResult> {

@@ -17,10 +17,7 @@ export type DashboardParams = {
   view: SalesView;
 };
 
-export function parseDashboardParams(
-  raw: RawSearchParams,
-  today: string = getShopToday(),
-): DashboardParams {
+export function parseDashboardParams(raw: RawSearchParams, today: string = getShopToday()): DashboardParams {
   const { from, to } = parseDateRange(raw, today);
   const rawView = firstParam(raw.view);
   const view: SalesView = VIEWS.includes(rawView as SalesView) ? (rawView as SalesView) : "hourly";

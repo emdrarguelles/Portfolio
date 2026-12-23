@@ -217,7 +217,9 @@ export default function TimeRecords({ rows, staff, maxInput, showBranch }: TimeR
                 const editing = open?.id === row.id ? open.kind : null;
                 return (
                   <Fragment key={row.id}>
-                    <tr className={`${styles.recordRow} ${gone ? styles.removedRow : ""} ${editing ? styles.recordOpen : ""}`}>
+                    <tr
+                      className={`${styles.recordRow} ${gone ? styles.removedRow : ""} ${editing ? styles.recordOpen : ""}`}
+                    >
                       <td className={styles.recordTitle}>
                         <span className={styles.recordName}>{row.name}</span>
                         {row.added && <span className={styles.changedTag}>Added, not clocked</span>}
@@ -296,8 +298,8 @@ export default function TimeRecords({ rows, staff, maxInput, showBranch }: TimeR
                             }}
                           >
                             <p className={styles.formTitle}>
-                              Remove {row.name}&apos;s record from {row.clockIn}? It stays listed here, crossed out,
-                              but its hours won&apos;t count on the Staff page or in Payroll.
+                              Remove {row.name}&apos;s record from {row.clockIn}? It stays listed here, crossed out, but
+                              its hours won&apos;t count on the Staff page or in Payroll.
                               {row.clockOut === null && ` ${row.name} will show as clocked out.`}
                             </p>
                             {reasonInput("Reason (kept with the record)", "e.g. Clocked in on the wrong name")}

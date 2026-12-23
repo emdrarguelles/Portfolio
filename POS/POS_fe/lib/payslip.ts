@@ -51,12 +51,18 @@ export const EXTRA_LABEL: Record<keyof PayExtras, string> = {
 };
 
 /** Checks one typed amount: "" = 0; digits and one dot, up to ₱1,000,000. */
-export function checkExtraAmount(field: unknown, raw: unknown): { ok: true; field: keyof PayExtras; amount: number } | { ok: false; error: string } {
+export function checkExtraAmount(
+  field: unknown,
+  raw: unknown,
+): { ok: true; field: keyof PayExtras; amount: number } | { ok: false; error: string } {
   if (!EXTRA_FIELDS.includes(field as keyof PayExtras)) return { ok: false, error: "Reload the page and try again." };
   const text = typeof raw === "string" ? raw.trim() : raw;
   const amount = text === "" ? 0 : readMoney(text);
   if (amount === null) {
-    return { ok: false, error: `${EXTRA_LABEL[field as keyof PayExtras]}: type an amount in pesos, like 500 or 500.50 (up to ₱1,000,000).` };
+    return {
+      ok: false,
+      error: `${EXTRA_LABEL[field as keyof PayExtras]}: type an amount in pesos, like 500 or 500.50 (up to ₱1,000,000).`,
+    };
   }
   return { ok: true, field: field as keyof PayExtras, amount: centavos(amount) };
 }

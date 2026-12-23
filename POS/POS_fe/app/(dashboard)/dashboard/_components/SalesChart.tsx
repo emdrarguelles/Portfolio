@@ -62,9 +62,7 @@ export default function SalesChart({ points, view }: SalesChartProps) {
     />
   );
   const tooltip = <Tooltip formatter={(value) => [formatPeso(Number(value)), "Net sales"]} />;
-  const brush = points.length > 1 && (
-    <Brush dataKey="label" height={24} stroke={ROYAL} travellerWidth={10} />
-  );
+  const brush = points.length > 1 && <Brush dataKey="label" height={24} stroke={ROYAL} travellerWidth={10} />;
 
   if (view === "hourly") {
     return (
@@ -114,11 +112,7 @@ export default function SalesChart({ points, view }: SalesChartProps) {
         {yAxis}
         {/* shared={false}: the tooltip follows the bar itself, not the whole
             column; cursor={false}: no grey band behind the bar */}
-        <Tooltip
-          shared={false}
-          cursor={false}
-          formatter={(value) => [formatPeso(Number(value)), "Net sales"]}
-        />
+        <Tooltip shared={false} cursor={false} formatter={(value) => [formatPeso(Number(value)), "Net sales"]} />
         <Bar
           dataKey="sales"
           fill={ROYAL}
@@ -128,11 +122,7 @@ export default function SalesChart({ points, view }: SalesChartProps) {
           onMouseLeave={() => setHovered(null)}
         >
           {points.map((point, index) => (
-            <Cell
-              key={point.label}
-              fill={index === hovered ? SKY : ROYAL}
-              cursor="pointer"
-            />
+            <Cell key={point.label} fill={index === hovered ? SKY : ROYAL} cursor="pointer" />
           ))}
         </Bar>
         {brush}

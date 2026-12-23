@@ -35,13 +35,21 @@ export type ScheduleData = {
   today: string;
   staff: { id: string; name: string }[];
   weeks: { staffId: string; days: DayPlan[]; saved: string }[];
-  changes: { id: string; staffName: string; date: string; plan: { start: string } | { rest: true }; note: string; by: string }[];
+  changes: {
+    id: string;
+    staffName: string;
+    date: string;
+    plan: { start: string } | { rest: true };
+    note: string;
+    by: string;
+  }[];
   holidays: { date: string; name: string; type: HolidayType }[];
 };
 
 type Message = { ok: boolean; text: string } | null;
 
-const planText = (plan: DayPlan) => (!plan ? "Not set" : "rest" in plan ? "Rest day" : `From ${formatTimeOfDay(plan.start)}`);
+const planText = (plan: DayPlan) =>
+  !plan ? "Not set" : "rest" in plan ? "Rest day" : `From ${formatTimeOfDay(plan.start)}`;
 const weekday = (date: string) => WEEKDAYS.find((w) => w.day === new Date(`${date}T00:00:00Z`).getUTCDay())!.short;
 
 export default function ScheduleManager({ data, part }: { data: ScheduleData; part: "schedules" | "holidays" }) {
@@ -170,7 +178,12 @@ function WeekRow({
         );
       })}
       <td>
-        <button type="button" className={styles.buttonPrimary} disabled={pending || !changed} onClick={() => onSave(days)}>
+        <button
+          type="button"
+          className={styles.buttonPrimary}
+          disabled={pending || !changed}
+          onClick={() => onSave(days)}
+        >
           Save week
         </button>
       </td>
@@ -197,8 +210,8 @@ function DayChanges({ data, pending, run }: SectionProps) {
     <section className={styles.section}>
       <h2 className={styles.title}>Changed days</h2>
       <p className={styles.hint}>
-        One date for one person, e.g. covering another&apos;s shift on their rest day. It replaces the usual week for that
-        date only.
+        One date for one person, e.g. covering another&apos;s shift on their rest day. It replaces the usual week for
+        that date only.
       </p>
       <form
         className={styles.formRow}
@@ -255,7 +268,11 @@ function DayChanges({ data, pending, run }: SectionProps) {
             onChange={(e) => setNote(e.target.value)}
           />
         </label>
-        <button type="submit" className={styles.buttonPrimary} disabled={pending || !staffId || !date || (kind === "work" && !start)}>
+        <button
+          type="submit"
+          className={styles.buttonPrimary}
+          disabled={pending || !staffId || !date || (kind === "work" && !start)}
+        >
           Save change
         </button>
       </form>
@@ -303,20 +320,28 @@ function Holidays({ data, pending, run }: SectionProps) {
     <section className={styles.section}>
       <h2 className={styles.title}>Holidays</h2>
       <p className={styles.hint}>
-        Add each holiday as it&apos;s announced. Payroll shows it on everyone&apos;s day and sorts overtime by it (Regular
-        ×2×1.3, Special ×1.3×1.3).
+        Add each holiday as it&apos;s announced. Payroll shows it on everyone&apos;s day and sorts overtime by it
+        (Regular ×2×1.3, Special ×1.3×1.3).
       </p>
       <div className={styles.pasteRow}>
-        <PasteHolidays listed={data.holidays.map((h) => h.date)} defaultYear={Number(year)} pending={pending} run={run} />
+        <PasteHolidays
+          listed={data.holidays.map((h) => h.date)}
+          defaultYear={Number(year)}
+          pending={pending}
+          run={run}
+        />
       </div>
       <form
         className={styles.formRow}
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => addHolidayAction(date, name, type), () => {
-            setDate("");
-            setName("");
-          });
+          run(
+            () => addHolidayAction(date, name, type),
+            () => {
+              setDate("");
+              setName("");
+            },
+          );
         }}
       >
         <label>
@@ -355,7 +380,10 @@ function Holidays({ data, pending, run }: SectionProps) {
                 <strong>
                   {weekday(h.date)} {formatShortDay(h.date)}, {h.date.slice(0, 4)}
                 </strong>{" "}
-                · {h.name} · <span className={h.type === "regular" ? styles.tagRegular : styles.tagSpecial}>{HOLIDAY_LABEL[h.type]}</span>
+                · {h.name} ·{" "}
+                <span className={h.type === "regular" ? styles.tagRegular : styles.tagSpecial}>
+                  {HOLIDAY_LABEL[h.type]}
+                </span>
               </span>
               <button
                 type="button"

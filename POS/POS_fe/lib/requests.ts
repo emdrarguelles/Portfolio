@@ -13,13 +13,7 @@
 import type { StaffRef } from "./staff-rules";
 
 export type RequestKind =
-  | "refund"
-  | "cancelParked"
-  | "drawerEdit"
-  | "drawerDelete"
-  | "customerEdit"
-  | "customerArchive"
-  | "customerTotals";
+  "refund" | "cancelParked" | "drawerEdit" | "drawerDelete" | "customerEdit" | "customerArchive" | "customerTotals";
 
 /** A customer's details as asked for (all five, checked like the Customers page) */
 export type CustomerDetails = { name: string; phone: string; location: string; email: string; notes: string };
@@ -58,13 +52,16 @@ export type ChangeRequest = {
 
 /** What a customer change replaced. The other kinds keep it on the item itself */
 export type RequestBefore =
-  | { kind: "customerEdit"; details: CustomerDetails }
-  | { kind: "customerTotals"; orders: number; spent: number };
+  { kind: "customerEdit"; details: CustomerDetails } | { kind: "customerTotals"; orders: number; spent: number };
 
 export const REQUEST_REASON_MIN = 3;
 export const REQUEST_REASON_MAX = 200;
 
-export const REQUEST_STATUS_LABEL: Record<RequestStatus, string> = { waiting: "Pending", done: "Completed", declined: "Declined" };
+export const REQUEST_STATUS_LABEL: Record<RequestStatus, string> = {
+  waiting: "Pending",
+  done: "Completed",
+  declined: "Declined",
+};
 
 /** The tabs on the Requests page, in order */
 export const REQUEST_TABS: { status: RequestStatus; label: string }[] = [
@@ -126,14 +123,19 @@ const SHARED_KEY = /^customer:/;
  * the same thing; a drawer entry can't have an edit and a delete waiting).
  * Parked claim numbers are counted per branch, so the branch is part of it.
  */
-export function waitingFor(list: readonly ChangeRequest[], target: RequestTarget, branchId: number): ChangeRequest | undefined {
+export function waitingFor(
+  list: readonly ChangeRequest[],
+  target: RequestTarget,
+  branchId: number,
+): ChangeRequest | undefined {
   const key = targetKey(target);
   return list.find(
     (r) => r.status === "waiting" && (r.branchId === branchId || SHARED_KEY.test(key)) && targetKey(r.target) === key,
   );
 }
 
-export const ALREADY_WAITING = "A request for this is already pending. An approver will look at it on the Requests page.";
+export const ALREADY_WAITING =
+  "A request for this is already pending. An approver will look at it on the Requests page.";
 
 /** Only a waiting request can be done or declined */
 export function closeProblem(request: ChangeRequest | undefined): string | null {
@@ -197,7 +199,8 @@ export function bellCount(list: readonly ChangeRequest[], canApproveAt: (branchI
 }
 
 /** A tab of the Requests page */
-export const requestsTabHref = (status: RequestStatus): string => (status === "waiting" ? "/requests" : `/requests?tab=${status}`);
+export const requestsTabHref = (status: RequestStatus): string =>
+  status === "waiting" ? "/requests" : `/requests?tab=${status}`;
 
 /** The bell's list shows this many per group; the rest is on the Requests page */
 export const BELL_LIST_MAX = 5;
@@ -235,7 +238,8 @@ export function bellList(
   now: Date,
 ): BellList {
   const since = new Date(now.getTime() - BELL_ANSWER_DAYS * 86_400_000).toISOString();
-  const newest = (items: BellItem[]) => items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, BELL_LIST_MAX);
+  const newest = (items: BellItem[]) =>
+    items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, BELL_LIST_MAX);
   const latest = (r: ChangeRequest) => r.reverted ?? r.closed;
   const item = (r: ChangeRequest): BellItem => ({
     id: r.id,

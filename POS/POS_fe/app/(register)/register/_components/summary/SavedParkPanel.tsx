@@ -122,9 +122,7 @@ export default function SavedParkPanel({ orders, tabletBranchId, branchOptions, 
                     {order.customer.phone && `${order.customer.phone} · `}
                     Parked {formatDateTime(order.parkedAt)}
                   </span>
-                  {order.customer.notes && (
-                    <span className={styles.cartLineDetail}>Notes: {order.customer.notes}</span>
-                  )}
+                  {order.customer.notes && <span className={styles.cartLineDetail}>Notes: {order.customer.notes}</span>}
                   {branch === "all" && <span className={styles.cartLineDetail}>Branch: {order.branchName}</span>}
                 </div>
                 <span className={styles.parkTotal}>{formatPeso(order.total)}</span>
@@ -132,17 +130,17 @@ export default function SavedParkPanel({ orders, tabletBranchId, branchOptions, 
               {/* Most used first: Open, then Claim slip, Cancel last; this tablet's branch's orders only */}
               {order.branchId === tabletBranchId && (
                 <div className={styles.parkActions}>
-                <button type="button" className={styles.buttonPrimary} onClick={() => open(order)}>
-                  Open to pay or edit
-                </button>
-                <button
-                  type="button"
-                  className={styles.buttonSecondary}
-                  onClick={() => show({ name: "slip", slip: { kind: "claim", order }, back: "saved" })}
-                >
-                  Claim slip
-                </button>
-                <CancelParkedButton claimNo={order.claimNo} total={order.total} />
+                  <button type="button" className={styles.buttonPrimary} onClick={() => open(order)}>
+                    Open to pay or edit
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.buttonSecondary}
+                    onClick={() => show({ name: "slip", slip: { kind: "claim", order }, back: "saved" })}
+                  >
+                    Claim slip
+                  </button>
+                  <CancelParkedButton claimNo={order.claimNo} total={order.total} />
                 </div>
               )}
             </li>

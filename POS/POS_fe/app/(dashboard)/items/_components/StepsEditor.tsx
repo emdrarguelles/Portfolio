@@ -22,7 +22,14 @@ import styles from "./items.module.css";
 type Row = StepDraft & { key: string };
 
 const toRows = (steps: RegisterStep[]): Row[] =>
-  steps.map((s) => ({ key: `step-${s.id}`, id: s.id, label: s.label, hidden: Boolean(s.hidden), onePerOrder: Boolean(s.onePerOrder), linkable: Boolean(s.linkable) }));
+  steps.map((s) => ({
+    key: `step-${s.id}`,
+    id: s.id,
+    label: s.label,
+    hidden: Boolean(s.hidden),
+    onePerOrder: Boolean(s.onePerOrder),
+    linkable: Boolean(s.linkable),
+  }));
 
 const sameRows = (a: Row[], b: Row[]) =>
   JSON.stringify(a.map(({ key: _k, ...r }) => r)) === JSON.stringify(b.map(({ key: _k, ...r }) => r));
@@ -67,7 +74,8 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
       return next;
     });
 
-  const update = (i: number, change: Partial<Row>) => setRows((r) => r.map((row, j) => (j === i ? { ...row, ...change } : row)));
+  const update = (i: number, change: Partial<Row>) =>
+    setRows((r) => r.map((row, j) => (j === i ? { ...row, ...change } : row)));
 
   /** While dragging: the row whose middle the pointer has passed */
   function dragTo(clientY: number) {
@@ -89,7 +97,9 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
   function save() {
     setMessage(null);
     startTransition(async () => {
-      const result = await saveStepsAction(rows.map(({ id, label, hidden, onePerOrder, linkable }) => ({ id, label, hidden, onePerOrder, linkable })));
+      const result = await saveStepsAction(
+        rows.map(({ id, label, hidden, onePerOrder, linkable }) => ({ id, label, hidden, onePerOrder, linkable })),
+      );
       if (result.ok) onSaved(result.message);
       else setMessage({ ok: false, text: result.error });
     });
@@ -99,11 +109,11 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
     <section className={styles.section} aria-label="Register header">
       <h2 className={styles.title}>Register header</h2>
       <p className={styles.hint}>
-        The headers are the tabs along the top of the Register, in this order. Drag a header by its handle (or use ↑ ↓) to
-        move it, type over a name to rename it, tick Hidden to take a header and all its items off the Register, and tick One item per order when an order can
-        have only one of that header&apos;s items, once (for example {words.onePerOrder}: no − or +, and picking the
-        other one swaps them). Nothing
-        changes until you press Save header. Up to {STEPS_MAX} headers; headers are never deleted, only hidden.
+        The headers are the tabs along the top of the Register, in this order. Drag a header by its handle (or use ↑ ↓)
+        to move it, type over a name to rename it, tick Hidden to take a header and all its items off the Register, and
+        tick One item per order when an order can have only one of that header&apos;s items, once (for example{" "}
+        {words.onePerOrder}: no − or +, and picking the other one swaps them). Nothing changes until you press Save
+        header. Up to {STEPS_MAX} headers; headers are never deleted, only hidden.
       </p>
       {message && (
         <p className={message.ok ? styles.done : styles.errorBox} role={message.ok ? "status" : "alert"}>
@@ -145,10 +155,18 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
               onChange={(e) => update(i, { label: e.target.value })}
             />
             <span className={styles.sub}>
-              {row.id === null ? "New" : `${itemCounts[row.id] ?? 0} ${(itemCounts[row.id] ?? 0) === 1 ? "item" : "items"}`}
+              {row.id === null
+                ? "New"
+                : `${itemCounts[row.id] ?? 0} ${(itemCounts[row.id] ?? 0) === 1 ? "item" : "items"}`}
             </span>
             <span className={styles.slipButtons}>
-              <button type="button" className={styles.slipButton} disabled={pending || i === 0} onClick={() => move(i, i - 1)} aria-label={`Move ${row.label} up`}>
+              <button
+                type="button"
+                className={styles.slipButton}
+                disabled={pending || i === 0}
+                onClick={() => move(i, i - 1)}
+                aria-label={`Move ${row.label} up`}
+              >
                 ↑
               </button>
               <button
@@ -162,12 +180,22 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
               </button>
             </span>
             {row.id === null ? (
-              <button type="button" className={styles.linkButton} disabled={pending} onClick={() => setRows((r) => r.filter((_, j) => j !== i))}>
+              <button
+                type="button"
+                className={styles.linkButton}
+                disabled={pending}
+                onClick={() => setRows((r) => r.filter((_, j) => j !== i))}
+              >
                 Remove
               </button>
             ) : (
               <label className={styles.checkLabel}>
-                <input type="checkbox" disabled={pending} checked={row.hidden} onChange={(e) => update(i, { hidden: e.target.checked })} />
+                <input
+                  type="checkbox"
+                  disabled={pending}
+                  checked={row.hidden}
+                  onChange={(e) => update(i, { hidden: e.target.checked })}
+                />
                 Hidden
               </label>
             )}
@@ -180,7 +208,10 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
               />
               One item per order
             </label>
-            <label className={styles.checkLabel} title="Its items are listed on Inventory → Link Add-ons, to take products off stock">
+            <label
+              className={styles.checkLabel}
+              title="Its items are listed on Inventory → Link Add-ons, to take products off stock"
+            >
               <input
                 type="checkbox"
                 disabled={pending}
@@ -197,12 +228,22 @@ export default function StepsEditor({ steps, itemCounts, history, onSaved, onCan
           type="button"
           className={styles.linkButton}
           disabled={pending || rows.length >= STEPS_MAX}
-          onClick={() => setRows((r) => [...r, { key: `new-${nextKey++}`, id: null, label: "", hidden: false, onePerOrder: false, linkable: false }])}
+          onClick={() =>
+            setRows((r) => [
+              ...r,
+              { key: `new-${nextKey++}`, id: null, label: "", hidden: false, onePerOrder: false, linkable: false },
+            ])
+          }
         >
           + Add header{rows.length >= STEPS_MAX ? ` (${STEPS_MAX} is the most)` : ""}
         </button>
         {history.length > 0 && (
-          <button type="button" className={styles.linkButton} aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
+          <button
+            type="button"
+            className={styles.linkButton}
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory((v) => !v)}
+          >
             Header history ({history.length})
           </button>
         )}

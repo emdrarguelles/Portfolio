@@ -61,13 +61,7 @@ export default function SummaryPanel({ cashier, switchStaff, ...rest }: SummaryP
   const [switching, setSwitching] = useState(false);
 
   if (switching) {
-    return (
-      <SwitchPanel
-        staff={switchStaff}
-        onCancel={() => setSwitching(false)}
-        onDone={() => setSwitching(false)}
-      />
-    );
+    return <SwitchPanel staff={switchStaff} onCancel={() => setSwitching(false)} onDone={() => setSwitching(false)} />;
   }
   return (
     <>
@@ -79,7 +73,14 @@ export default function SummaryPanel({ cashier, switchStaff, ...rest }: SummaryP
 
 type PanelBodyProps = Omit<SummaryPanelProps, "cashier" | "switchStaff">;
 
-function PanelBody({ lastReceiptNo, openParked, tabletBranchId, parkBranchOptions, onEditLine, onShowItems }: PanelBodyProps) {
+function PanelBody({
+  lastReceiptNo,
+  openParked,
+  tabletBranchId,
+  parkBranchOptions,
+  onEditLine,
+  onShowItems,
+}: PanelBodyProps) {
   // The count on the Saved Park button: this branch's orders only
   const ownParked = openParked.filter((o) => o.branchId === tabletBranchId).length;
   const { state, dispatch, totals } = useCart();

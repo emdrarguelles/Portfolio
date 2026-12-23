@@ -50,7 +50,8 @@ export default function UploadCustomers({
   const pick = async (f: File | undefined) => {
     setError(null);
     if (!f) return;
-    if (!/\.csv$/i.test(f.name)) return setError("Pick a .csv file. In Excel or Google Sheets: Save As / Download → CSV.");
+    if (!/\.csv$/i.test(f.name))
+      return setError("Pick a .csv file. In Excel or Google Sheets: Save As / Download → CSV.");
     if (f.size > CUSTOMER_IMPORT_MAX_BYTES) return setError("That file is too big. Split it and upload each part.");
     const text = await f.text();
     setFile({ name: f.name, text });
@@ -85,9 +86,9 @@ export default function UploadCustomers({
         <input type="file" accept=".csv,text/csv" onChange={(e) => void pick(e.target.files?.[0])} />
       </label>
       <p className={styles.uploadHint}>
-        Columns read: Customer and Phone Number (both needed), Email Address, Note, Transactions, Total Amount Purchase. A tower and
-        unit at the end of the name (e.g. SampleName T1 2C) becomes the Location. Transactions and Total Amount Purchase
-        become Before this POS. Nothing is saved until you press Save.
+        Columns read: Customer and Phone Number (both needed), Email Address, Note, Transactions, Total Amount Purchase.
+        A tower and unit at the end of the name (e.g. SampleName T1 2C) becomes the Location. Transactions and Total
+        Amount Purchase become Before this POS. Nothing is saved until you press Save.
       </p>
 
       {error && (
@@ -114,7 +115,9 @@ export default function UploadCustomers({
               disabled={pending || tickable === 0}
               checked={tickable > 0 && chosen.length === tickable}
               onChange={() =>
-                setTicked(chosen.length === tickable ? new Set() : new Set(rows.filter(customerCanTick).map((r) => r.line)))
+                setTicked(
+                  chosen.length === tickable ? new Set() : new Set(rows.filter(customerCanTick).map((r) => r.line)),
+                )
               }
             />
             <span>Tick all</span>
@@ -147,14 +150,21 @@ export default function UploadCustomers({
                   Line {r.line}
                   {r.prior ? ` · Before this POS: ${r.prior.orders} orders, ${formatPeso(r.prior.spent)}` : ""} ·{" "}
                   <strong>{STATUS_LABEL[r.status]}</strong>
-                  {r.status === "update" && r.matchName ? `: updates ${r.matchName} (empty email / notes, Before this POS)` : ""}
+                  {r.status === "update" && r.matchName
+                    ? `: updates ${r.matchName} (empty email / notes, Before this POS)`
+                    : ""}
                   {r.problem ? `: ${r.problem}` : ""}
                 </p>
               </li>
             ))}
           </ul>
           <div className={styles.actions}>
-            <button type="button" className={styles.buttonPrimary} disabled={pending || chosen.length === 0} onClick={save}>
+            <button
+              type="button"
+              className={styles.buttonPrimary}
+              disabled={pending || chosen.length === 0}
+              onClick={save}
+            >
               {pending ? "Saving…" : `Save: add ${adding}, update ${updating}`}
             </button>
             <button type="button" className={styles.button} disabled={pending} onClick={() => setFile(null)}>

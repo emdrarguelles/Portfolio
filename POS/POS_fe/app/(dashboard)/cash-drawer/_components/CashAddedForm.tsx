@@ -16,7 +16,9 @@ export default function CashAddedForm({ branchId, note }: { branchId: number | n
 
   if (branchId === null) {
     return (
-      <p className={styles.formNote}>{note ?? "New cash added counts on today. To add some, include today in the dates."}</p>
+      <p className={styles.formNote}>
+        {note ?? "New cash added counts on today. To add some, include today in the dates."}
+      </p>
     );
   }
 

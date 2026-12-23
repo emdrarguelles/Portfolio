@@ -31,12 +31,7 @@ function JumpPencil({ href, label }: { href: string; label: string }) {
 export default function SummaryCards({ summary, startDay, startDayLabel, startBranchId, range }: SummaryCardsProps) {
   return (
     <div className={styles.cards}>
-      <EditableAmount
-        day={startDay}
-        amount={summary.startingCash}
-        dayLabel={startDayLabel}
-        branchId={startBranchId}
-      />
+      <EditableAmount day={startDay} amount={summary.startingCash} dayLabel={startDayLabel} branchId={startBranchId} />
 
       <div className={`${styles.card} ${styles.toneRoyal}`}>
         <p className={styles.cardLabel}>Cash Added</p>

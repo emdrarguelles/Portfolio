@@ -61,7 +61,8 @@ export async function staffWithPermission(key: Permission): Promise<StaffMember 
 
 export const SIGNED_OUT_ERROR = "Your sign-in has ended. Sign in again to continue.";
 export const ADMIN_ONLY_ERROR = "Only a Super Admin can do this.";
-export const NOT_TICKED_ERROR = "Your role can't do this. A Super Admin can tick it for your role in Settings → Access Level.";
+export const NOT_TICKED_ERROR =
+  "Your role can't do this. A Super Admin can tick it for your role in Settings → Access Level.";
 
 /** Starts a session and sets the cookie (call from a Server Action). */
 export async function startSession(staffId: string): Promise<void> {

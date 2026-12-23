@@ -71,12 +71,7 @@ export default function OptionPicker({ item, line, onClose }: OptionPickerProps)
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles.dialog}
-      onClose={onClose}
-      aria-labelledby="picker-title"
-    >
+    <dialog ref={dialogRef} className={styles.dialog} onClose={onClose} aria-labelledby="picker-title">
       <form
         className={styles.dialogBody}
         onSubmit={(e) => {
@@ -111,30 +106,30 @@ export default function OptionPicker({ item, line, onClose }: OptionPickerProps)
         )}
 
         {!single && (
-        <div>
-          <label className={styles.fieldLabel} htmlFor="picker-qty">
-            Quantity ({UNIT_WORD[option.unit]})
-          </label>
-          <div className={styles.qtyRow}>
-            <button type="button" className={styles.qtyButton} onClick={() => stepQty(-1)} aria-label="Less">
-              <Minus size={18} />
-            </button>
-            <input
-              id="picker-qty"
-              className={styles.qtyInput}
-              inputMode={option.unit === "kilo" ? "decimal" : "numeric"}
-              value={qtyText}
-              onChange={(e) => {
-                setQtyText(e.target.value);
-                setError(null);
-              }}
-            />
-            <button type="button" className={styles.qtyButton} onClick={() => stepQty(1)} aria-label="More">
-              <Plus size={18} />
-            </button>
-            <span className={styles.qtyUnit}>× {formatPeso(option.price)}</span>
+          <div>
+            <label className={styles.fieldLabel} htmlFor="picker-qty">
+              Quantity ({UNIT_WORD[option.unit]})
+            </label>
+            <div className={styles.qtyRow}>
+              <button type="button" className={styles.qtyButton} onClick={() => stepQty(-1)} aria-label="Less">
+                <Minus size={18} />
+              </button>
+              <input
+                id="picker-qty"
+                className={styles.qtyInput}
+                inputMode={option.unit === "kilo" ? "decimal" : "numeric"}
+                value={qtyText}
+                onChange={(e) => {
+                  setQtyText(e.target.value);
+                  setError(null);
+                }}
+              />
+              <button type="button" className={styles.qtyButton} onClick={() => stepQty(1)} aria-label="More">
+                <Plus size={18} />
+              </button>
+              <span className={styles.qtyUnit}>× {formatPeso(option.price)}</span>
+            </div>
           </div>
-        </div>
         )}
 
         {item.needsStaff && (

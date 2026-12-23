@@ -66,10 +66,14 @@ export type ReceiptHeader = {
  * registered name under "Owned and Operated By"; with no trading name (or
  * the same one), just the registered name.
  */
-export function slipNames(business: { name: string; tradingName: string }): { businessName: string; ownerName: string } {
+export function slipNames(business: { name: string; tradingName: string }): {
+  businessName: string;
+  ownerName: string;
+} {
   const trading = business.tradingName.trim();
   const registered = business.name.trim();
-  if (!trading || trading.toLowerCase() === registered.toLowerCase()) return { businessName: registered, ownerName: "" };
+  if (!trading || trading.toLowerCase() === registered.toLowerCase())
+    return { businessName: registered, ownerName: "" };
   return { businessName: trading, ownerName: registered };
 }
 
@@ -141,14 +145,16 @@ export function checkReceiptSettings(raw: unknown): Checked {
     return { ok: false, error: `Keep the notice to ${NOTICE_LINES_MAX} lines or fewer (blank lines count).` };
   }
   const longNotice = notice.findIndex((l) => l.length > NOTICE_LINE_MAX);
-  if (longNotice !== -1) return { ok: false, error: `Notice line ${longNotice + 1}: keep it under ${NOTICE_LINE_MAX} characters.` };
+  if (longNotice !== -1)
+    return { ok: false, error: `Notice line ${longNotice + 1}: keep it under ${NOTICE_LINE_MAX} characters.` };
 
   const message = messageLines(r.message);
   if (message.length > MESSAGE_LINES_MAX) {
     return { ok: false, error: `Keep the receipt message to ${MESSAGE_LINES_MAX} lines or fewer.` };
   }
   const long = message.findIndex((l) => l.length > MESSAGE_LINE_MAX);
-  if (long !== -1) return { ok: false, error: `Message line ${long + 1}: keep it under ${MESSAGE_LINE_MAX} characters.` };
+  if (long !== -1)
+    return { ok: false, error: `Message line ${long + 1}: keep it under ${MESSAGE_LINE_MAX} characters.` };
   return { ok: true, settings: { taxType: r.taxType, notice, message } };
 }
 
@@ -160,7 +166,8 @@ const joined = (lines: string[]) => lines.filter((l) => l !== "").join(" / ");
 /** What changed, in words, for the Receipts history */
 export function receiptChanges(before: ReceiptSettings, after: ReceiptSettings): string[] {
   const out: string[] = [];
-  if (before.taxType !== after.taxType) out.push(`Tax type: ${TAX_TYPE_TEXT[before.taxType]} → ${TAX_TYPE_TEXT[after.taxType]}`);
+  if (before.taxType !== after.taxType)
+    out.push(`Tax type: ${TAX_TYPE_TEXT[before.taxType]} → ${TAX_TYPE_TEXT[after.taxType]}`);
   if (before.notice.join("\n") !== after.notice.join("\n")) {
     out.push(`Notice: ${shown(joined(before.notice))} → ${shown(joined(after.notice))}`);
   }

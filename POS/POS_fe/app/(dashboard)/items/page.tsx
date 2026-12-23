@@ -19,10 +19,7 @@ export default async function ItemsPage() {
   const rows: ItemRow[] = items.map(({ history, ...item }) => ({
     item,
     // Newest first
-    history: history
-      .slice()
-      .reverse()
-      .map(line),
+    history: history.slice().reverse().map(line),
   }));
   return <ItemsManager rows={rows} steps={steps} stepsHistory={stepsHistory.slice().reverse().map(line)} />;
 }

@@ -20,7 +20,13 @@ import styles from "./settings.module.css";
 type Row = BranchDraft & { key: string };
 
 const toRows = (branches: Branch[]): Row[] =>
-  branches.map((b) => ({ key: `b-${b.id}`, id: b.id, name: b.name, address: b.address.join("\n"), hidden: Boolean(b.hidden) }));
+  branches.map((b) => ({
+    key: `b-${b.id}`,
+    id: b.id,
+    name: b.name,
+    address: b.address.join("\n"),
+    hidden: Boolean(b.hidden),
+  }));
 
 const sameRows = (a: Row[], b: Row[]) =>
   JSON.stringify(a.map(({ key: _k, ...r }) => r)) === JSON.stringify(b.map(({ key: _k, ...r }) => r));
@@ -68,12 +74,15 @@ export default function BranchesForm({ branches, tabletBranchId, businessAddress
     setRows(toRows(branches));
   }
   const changed = !sameRows(rows, saved);
-  const update = (i: number, change: Partial<Row>) => setRows((r) => r.map((row, j) => (j === i ? { ...row, ...change } : row)));
+  const update = (i: number, change: Partial<Row>) =>
+    setRows((r) => r.map((row, j) => (j === i ? { ...row, ...change } : row)));
 
   function saveList() {
     setListMessage(null);
     startTransition(async () => {
-      const result = await saveBranchesAction(rows.map(({ id, name, address, hidden }) => ({ id, name, address, hidden })));
+      const result = await saveBranchesAction(
+        rows.map(({ id, name, address, hidden }) => ({ id, name, address, hidden })),
+      );
       setListMessage(result.ok ? { ok: true, text: result.message } : { ok: false, text: result.error });
     });
   }
@@ -136,9 +145,9 @@ export default function BranchesForm({ branches, tabletBranchId, businessAddress
         <h3 className={styles.formGroup}>Branch list</h3>
         <p className={styles.cardHint}>
           Address (optional, up to {BRANCH_ADDRESS_LINES_MAX} lines): printed on that branch&apos;s receipts and claim
-          slips instead of the Business Details address ({businessAddressText}). Renaming a branch changes new
-          receipts only; older ones keep the name they were made under. Branches are never deleted; tick Hidden to take
-          one out of the list (a tablet set to it must pick again). Nothing changes until you press Save branches.
+          slips instead of the Business Details address ({businessAddressText}). Renaming a branch changes new receipts
+          only; older ones keep the name they were made under. Branches are never deleted; tick Hidden to take one out
+          of the list (a tablet set to it must pick again). Nothing changes until you press Save branches.
         </p>
 
         <ol className={styles.branchList}>
@@ -196,7 +205,9 @@ export default function BranchesForm({ branches, tabletBranchId, businessAddress
             type="button"
             className={styles.linkButton}
             disabled={pending || rows.length >= BRANCHES_MAX}
-            onClick={() => setRows((r) => [...r, { key: `new-${nextKey++}`, id: null, name: "", address: "", hidden: false }])}
+            onClick={() =>
+              setRows((r) => [...r, { key: `new-${nextKey++}`, id: null, name: "", address: "", hidden: false }])
+            }
           >
             + Add branch{rows.length >= BRANCHES_MAX ? ` (${BRANCHES_MAX} is the most)` : ""}
           </button>
@@ -213,7 +224,12 @@ export default function BranchesForm({ branches, tabletBranchId, businessAddress
 
       {history.length > 0 && (
         <>
-          <button type="button" className={styles.linkButton} aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
+          <button
+            type="button"
+            className={styles.linkButton}
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory((v) => !v)}
+          >
             History ({history.length})
           </button>
           {showHistory && (

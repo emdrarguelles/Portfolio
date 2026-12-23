@@ -16,7 +16,11 @@ import styles from "./receipt.module.css";
 
 export default function ClaimSlipView({ order, header }: { order: ParkedOrder; header: ReceiptHeader }) {
   return (
-    <article className={`${styles.slip} print-area`} data-slip="" aria-label={`Claim slip ${formatClaimNo(order.claimNo)}`}>
+    <article
+      className={`${styles.slip} print-area`}
+      data-slip=""
+      aria-label={`Claim slip ${formatClaimNo(order.claimNo)}`}
+    >
       {/* Prints on 58mm paper, the page as long as the slip */}
       <SlipPaper />
       <SlipTop header={header} branchId={order.branchId} branchName={order.branchName} />

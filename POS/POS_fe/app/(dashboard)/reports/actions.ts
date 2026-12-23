@@ -64,7 +64,9 @@ export async function importOtherExpensesAction(
   const who = await admin();
   if (!who.ok) return who;
   const r = await importOtherExpenses(fileName, branch, rows, who.by, new Date(), section);
-  return r.ok ? done(`Added ${r.upload.count} expense${r.upload.count === 1 ? "" : "s"} from ${r.upload.fileName}.`) : r;
+  return r.ok
+    ? done(`Added ${r.upload.count} expense${r.upload.count === 1 ? "" : "s"} from ${r.upload.fileName}.`)
+    : r;
 }
 
 export async function removeOtherImportAction(id: unknown, reason: unknown): Promise<OtherActionResult> {
@@ -72,11 +74,14 @@ export async function removeOtherImportAction(id: unknown, reason: unknown): Pro
   if (!who.ok) return who;
   const r = await removeOtherImport(id, reason, who.by);
   return r.ok
-    ? done(`Removed the upload ${r.upload.fileName}: ${r.removedCount ?? 0} expense${r.removedCount === 1 ? "" : "s"} no longer count.`)
+    ? done(
+        `Removed the upload ${r.upload.fileName}: ${r.removedCount ?? 0} expense${r.removedCount === 1 ? "" : "s"} no longer count.`,
+      )
     : r;
 }
 
-export type SheetActionResult = { ok: true; message: string } | { ok: false; error: string; rowErrors?: Record<string, string> };
+export type SheetActionResult =
+  { ok: true; message: string } | { ok: false; error: string; rowErrors?: Record<string, string> };
 
 /** Reports → Expenses: Save Changes (all or nothing) */
 export async function saveExpenseSheetAction(changes: unknown, order?: unknown): Promise<SheetActionResult> {
@@ -84,10 +89,13 @@ export async function saveExpenseSheetAction(changes: unknown, order?: unknown):
   if (!who.ok) return who;
   const r = await saveExpenseSheet(changes, who.by, new Date(), order);
   if (!r.ok) return r;
-  const parts =
-    [r.added && `${r.added} added`, r.changed && `${r.changed} changed`, r.reordered && `the order of ${r.reordered} section${r.reordered === 1 ? "" : "s"}`]
-      .filter(Boolean)
-      .join(", ");
+  const parts = [
+    r.added && `${r.added} added`,
+    r.changed && `${r.changed} changed`,
+    r.reordered && `the order of ${r.reordered} section${r.reordered === 1 ? "" : "s"}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return done(`Saved: ${parts}.`);
 }
 

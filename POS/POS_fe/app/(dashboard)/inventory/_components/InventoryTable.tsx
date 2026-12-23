@@ -79,9 +79,24 @@ export default function InventoryTable({ rows, showBranch, writeTo, manage, empt
         </>
       ),
     },
-    { key: "variant", label: "Variant", align: "left", width: 110, sortValue: (r) => r.variant.toLowerCase(), cell: (r) => r.variant || "–" },
+    {
+      key: "variant",
+      label: "Variant",
+      align: "left",
+      width: 110,
+      sortValue: (r) => r.variant.toLowerCase(),
+      cell: (r) => r.variant || "–",
+    },
     ...(showBranch
-      ? [{ key: "branch", label: "Branch", width: 160, sortValue: (r: InventoryRow) => r.branchName, cell: (r: InventoryRow) => r.branchName }]
+      ? [
+          {
+            key: "branch",
+            label: "Branch",
+            width: 160,
+            sortValue: (r: InventoryRow) => r.branchName,
+            cell: (r: InventoryRow) => r.branchName,
+          },
+        ]
       : []),
     {
       key: "stock",
@@ -234,11 +249,24 @@ function RestockForm({ row, branchId, onDone }: FormProps) {
     >
       <label className={styles.field}>
         <span className={styles.label}>Pieces received</span>
-        <input className={styles.input} inputMode="numeric" autoFocus={!isTouchScreen()} value={amount} disabled={pending} onChange={(e) => setAmount(e.target.value)} />
+        <input
+          className={styles.input}
+          inputMode="numeric"
+          autoFocus={!isTouchScreen()}
+          value={amount}
+          disabled={pending}
+          onChange={(e) => setAmount(e.target.value)}
+        />
       </label>
       <label className={styles.field}>
         <span className={styles.label}>Paid (₱, optional)</span>
-        <input className={styles.input} inputMode="decimal" value={paid} disabled={pending} onChange={(e) => setPaid(e.target.value)} />
+        <input
+          className={styles.input}
+          inputMode="decimal"
+          value={paid}
+          disabled={pending}
+          onChange={(e) => setPaid(e.target.value)}
+        />
       </label>
       <button type="submit" className={styles.buttonPrimary} disabled={pending}>
         {pending ? "Saving…" : `Add to ${row.label}`}
@@ -261,7 +289,14 @@ function UseForm({ row, branchId, onDone }: FormProps) {
     >
       <label className={styles.field}>
         <span className={styles.label}>Pieces used or wasted</span>
-        <input className={styles.input} inputMode="numeric" autoFocus={!isTouchScreen()} value={amount} disabled={pending} onChange={(e) => setAmount(e.target.value)} />
+        <input
+          className={styles.input}
+          inputMode="numeric"
+          autoFocus={!isTouchScreen()}
+          value={amount}
+          disabled={pending}
+          onChange={(e) => setAmount(e.target.value)}
+        />
       </label>
       <label className={`${styles.field} ${styles.fieldWide}`}>
         <span className={styles.label}>Reason</span>
@@ -295,7 +330,14 @@ function CountForm({ row, branchId, onDone }: FormProps) {
     >
       <label className={styles.field}>
         <span className={styles.label}>Pieces on the shelf now</span>
-        <input className={styles.input} inputMode="numeric" autoFocus={!isTouchScreen()} value={counted} disabled={pending} onChange={(e) => setCounted(e.target.value)} />
+        <input
+          className={styles.input}
+          inputMode="numeric"
+          autoFocus={!isTouchScreen()}
+          value={counted}
+          disabled={pending}
+          onChange={(e) => setCounted(e.target.value)}
+        />
       </label>
       <label className={`${styles.field} ${styles.fieldWide}`}>
         <span className={styles.label}>Note (optional)</span>
@@ -327,7 +369,8 @@ function EditForm({ row, branchId, onDone }: FormProps) {
       onSubmit={(e) => {
         e.preventDefault();
         submit(async () => {
-          const changedDetails = name.trim() !== row.name || variant.trim() !== row.variant || Number(cost) !== row.cost;
+          const changedDetails =
+            name.trim() !== row.name || variant.trim() !== row.variant || Number(cost) !== row.cost;
           const changedLow = (lowAt === "" ? 0 : Number(lowAt)) !== row.lowAt;
           if (!changedDetails && !changedLow) return { ok: false, error: "Nothing was changed." };
           const messages: string[] = [];
@@ -347,19 +390,43 @@ function EditForm({ row, branchId, onDone }: FormProps) {
     >
       <label className={`${styles.field} ${styles.fieldWide}`}>
         <span className={styles.label}>Name</span>
-        <input className={styles.input} maxLength={PRODUCT_NAME_MAX} value={name} disabled={pending} onChange={(e) => setName(e.target.value)} />
+        <input
+          className={styles.input}
+          maxLength={PRODUCT_NAME_MAX}
+          value={name}
+          disabled={pending}
+          onChange={(e) => setName(e.target.value)}
+        />
       </label>
       <label className={styles.field}>
         <span className={styles.label}>Variant (optional)</span>
-        <input className={styles.input} maxLength={VARIANT_MAX} value={variant} disabled={pending} onChange={(e) => setVariant(e.target.value)} />
+        <input
+          className={styles.input}
+          maxLength={VARIANT_MAX}
+          value={variant}
+          disabled={pending}
+          onChange={(e) => setVariant(e.target.value)}
+        />
       </label>
       <label className={styles.field}>
         <span className={styles.label}>Cost per piece (₱)</span>
-        <input className={styles.input} inputMode="decimal" value={cost} disabled={pending} onChange={(e) => setCost(e.target.value)} />
+        <input
+          className={styles.input}
+          inputMode="decimal"
+          value={cost}
+          disabled={pending}
+          onChange={(e) => setCost(e.target.value)}
+        />
       </label>
       <label className={styles.field}>
         <span className={styles.label}>Low at, {row.branchName} (pieces; empty = no warning)</span>
-        <input className={styles.input} inputMode="numeric" value={lowAt} disabled={pending} onChange={(e) => setLowAt(e.target.value)} />
+        <input
+          className={styles.input}
+          inputMode="numeric"
+          value={lowAt}
+          disabled={pending}
+          onChange={(e) => setLowAt(e.target.value)}
+        />
       </label>
       <button type="submit" className={styles.buttonPrimary} disabled={pending}>
         {pending ? "Saving…" : "Save"}

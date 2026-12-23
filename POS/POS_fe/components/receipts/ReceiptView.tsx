@@ -91,7 +91,9 @@ export default function ReceiptView({ sale, header }: { sale: Sale; header: Rece
             {/* The method's name as saved on the sale (a rename since doesn't change it) */}
             <SlipRow label={`PAID BY ${saleMethodLabel(sale).toUpperCase()}`} value={slipMoney(sale.cashReceived)} />
             {sale.method === CASH_ID && <SlipRow label="CHANGE" value={slipMoney(sale.change)} />}
-            {sale.paymentRef && <SlipRow label={`${saleMethodLabel(sale).toUpperCase()} REF. NO.`} value={sale.paymentRef} />}
+            {sale.paymentRef && (
+              <SlipRow label={`${saleMethodLabel(sale).toUpperCase()} REF. NO.`} value={sale.paymentRef} />
+            )}
             {sale.cardLast4 && <SlipRow label="CARD ENDING" value={sale.cardLast4} />}
           </>
         )}

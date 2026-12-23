@@ -18,7 +18,16 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { closureHistory, loadCutoff, type CutoffPerson } from "@/lib/data/payroll";
-import { addDays, formatDateTime, formatDuration, formatLongDay, formatShortDateTime, formatShortDay, formatTime, getShopToday } from "@/lib/date";
+import {
+  addDays,
+  formatDateTime,
+  formatDuration,
+  formatLongDay,
+  formatShortDateTime,
+  formatShortDay,
+  formatTime,
+  getShopToday,
+} from "@/lib/date";
 import type { RawSearchParams } from "@/lib/date-range";
 import {
   ATTENDANCE_LABEL,
@@ -41,7 +50,15 @@ import { readCompany } from "@/lib/data/company";
 import { readDocuments } from "@/lib/data/documents";
 import { paidInFinalPay } from "@/lib/documents";
 import { NO_EXTRAS, payslipNumbers } from "@/lib/payslip";
-import { cutoffFor, describePattern, nextCutoff, pickCutoff, previousCutoff, ruleOn, START_AHEAD_DAYS } from "@/lib/cutoff-settings";
+import {
+  cutoffFor,
+  describePattern,
+  nextCutoff,
+  pickCutoff,
+  previousCutoff,
+  ruleOn,
+  START_AHEAD_DAYS,
+} from "@/lib/cutoff-settings";
 import { readCutoffSettings } from "@/lib/data/cutoff-settings";
 import EditCutoff from "./_components/EditCutoff";
 import { EDIT_PARAM, EDIT_VALUE } from "./_components/edit-param";
@@ -154,7 +171,12 @@ export default async function PayrollPage({ searchParams }: PageProps) {
           payDate: formatLongDay(closed?.payDate ?? cutoff.payDate),
           cutoffText,
           notMarked: p.summary.notMarked,
-          numbers: payslipNumbers(p.days, fields, extras[p.id] ?? NO_EXTRAS, closed ? (closed.perMonth ?? 2) : cutoff.perMonth),
+          numbers: payslipNumbers(
+            p.days,
+            fields,
+            extras[p.id] ?? NO_EXTRAS,
+            closed ? (closed.perMonth ?? 2) : cutoff.perMonth,
+          ),
         },
       ];
     }),
@@ -184,7 +206,11 @@ export default async function PayrollPage({ searchParams }: PageProps) {
       )}
 
       <nav className={styles.picker} aria-label="Pick a cut-off">
-        <Link className={styles.arrow} href={href(previousCutoff(cutoff, rules), chosen?.id)} aria-label="Earlier cut-off">
+        <Link
+          className={styles.arrow}
+          href={href(previousCutoff(cutoff, rules), chosen?.id)}
+          aria-label="Earlier cut-off"
+        >
           <ChevronLeft size={18} aria-hidden="true" />
         </Link>
         <span className={styles.pickerLabel}>
@@ -217,8 +243,8 @@ export default async function PayrollPage({ searchParams }: PageProps) {
       />
 
       <p className={styles.hint}>
-        Worked out from clock-ins, schedules and holidays. Overtime counts only once a Super Admin approves it in the day
-        table below; Absent and On Leave are marked there too. Each change saves at once.
+        Worked out from clock-ins, schedules and holidays. Overtime counts only once a Super Admin approves it in the
+        day table below; Absent and On Leave are marked there too. Each change saves at once.
       </p>
 
       {(notMarked > 0 || noSchedule > 0) && (
@@ -227,8 +253,8 @@ export default async function PayrollPage({ searchParams }: PageProps) {
             `${notMarked} past working ${notMarked === 1 ? "day has" : "days have"} no clock-in ("Not marked"): mark each one Absent or On Leave in that person's day table. `}
           {noSchedule > 0 && (
             <>
-              {noSchedule} past {noSchedule === 1 ? "day has" : "days have"} no schedule and no clock-in. Set them
-              under <Link href="/payroll/schedules">Schedules</Link>.
+              {noSchedule} past {noSchedule === 1 ? "day has" : "days have"} no schedule and no clock-in. Set them under{" "}
+              <Link href="/payroll/schedules">Schedules</Link>.
             </>
           )}
         </p>
@@ -255,8 +281,8 @@ export default async function PayrollPage({ searchParams }: PageProps) {
             {chosen.name}: {cutoffLabel(cutoff)}
           </h2>
           <p className={styles.hint}>
-            Late counts from the schedule start; up to {GRACE_MINUTES} minutes is not counted. Suggested OT is time past 9 hours
-            from first In to last Out, in whole hours, only when it is more than 1 hour.
+            Late counts from the schedule start; up to {GRACE_MINUTES} minutes is not counted. Suggested OT is time past
+            9 hours from first In to last Out, in whole hours, only when it is more than 1 hour.
           </p>
           <CutoffDaysTable
             staffId={chosen.id}

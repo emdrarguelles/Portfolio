@@ -19,7 +19,11 @@ export default function ExpenseForm({ branchId, note }: { branchId: number | nul
   const [pending, startTransition] = useTransition();
 
   if (branchId === null) {
-    return <p className={styles.formNote}>{note ?? "New expenses count on today. To add one, include today in the dates."}</p>;
+    return (
+      <p className={styles.formNote}>
+        {note ?? "New expenses count on today. To add one, include today in the dates."}
+      </p>
+    );
   }
 
   return (
@@ -76,7 +80,12 @@ export default function ExpenseForm({ branchId, note }: { branchId: number | nul
           (from the drawer)
         </label>
         <label>
-          <input type="radio" name="paidWith" checked={paidWith === "nonCash"} onChange={() => setPaidWith("nonCash")} />{" "}
+          <input
+            type="radio"
+            name="paidWith"
+            checked={paidWith === "nonCash"}
+            onChange={() => setPaidWith("nonCash")}
+          />{" "}
           Non-Cash (GCash, card, the owner…)
         </label>
       </fieldset>

@@ -297,7 +297,6 @@
    view under the card. Headings hidden (the last sort stays). 600px and
    wider unchanged. */
 
-
 /* ----- Your own order (onMove; Reports → Expenses, 2026-12-13) ----- */
 .dragHandle {
   display: inline-flex;
@@ -332,7 +331,9 @@
 
 /* Moved, not saved yet: a mark on the left of the row */
 .rowMoved .numberCell {
-  box-shadow: inset 4px 0 0 var(--brand-sky), 1px 0 0 var(--border);
+  box-shadow:
+    inset 4px 0 0 var(--brand-sky),
+    1px 0 0 var(--border);
 }
 
 .headingRow th {

@@ -37,7 +37,14 @@ type ReceiptSettingsFormProps = {
   history: string[];
 };
 
-export default function ReceiptSettingsForm({ settings, logo, businessName, tradingName, address, history }: ReceiptSettingsFormProps) {
+export default function ReceiptSettingsForm({
+  settings,
+  logo,
+  businessName,
+  tradingName,
+  address,
+  history,
+}: ReceiptSettingsFormProps) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [showHistory, setShowHistory] = useState(false);
@@ -73,9 +80,8 @@ export default function ReceiptSettingsForm({ settings, logo, businessName, trad
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>Receipts</h2>
       <p className={styles.sectionHint}>
-        What receipts and claim slips print above and below the sale (the names and address come from Business
-        Details). They always use what is saved now, also when an
-        older receipt is opened or printed again.
+        What receipts and claim slips print above and below the sale (the names and address come from Business Details).
+        They always use what is saved now, also when an older receipt is opened or printed again.
       </p>
 
       <div className={styles.receiptLayout}>
@@ -186,7 +192,12 @@ export default function ReceiptSettingsForm({ settings, logo, businessName, trad
 
       {history.length > 0 && (
         <>
-          <button type="button" className={styles.linkButton} aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
+          <button
+            type="button"
+            className={styles.linkButton}
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory((v) => !v)}
+          >
             History ({history.length})
           </button>
           {showHistory && (

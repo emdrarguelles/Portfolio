@@ -51,7 +51,9 @@ type ItemFormProps = {
 export default function ItemForm({ item, steps, pending, onSave, onCancel }: ItemFormProps) {
   const words = useShopWords();
   // A new item starts under the first shown step
-  const [draft, setDraft] = useState<ItemDraft>(() => toDraft(item, (steps.find((s) => !s.hidden) ?? steps[0]).id, words.unit));
+  const [draft, setDraft] = useState<ItemDraft>(() =>
+    toDraft(item, (steps.find((s) => !s.hidden) ?? steps[0]).id, words.unit),
+  );
 
   const setOption = (i: number, change: Partial<OptionDraft>) =>
     setDraft((d) => ({ ...d, options: d.options.map((o, j) => (j === i ? { ...o, ...change } : o)) }));
@@ -155,7 +157,12 @@ export default function ItemForm({ item, steps, pending, onSave, onCancel }: Ite
               </button>
             ) : (
               <label className={styles.checkLabel}>
-                <input type="checkbox" disabled={pending} checked={o.hidden} onChange={(e) => setOption(i, { hidden: e.target.checked })} />
+                <input
+                  type="checkbox"
+                  disabled={pending}
+                  checked={o.hidden}
+                  onChange={(e) => setOption(i, { hidden: e.target.checked })}
+                />
                 Hidden
               </label>
             )}
@@ -166,7 +173,10 @@ export default function ItemForm({ item, steps, pending, onSave, onCancel }: Ite
           className={styles.linkButton}
           disabled={pending || draft.options.length >= OPTIONS_MAX}
           onClick={() =>
-            setDraft((d) => ({ ...d, options: [...d.options, { id: null, label: "", price: "", unit: words.unit, hidden: false }] }))
+            setDraft((d) => ({
+              ...d,
+              options: [...d.options, { id: null, label: "", price: "", unit: words.unit, hidden: false }],
+            }))
           }
         >
           + Add an option

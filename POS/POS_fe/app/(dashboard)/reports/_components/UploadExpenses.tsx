@@ -59,7 +59,8 @@ export default function UploadExpenses({
   const pick = async (f: File | undefined) => {
     setError(null);
     if (!f) return;
-    if (!/\.csv$/i.test(f.name)) return setError("Pick a .csv file. In Excel or Google Sheets: Save As / Download → CSV.");
+    if (!/\.csv$/i.test(f.name))
+      return setError("Pick a .csv file. In Excel or Google Sheets: Save As / Download → CSV.");
     if (f.size > IMPORT_MAX_BYTES) return setError("That file is too big. Split it by month and upload each part.");
     const text = await f.text();
     setFile({ name: f.name, text });
@@ -166,7 +167,9 @@ export default function UploadExpenses({
                   />
                   <span className={styles.previewMain}>
                     <span className={styles.otherName}>{r.name || "(no name)"}</span>
-                    <span className={styles.otherAmount}>{r.status === "problem" ? r.rawAmount : formatPeso(r.amount)}</span>
+                    <span className={styles.otherAmount}>
+                      {r.status === "problem" ? r.rawAmount : formatPeso(r.amount)}
+                    </span>
                   </span>
                 </label>
                 <p className={styles.otherMeta}>
@@ -178,7 +181,12 @@ export default function UploadExpenses({
             ))}
           </ul>
           <div className={styles.formButtons}>
-            <button type="button" className={styles.buttonPrimary} disabled={pending || chosen.length === 0} onClick={save}>
+            <button
+              type="button"
+              className={styles.buttonPrimary}
+              disabled={pending || chosen.length === 0}
+              onClick={save}
+            >
               {pending
                 ? "Adding…"
                 : `Add ${chosen.length} expense${chosen.length === 1 ? "" : "s"} (${formatPeso(total)})`}

@@ -11,90 +11,70 @@ export const SEED_CATALOG: CatalogItem[] = [
     name: "Wash",
     step: 1,
     needsStaff: true,
-    options: [
-      { id: "per-load", label: "Per Load", price: 100, unit: "load" },
-    ],
+    options: [{ id: "per-load", label: "Per Load", price: 100, unit: "load" }],
   },
   {
     id: "dry",
     name: "Dry",
     step: 1,
     needsStaff: true,
-    options: [
-      { id: "per-load", label: "Per Load", price: 100, unit: "load" },
-    ],
+    options: [{ id: "per-load", label: "Per Load", price: 100, unit: "load" }],
   },
   {
     id: "press",
     name: "Press",
     step: 1,
     needsStaff: true,
-    options: [
-      { id: "per-kilo", label: "Per Kilo", price: 80, unit: "kilo" },
-    ],
+    options: [{ id: "per-kilo", label: "Per Kilo", price: 80, unit: "kilo" }],
   },
   {
     id: "xmas-voucher-wash-and-dry",
     name: "Xmas Voucher - Wash and Dry",
     step: 1,
     needsStaff: true,
-    options: [
-      { id: "per-load", label: "Per Load", price: 180, unit: "load" },
-    ],
+    options: [{ id: "per-load", label: "Per Load", price: 180, unit: "load" }],
   },
   {
     id: "napkins-wash-dry-press-fold",
     name: "Napkins - Wash Dry Press Fold",
     step: 1,
     needsStaff: true,
-    options: [
-      { id: "per-kilo", label: "Per Kilo", price: 100, unit: "kilo" },
-    ],
+    options: [{ id: "per-kilo", label: "Per Kilo", price: 100, unit: "kilo" }],
   },
   {
     id: "other-uniform-apron-bag-rack",
     name: "Other: Uniform Apron Bag Rack",
     step: 1,
     needsStaff: true,
-    options: [
-      { id: "per-kilo", label: "Per Kilo", price: 100, unit: "kilo" },
-    ],
+    options: [{ id: "per-kilo", label: "Per Kilo", price: 100, unit: "kilo" }],
   },
   {
     id: "table-cloth-wash-dry-press-fold",
     name: "Table Cloth - Wash Dry Press Fold",
     step: 1,
     needsStaff: true,
-    options: [
-      { id: "per-kilo", label: "Per Kilo", price: 120, unit: "kilo" },
-    ],
+    options: [{ id: "per-kilo", label: "Per Kilo", price: 120, unit: "kilo" }],
   },
   {
     id: "handwash-wash-dry-fold",
     name: "Handwash - Wash Dry Fold",
     step: 1,
     needsStaff: true,
-    options: [
-      { id: "per-kilo", label: "Per Kilo", price: 70, unit: "kilo" },
-    ],
+    options: [{ id: "per-kilo", label: "Per Kilo", price: 70, unit: "kilo" }],
   },
   {
     id: "drop-off",
     name: "Drop-Off",
     step: 2,
     needsStaff: true,
-    options: [
-      { id: "regular", label: "Regular", price: 50, unit: "each" },
-    ],
+    options: [{ id: "regular", label: "Regular", price: 50, unit: "each" }],
   },
   {
     id: "self-service",
     name: "Self-Service",
     step: 2,
     needsStaff: true,
-    options: [
-      { id: "regular", label: "Regular", price: 0, unit: "each" },
-    ],
+    options: [{ id: "regular", label: "Regular", price: 0, unit: "each" }],
   },
   {
     id: "laundry-detergent",
@@ -127,9 +107,7 @@ export const SEED_CATALOG: CatalogItem[] = [
     name: "Bleach",
     step: 3,
     needsStaff: false,
-    options: [
-      { id: "regular", label: "Regular", price: 20, unit: "each" },
-    ],
+    options: [{ id: "regular", label: "Regular", price: 20, unit: "each" }],
   },
   {
     id: "resident",
@@ -150,9 +128,7 @@ export const SEED_CATALOG: CatalogItem[] = [
     name: "Partner Building",
     step: 4,
     needsStaff: false,
-    options: [
-      { id: "partner-building-reception", label: "Partner Building Reception", price: 0, unit: "each" },
-    ],
+    options: [{ id: "partner-building-reception", label: "Partner Building Reception", price: 0, unit: "each" }],
   },
   {
     id: "walk-in",
@@ -170,8 +146,6 @@ export const SEED_CATALOG: CatalogItem[] = [
     name: "Credit Debit Card",
     step: 5,
     needsStaff: true,
-    options: [
-      { id: "per-load", label: "Per Load", price: 30, unit: "load" },
-    ],
+    options: [{ id: "per-load", label: "Per Load", price: 30, unit: "load" }],
   },
 ];

@@ -15,11 +15,7 @@ import { readBrand, readShopWords } from "@/lib/data/demo-shop";
 import { BACK_OFFICE_HOME } from "@/components/sidebar/nav-links";
 import styles from "./layout.module.css";
 
-export default async function RegisterLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function RegisterLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
   const brand = await readBrand();
   const { roleLabel } = await readShopWords();

@@ -45,11 +45,7 @@ export async function generateViewport(): Promise<Viewport> {
   };
 }
 
-export default async function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The demo's shop can change at any time: never keep a page made at build time
   if (isDemoEnv(process.env)) await connection();
   const { kind } = await readBrand();

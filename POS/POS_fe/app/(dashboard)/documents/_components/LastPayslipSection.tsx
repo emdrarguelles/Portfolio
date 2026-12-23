@@ -41,8 +41,7 @@ export default async function LastPayslipSection({ today, company }: LastPayslip
       const reopenedNote = reopened
         ? `The cut-off in this last payslip (${pickedLabel}) was reopened, so its pay isn't included. Close it again under Payroll → Cut-off to print.`
         : null;
-      const payslip: DocPayslipData | null =
-        doc &&
+      const payslip: DocPayslipData | null = doc &&
         numbers && {
           fullName: pay.fullName,
           position: pay.position,
@@ -89,10 +88,10 @@ export default async function LastPayslipSection({ today, company }: LastPayslip
       <h2 className={styles.title}>Last payslip</h2>
       <p className={styles.hint}>
         One last payslip per person, for someone leaving (it prints as their final pay). It can include their last
-        closed cut-off: that cut-off&apos;s pay is copied in exactly as it was closed, and its own payslip under Payroll →
-        Cut-off can then no longer be printed, so it isn&apos;t paid twice. Pick it only if that pay hasn&apos;t been given
-        yet. Add pro-rated 13th month lines (rate × months ÷ 12), unused Service Incentive Leave (SIL) days, paid at the
-        daily rate (monthly rate × 12 ÷ 313), and any amount to deduct.
+        closed cut-off: that cut-off&apos;s pay is copied in exactly as it was closed, and its own payslip under Payroll
+        → Cut-off can then no longer be printed, so it isn&apos;t paid twice. Pick it only if that pay hasn&apos;t been
+        given yet. Add pro-rated 13th month lines (rate × months ÷ 12), unused Service Incentive Leave (SIL) days, paid
+        at the daily rate (monthly rate × 12 ÷ 313), and any amount to deduct.
       </p>
       <FinalPayTable rows={rows} today={today} company={company} />
     </section>

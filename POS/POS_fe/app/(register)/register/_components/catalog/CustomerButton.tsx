@@ -58,7 +58,9 @@ export default function CustomerButton() {
   const walkIn = isWalkIn(customer);
   const label = customer.name || "Walk-in";
   const spoken = walkIn ? orderCustomerName(customer) : [customer.name, customer.location].filter(Boolean).join(", ");
-  const tip = [short(label), walkIn ? (customer.name ? "Walk-in" : "") : short(customer.location ?? "")].filter(Boolean).join("\n");
+  const tip = [short(label), walkIn ? (customer.name ? "Walk-in" : "") : short(customer.location ?? "")]
+    .filter(Boolean)
+    .join("\n");
   return (
     <div className={styles.customerChip}>
       <HoverTip tip={tip} className={styles.customerChipTip}>

@@ -47,7 +47,15 @@ export function CompanyHeader({ company }: { company: Company | null }) {
 }
 
 /** "Prepared and Authorized by" (the signatories) and the employee's acknowledgment; signed by hand */
-export function Signatures({ company, fullName, ackText }: { company: Company | null; fullName: string; ackText: string }) {
+export function Signatures({
+  company,
+  fullName,
+  ackText,
+}: {
+  company: Company | null;
+  fullName: string;
+  ackText: string;
+}) {
   return (
     <div className={styles.signs}>
       <p>Prepared and Authorized by:</p>

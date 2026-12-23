@@ -82,7 +82,11 @@ export function branchViewOptions(
 }
 
 /** The ids "all" adds up: every branch in the list plus any id found in the records */
-export function branchIdsFor(view: BranchView, branches: readonly Branch[], records: readonly { branchId?: number }[]): number[] {
+export function branchIdsFor(
+  view: BranchView,
+  branches: readonly Branch[],
+  records: readonly { branchId?: number }[],
+): number[] {
   if (view !== "all") return [view];
   const ids = new Set(branches.map((b) => b.id));
   for (const r of records) ids.add(r.branchId ?? OLDEST_BRANCH_ID);

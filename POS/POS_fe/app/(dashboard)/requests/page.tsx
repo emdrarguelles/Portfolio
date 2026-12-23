@@ -13,7 +13,16 @@ import { approverCheck, readRequests } from "@/lib/data/requests";
 import { listActiveStaff } from "@/lib/data/staff";
 import { formatPeso } from "@/lib/format";
 import { approversFor } from "@/lib/permissions";
-import { REQUEST_STATUS_LABEL, REQUEST_TABS, requestLabel, requestsFor, requestsTabHref, revertNote, revertProblem, targetDetail } from "@/lib/requests";
+import {
+  REQUEST_STATUS_LABEL,
+  REQUEST_TABS,
+  requestLabel,
+  requestsFor,
+  requestsTabHref,
+  revertNote,
+  revertProblem,
+  targetDetail,
+} from "@/lib/requests";
 import { slipDateTime } from "@/lib/slip";
 import RequestActions, { RevertButton } from "./_components/RequestActions";
 import styles from "./_components/requests.module.css";
@@ -29,7 +38,12 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
   const raw = await searchParams;
   const tab = REQUEST_TABS.find((t) => t.status === raw.tab)?.status ?? "waiting";
 
-  const [list, canApproveAt, staff, grants] = await Promise.all([readRequests(), approverCheck(me), listActiveStaff(), readGrants()]);
+  const [list, canApproveAt, staff, grants] = await Promise.all([
+    readRequests(),
+    approverCheck(me),
+    listActiveStaff(),
+    readGrants(),
+  ]);
   const mine = requestsFor(list, me.id, canApproveAt);
   const shown = mine.filter((r) => r.status === tab);
   const countOf = (status: string) => mine.filter((r) => r.status === status).length;
@@ -39,7 +53,8 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
       <PageTitle title="Requests" />
       <p className={styles.intro}>
         Changes staff asked for: a refund, cancelling a parked order, changing or deleting a Cash Drawer entry, or
-        changing, archiving or restoring a customer. An approver approves each one here with their PIN, or declines it. One approved by mistake can be reverted from Completed.
+        changing, archiving or restoring a customer. An approver approves each one here with their PIN, or declines it.
+        One approved by mistake can be reverted from Completed.
       </p>
 
       <nav className={styles.tabs} aria-label="Requests">
@@ -57,7 +72,11 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
 
       {shown.length === 0 ? (
         <p className={styles.empty}>
-          {tab === "waiting" ? "No pending requests." : tab === "done" ? "No completed requests yet." : "No declined requests."}
+          {tab === "waiting"
+            ? "No pending requests."
+            : tab === "done"
+              ? "No completed requests yet."
+              : "No declined requests."}
         </p>
       ) : (
         <ul className={styles.list}>
@@ -89,13 +108,19 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
                     Reverted by {r.reverted.by.name} · {slipDateTime(r.reverted.at)}: {r.reverted.reason}
                   </p>
                 )}
-                {r.status === "done" && !r.reverted && canApproveAt(r.branchId) && (
-                  revertProblem(r) === null ? (
-                    <RevertButton id={r.id} title={`${requestLabel(r.target)}: ${r.summary}`} note={revertNote(r.target)} managers={approvers} />
+                {r.status === "done" &&
+                  !r.reverted &&
+                  canApproveAt(r.branchId) &&
+                  (revertProblem(r) === null ? (
+                    <RevertButton
+                      id={r.id}
+                      title={`${requestLabel(r.target)}: ${r.summary}`}
+                      note={revertNote(r.target)}
+                      managers={approvers}
+                    />
                   ) : (
                     <p className={styles.meta}>{revertProblem(r)}</p>
-                  )
-                )}
+                  ))}
                 {r.status === "waiting" && canApproveAt(r.branchId) && (
                   <RequestActions id={r.id} title={`${requestLabel(r.target)}: ${r.summary}`} managers={approvers} />
                 )}

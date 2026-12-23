@@ -107,27 +107,27 @@ export default function SettingsNav({ demo = false }: { demo?: boolean }) {
         )}
       </nav>
       <nav className={styles.nav} aria-label="Settings sections">
-      {groups.map((group) => (
-        <div key={group.title}>
-          <p className={styles.group}>{group.title}</p>
-          <ul className={styles.links}>
-            {group.links.map((link) => {
-              const active = pathname === link.href;
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={active ? `${styles.link} ${styles.linkActive}` : styles.link}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+        {groups.map((group) => (
+          <div key={group.title}>
+            <p className={styles.group}>{group.title}</p>
+            <ul className={styles.links}>
+              {group.links.map((link) => {
+                const active = pathname === link.href;
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className={active ? `${styles.link} ${styles.linkActive}` : styles.link}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
     </>
   );

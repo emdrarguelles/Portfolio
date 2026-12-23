@@ -35,7 +35,11 @@ type PageProps = { searchParams: Promise<RawSearchParams> };
 
 function changeText(c: EntryChange): string {
   const show = (v: string | number) =>
-    c.field === "amount" ? formatPeso(Number(v)) : c.field === "paidWith" ? PAID_WITH_LABEL[v as "cash"] : `"${v || "(empty)"}"`;
+    c.field === "amount"
+      ? formatPeso(Number(v))
+      : c.field === "paidWith"
+        ? PAID_WITH_LABEL[v as "cash"]
+        : `"${v || "(empty)"}"`;
   return `${ENTRY_FIELD_LABEL[c.field]} from ${show(c.from)} to ${show(c.to)}`;
 }
 
@@ -49,7 +53,9 @@ function toRow(e: DrawerEntry): EntryRow {
     name: e.name,
     paidWith: e.paidWith,
     addedBy: e.addedBy.name,
-    deleted: e.deleted ? `Deleted ${formatDateTime(e.deleted.at)}, approved by ${e.deleted.by.name}. Reason: ${e.deleted.reason}` : null,
+    deleted: e.deleted
+      ? `Deleted ${formatDateTime(e.deleted.at)}, approved by ${e.deleted.by.name}. Reason: ${e.deleted.reason}`
+      : null,
     history: e.edits.map(
       (edit) =>
         `${formatDateTime(edit.at)}: changed ${edit.changes.map(changeText).join(", and ")}, approved by ${edit.by.name}. Reason: ${edit.reason}`,
@@ -95,9 +101,11 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
   let addTo: number | null = null;
   let addNote: string | null = null;
   if (tabletBranchId === null) addNote = "Pick this tablet's branch first (Settings → Branches).";
-  else if (me.role !== "admin" && branch !== tabletBranchId) addNote = "This tablet is another branch's. Add cash and expenses on a tablet of your branch.";
+  else if (me.role !== "admin" && branch !== tabletBranchId)
+    addNote = "This tablet is another branch's. Add cash and expenses on a tablet of your branch.";
   else if (branch === "all") addNote = "Pick one branch to add cash or expenses.";
-  else if (viewed?.hidden) addNote = `${viewed.name} is hidden. Show it again in Settings → Branches to add to its drawer.`;
+  else if (viewed?.hidden)
+    addNote = `${viewed.name} is hidden. Show it again in Settings → Branches to add to its drawer.`;
   else addTo = branch;
   // New entries always count on today, so the forms only make sense when today is shown
   const formsTo = from <= today && today <= to ? addTo : null;
@@ -108,7 +116,9 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
   // Plain-language notes under the big card (only when they apply)
   const notes: string[] = [
     ...(branch === "all"
-      ? ["All branches: every branch's drawer added up, each with its own Starting Cash. Look only; pick one branch to add or change anything."]
+      ? [
+          "All branches: every branch's drawer added up, each with its own Starting Cash. Look only; pick one branch to add or change anything.",
+        ]
       : []),
     ...startHistory.map(
       (s) =>
@@ -125,7 +135,9 @@ export default async function CashDrawerPage({ searchParams }: PageProps) {
       <PageTitle title="Cash Drawer" />
       {tabletBranchId === null && <NoBranchNotice isAdmin={me.role === "admin"} what="Adding cash and expenses" />}
       <div className={styles.toolbar}>
-        {picksBranch(me) && <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, tabletBranchId)} />}
+        {picksBranch(me) && (
+          <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, tabletBranchId)} />
+        )}
         <DateRangePicker from={from} to={to} max={today} />
       </div>
 

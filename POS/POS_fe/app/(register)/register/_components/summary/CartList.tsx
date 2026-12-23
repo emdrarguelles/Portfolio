@@ -7,11 +7,7 @@ import { useCart } from "../CartProvider";
 import CartLine from "./CartLine";
 import styles from "../register.module.css";
 
-export default function CartList({
-  onEditLine,
-}: {
-  onEditLine: (item: CatalogItem, line: CartLineType) => void;
-}) {
+export default function CartList({ onEditLine }: { onEditLine: (item: CatalogItem, line: CartLineType) => void }) {
   const { state, catalog } = useCart();
   // Editing a line opens the picker with only the shown options
   const shown = useMemo(() => visibleCatalog(catalog), [catalog]);
@@ -20,13 +16,7 @@ export default function CartList({
     <ul className={styles.cartList}>
       {state.lines.map((line) => {
         const item = findItem(shown, line.itemId);
-        return (
-          <CartLine
-            key={line.lineId}
-            line={line}
-            onEdit={item ? () => onEditLine(item, line) : undefined}
-          />
-        );
+        return <CartLine key={line.lineId} line={line} onEdit={item ? () => onEditLine(item, line) : undefined} />;
       })}
     </ul>
   );

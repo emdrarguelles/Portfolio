@@ -44,7 +44,16 @@ export async function GET(request: NextRequest) {
   const csv =
     type === "cash-added"
       ? toCsv([
-          ["Date and time", "Amount", "Remarks", "Added by", "Status", "Deleted", "Last change", ...(all ? ["Branch"] : [])],
+          [
+            "Date and time",
+            "Amount",
+            "Remarks",
+            "Added by",
+            "Status",
+            "Deleted",
+            "Last change",
+            ...(all ? ["Branch"] : []),
+          ],
           ...entries
             .filter((e) => e.kind === "cashAdded")
             .map((e) => [
@@ -59,7 +68,17 @@ export async function GET(request: NextRequest) {
             ]),
         ])
       : toCsv([
-          ["Date and time", "Expense", "Amount", "Paid with", "Added by", "Status", "Deleted", "Last change", ...(all ? ["Branch"] : [])],
+          [
+            "Date and time",
+            "Expense",
+            "Amount",
+            "Paid with",
+            "Added by",
+            "Status",
+            "Deleted",
+            "Last change",
+            ...(all ? ["Branch"] : []),
+          ],
           ...entries
             .filter((e) => e.kind === "expense" && (tab === "all" || e.paidWith === tab))
             .map((e) => [

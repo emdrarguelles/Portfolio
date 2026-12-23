@@ -66,17 +66,17 @@ export default async function RegisterPage() {
   return (
     <CartProvider catalog={catalog} steps={itemsFile.steps}>
       <ReceiptHeaderProvider header={receiptHeader}>
-      <RegisterShell
-        cashier={me}
-        switchStaff={staff.filter((s) => s.id !== me.id)}
-        lastReceiptNo={lastReceiptNo}
-        openParked={openParked}
-        tabletBranchId={tablet.id}
-        parkBranchOptions={picksBranch(me) ? branchViewOptions(await readBranches(), tablet.id) : null}
-        staffNames={staff.map((s) => s.name)}
-        payMethods={onMethods(methods)}
-        managers={approversFor(staff, grants, tablet.id).map(({ id, name }) => ({ id, name }))}
-      />
+        <RegisterShell
+          cashier={me}
+          switchStaff={staff.filter((s) => s.id !== me.id)}
+          lastReceiptNo={lastReceiptNo}
+          openParked={openParked}
+          tabletBranchId={tablet.id}
+          parkBranchOptions={picksBranch(me) ? branchViewOptions(await readBranches(), tablet.id) : null}
+          staffNames={staff.map((s) => s.name)}
+          payMethods={onMethods(methods)}
+          managers={approversFor(staff, grants, tablet.id).map(({ id, name }) => ({ id, name }))}
+        />
       </ReceiptHeaderProvider>
     </CartProvider>
   );

@@ -19,7 +19,12 @@ export function refundHistory(sale: {
   refund?: RefundStep;
   revertedRefunds?: readonly { refund: RefundStep; at: string; by: { name: string }; reason: string }[];
 }): RefundEvent[] {
-  const refunded = (r: RefundStep): RefundEvent => ({ kind: "refunded", at: r.at, by: r.approvedBy?.name ?? null, reason: r.reason });
+  const refunded = (r: RefundStep): RefundEvent => ({
+    kind: "refunded",
+    at: r.at,
+    by: r.approvedBy?.name ?? null,
+    reason: r.reason,
+  });
   const events = (sale.revertedRefunds ?? []).flatMap((x): RefundEvent[] => [
     refunded(x.refund),
     { kind: "reverted", at: x.at, by: x.by.name, reason: x.reason },
@@ -100,27 +105,29 @@ export function saleStaff(sale: Sale): string[] {
 export function filterSales(sales: Sale[], f: TransactionFilters): Sale[] {
   const item = f.item.toLowerCase();
   const notes = f.notes.toLowerCase();
-  return sales
-    .filter((sale) => !f.receipt || String(sale.receiptNo).includes(f.receipt))
-    // A split sale matches either of its methods
-    .filter((sale) => !f.method || salePayments(sale).some((p) => p.method === f.method))
-    .filter((sale) => !f.staff || saleStaff(sale).includes(f.staff))
-    .filter(
-      (sale) =>
-        !item ||
-        sale.lines.some(
-          (line) => line.name.toLowerCase().includes(item) || line.optionLabel.toLowerCase().includes(item),
-        ),
-    )
-    // Notes box: what was typed in Notes, the linked customer's name, or the walk-in's name
-    .filter(
-      (sale) =>
-        !notes ||
-        saleNotes(sale).toLowerCase().includes(notes) ||
-        (sale.customer?.name ?? "").toLowerCase().includes(notes) ||
-        (sale.walkInContact?.name ?? "").toLowerCase().includes(notes),
-    )
-    .sort((a, b) => b.receiptNo - a.receiptNo);
+  return (
+    sales
+      .filter((sale) => !f.receipt || String(sale.receiptNo).includes(f.receipt))
+      // A split sale matches either of its methods
+      .filter((sale) => !f.method || salePayments(sale).some((p) => p.method === f.method))
+      .filter((sale) => !f.staff || saleStaff(sale).includes(f.staff))
+      .filter(
+        (sale) =>
+          !item ||
+          sale.lines.some(
+            (line) => line.name.toLowerCase().includes(item) || line.optionLabel.toLowerCase().includes(item),
+          ),
+      )
+      // Notes box: what was typed in Notes, the linked customer's name, or the walk-in's name
+      .filter(
+        (sale) =>
+          !notes ||
+          saleNotes(sale).toLowerCase().includes(notes) ||
+          (sale.customer?.name ?? "").toLowerCase().includes(notes) ||
+          (sale.walkInContact?.name ?? "").toLowerCase().includes(notes),
+      )
+      .sort((a, b) => b.receiptNo - a.receiptNo)
+  );
 }
 
 export type Page<T> = {
@@ -234,16 +241,35 @@ const timeFormatter = new Intl.DateTimeFormat("en-US", {
 /** "Cash 40.00; GCash 400.00 (ref 1012…)" for the CSV: every part with its detail (names as saved on the sale) */
 function paymentPartsText(sale: Sale): string {
   return salePayments(sale)
-    .map((p) => `${p.name} ${p.amount.toFixed(2)}${p.paymentRef ? ` (ref ${p.paymentRef})` : ""}${p.cardLast4 ? ` (card ending ${p.cardLast4})` : ""}`)
+    .map(
+      (p) =>
+        `${p.name} ${p.amount.toFixed(2)}${p.paymentRef ? ` (ref ${p.paymentRef})` : ""}${p.cardLast4 ? ` (card ending ${p.cardLast4})` : ""}`,
+    )
     .join("; ");
 }
 
 /** Details tab: one row per sale. `withBranch` (All branches): a Branch column at the end. */
 export function salesToCsv(sales: Sale[], withBranch = false): string {
   return toCsv([
-    ["Receipt No", "Date", "Time", "Lines", "Subtotal", "Discount", "Total", "Method", "Payment Parts",
-      "Cash Received", "Change", "Cashier", "Staff", "Status", "Refund Reason", "Refund Approved By",
-      ...(withBranch ? ["Branch"] : [])],
+    [
+      "Receipt No",
+      "Date",
+      "Time",
+      "Lines",
+      "Subtotal",
+      "Discount",
+      "Total",
+      "Method",
+      "Payment Parts",
+      "Cash Received",
+      "Change",
+      "Cashier",
+      "Staff",
+      "Status",
+      "Refund Reason",
+      "Refund Approved By",
+      ...(withBranch ? ["Branch"] : []),
+    ],
     ...sales.map((s) => [
       s.receiptNo,
       getShopToday(new Date(s.createdAt)),
@@ -276,7 +302,13 @@ export function summaryToCsv(
   methods: readonly PayMethod[] = SEED_METHODS,
 ): string {
   const first = view === "hourly" ? "Hour" : view === "daily" ? "Day" : "Month";
-  const line = (r: SummaryRow): Cell[] => [r.label, r.count, r.discounts, r.net, ...methods.map((m) => methodAmount(r, m.id))];
+  const line = (r: SummaryRow): Cell[] => [
+    r.label,
+    r.count,
+    r.discounts,
+    r.net,
+    ...methods.map((m) => methodAmount(r, m.id)),
+  ];
   return toCsv([
     [first, "Sales", "Discounts", "Net Sales", ...methods.map((m) => m.name)],
     ...summary.rows.map(line),

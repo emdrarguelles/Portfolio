@@ -82,22 +82,53 @@ export const DEMO_SHOPS: Record<DemoShopType, DemoShop> = {
       header(COFFEE.orderType, "Order type", { onePerOrder: true }),
     ],
     catalog: [
-      item(COFFEE.drinks, "Americano", [["Hot 12oz", 100], ["Iced 16oz", 120]]),
-      item(COFFEE.drinks, "Latte", [["Hot 12oz", 120], ["Iced 16oz", 140]]),
+      item(COFFEE.drinks, "Americano", [
+        ["Hot 12oz", 100],
+        ["Iced 16oz", 120],
+      ]),
+      item(COFFEE.drinks, "Latte", [
+        ["Hot 12oz", 120],
+        ["Iced 16oz", 140],
+      ]),
       item(COFFEE.drinks, "Cappuccino", [["Hot 12oz", 125]]),
-      item(COFFEE.drinks, "Caramel Latte", [["Hot 12oz", 145], ["Iced 16oz", 165]]),
-      item(COFFEE.drinks, "Mocha", [["Hot 12oz", 145], ["Iced 16oz", 165]]),
-      item(COFFEE.drinks, "Matcha Latte", [["Hot 12oz", 150], ["Iced 16oz", 170]]),
+      item(COFFEE.drinks, "Caramel Latte", [
+        ["Hot 12oz", 145],
+        ["Iced 16oz", 165],
+      ]),
+      item(COFFEE.drinks, "Mocha", [
+        ["Hot 12oz", 145],
+        ["Iced 16oz", 165],
+      ]),
+      item(COFFEE.drinks, "Matcha Latte", [
+        ["Hot 12oz", 150],
+        ["Iced 16oz", 170],
+      ]),
       item(COFFEE.drinks, "Hot Chocolate", [["Hot 12oz", 130]]),
       item(COFFEE.drinks, "Bottled Water", [["500ml", 30]]),
-      item(COFFEE.food, "Croissant", [["Butter", 95], ["Chocolate", 115]]),
-      item(COFFEE.food, "Ensaymada", [["Classic", 75], ["Ube", 85]]),
-      item(COFFEE.food, "Cookie", [["Chocolate Chip", 60], ["Oatmeal", 60]]),
+      item(COFFEE.food, "Croissant", [
+        ["Butter", 95],
+        ["Chocolate", 115],
+      ]),
+      item(COFFEE.food, "Ensaymada", [
+        ["Classic", 75],
+        ["Ube", 85],
+      ]),
+      item(COFFEE.food, "Cookie", [
+        ["Chocolate Chip", 60],
+        ["Oatmeal", 60],
+      ]),
       item(COFFEE.food, "Cheesecake", [["Slice", 160]]),
       item(COFFEE.food, "Ham and Cheese Sandwich", [["Regular", 150]]),
       item(COFFEE.addOns, "Extra Shot", [["Espresso", 30]]),
-      item(COFFEE.addOns, "Milk Swap", [["Oat Milk", 40], ["Soy Milk", 35]]),
-      item(COFFEE.addOns, "Syrup", [["Vanilla", 20], ["Caramel", 20], ["Hazelnut", 20]]),
+      item(COFFEE.addOns, "Milk Swap", [
+        ["Oat Milk", 40],
+        ["Soy Milk", 35],
+      ]),
+      item(COFFEE.addOns, "Syrup", [
+        ["Vanilla", 20],
+        ["Caramel", 20],
+        ["Hazelnut", 20],
+      ]),
       item(COFFEE.addOns, "Whipped Cream", [["Regular", 25]]),
       item(COFFEE.orderType, "Dine-in", [["Regular", 0]]),
       item(COFFEE.orderType, "Take-out", [["Regular", 0]]),
@@ -110,10 +141,12 @@ export const DEMO_SHOPS: Record<DemoShopType, DemoShop> = {
       { name: "Croissant", variant: "Butter", cost: "45", stock: { 1: 24, 2: 5 }, lowAt: { 1: 8, 2: 8 } },
     ],
     links: [
-      ...["americano", "latte", "cappuccino", "caramel-latte", "mocha", "matcha-latte", "hot-chocolate"].flatMap((itemId) => [
-        { itemId, optionId: "hot-12oz", product: 0, pieces: 1 },
-        { itemId, optionId: "hot-12oz", product: 2, pieces: 1 },
-      ]),
+      ...["americano", "latte", "cappuccino", "caramel-latte", "mocha", "matcha-latte", "hot-chocolate"].flatMap(
+        (itemId) => [
+          { itemId, optionId: "hot-12oz", product: 0, pieces: 1 },
+          { itemId, optionId: "hot-12oz", product: 2, pieces: 1 },
+        ],
+      ),
       ...["americano", "latte", "caramel-latte", "mocha", "matcha-latte"].flatMap((itemId) => [
         { itemId, optionId: "iced-16oz", product: 1, pieces: 1 },
         { itemId, optionId: "iced-16oz", product: 2, pieces: 1 },
@@ -143,27 +176,60 @@ export const DEMO_SHOPS: Record<DemoShopType, DemoShop> = {
       header(FOOD.orderType, "Order type", { onePerOrder: true }),
     ],
     catalog: [
-      item(FOOD.mains, "Chicken Adobo", [["Solo", 180], ["Good for 3", 480]]),
-      item(FOOD.mains, "Pork Sinigang", [["Solo", 220], ["Good for 3", 580]]),
-      item(FOOD.mains, "Beef Kare-Kare", [["Solo", 280], ["Good for 3", 750]]),
+      item(FOOD.mains, "Chicken Adobo", [
+        ["Solo", 180],
+        ["Good for 3", 480],
+      ]),
+      item(FOOD.mains, "Pork Sinigang", [
+        ["Solo", 220],
+        ["Good for 3", 580],
+      ]),
+      item(FOOD.mains, "Beef Kare-Kare", [
+        ["Solo", 280],
+        ["Good for 3", 750],
+      ]),
       item(FOOD.mains, "Sizzling Sisig", [["Regular", 210]]),
       item(FOOD.mains, "Grilled Bangus", [["Whole", 260]]),
-      item(FOOD.mains, "Pancit Canton", [["Solo", 150], ["Good for 3", 390]]),
-      item(FOOD.sides, "Rice", [["Plain", 25], ["Garlic", 35]]),
-      item(FOOD.sides, "Lumpia", [["6 pieces", 95], ["12 pieces", 180]]),
+      item(FOOD.mains, "Pancit Canton", [
+        ["Solo", 150],
+        ["Good for 3", 390],
+      ]),
+      item(FOOD.sides, "Rice", [
+        ["Plain", 25],
+        ["Garlic", 35],
+      ]),
+      item(FOOD.sides, "Lumpia", [
+        ["6 pieces", 95],
+        ["12 pieces", 180],
+      ]),
       item(FOOD.sides, "Ensaladang Talong", [["Regular", 85]]),
       item(FOOD.sides, "Leche Flan", [["Slice", 70]]),
       item(FOOD.sides, "Halo-Halo", [["Regular", 120]]),
-      item(FOOD.drinks, "Iced Tea", [["Glass", 60], ["Pitcher", 160]]),
-      item(FOOD.drinks, "Calamansi Juice", [["Glass", 65], ["Pitcher", 175]]),
-      item(FOOD.drinks, "Canned Soda", [["Cola", 55], ["Lemon-Lime", 55]]),
+      item(FOOD.drinks, "Iced Tea", [
+        ["Glass", 60],
+        ["Pitcher", 160],
+      ]),
+      item(FOOD.drinks, "Calamansi Juice", [
+        ["Glass", 65],
+        ["Pitcher", 175],
+      ]),
+      item(FOOD.drinks, "Canned Soda", [
+        ["Cola", 55],
+        ["Lemon-Lime", 55],
+      ]),
       item(FOOD.drinks, "Bottled Water", [["500ml", 30]]),
       item(FOOD.addOns, "Fried Egg", [["Regular", 25]]),
-      item(FOOD.addOns, "Extra Sauce", [["Soy and Calamansi", 10], ["Spiced Vinegar", 10]]),
+      item(FOOD.addOns, "Extra Sauce", [
+        ["Soy and Calamansi", 10],
+        ["Spiced Vinegar", 10],
+      ]),
       item(FOOD.addOns, "Take-out Box", [["Regular", 10]]),
       item(FOOD.orderType, "Dine-in", [["Regular", 0]]),
       item(FOOD.orderType, "Take-out", [["Regular", 0]]),
-      item(FOOD.orderType, "Delivery", [["Up to 3 km", 50], ["Over 3 km", 90]]),
+      item(FOOD.orderType, "Delivery", [
+        ["Up to 3 km", 50],
+        ["Over 3 km", 90],
+      ]),
     ],
     products: [
       { name: "Take-out box", variant: "Regular", cost: "6", stock: { 1: 150, 2: 120 }, lowAt: { 1: 40, 2: 40 } },

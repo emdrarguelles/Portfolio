@@ -68,8 +68,8 @@ export default function EditTotalsDialog({ customer, onDone, onClose }: EditTota
           {customer.name}: orders and amount spent
         </h2>
         <p className={styles.meta}>
-          Enter what this customer ordered <strong>before this POS</strong> (e.g. from the old system). It&apos;s added to
-          the sales made here, which keep counting by themselves.
+          Enter what this customer ordered <strong>before this POS</strong> (e.g. from the old system). It&apos;s added
+          to the sales made here, which keep counting by themselves.
         </p>
 
         <div className={styles.totalsGrid}>

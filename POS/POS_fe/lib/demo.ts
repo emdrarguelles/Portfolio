@@ -19,9 +19,15 @@ export const DEMO_BANNER = "Demo: made-up data, nothing here is real.";
  * The demo PIN (DEMO_PIN on Railway, never in the repo): every demo staff
  * member signs in with it. null + why when it is missing or not a valid PIN.
  */
-export function demoPin(env: Record<string, string | undefined>): { ok: true; pin: string } | { ok: false; error: string } {
+export function demoPin(
+  env: Record<string, string | undefined>,
+): { ok: true; pin: string } | { ok: false; error: string } {
   const pin = (env.DEMO_PIN ?? "").trim();
-  if (!pin) return { ok: false, error: "DEMO_PIN is not set. Add it on Railway (4 digits, not starting with 0), then redeploy." };
+  if (!pin)
+    return {
+      ok: false,
+      error: "DEMO_PIN is not set. Add it on Railway (4 digits, not starting with 0), then redeploy.",
+    };
   const problem = pinProblem(pin);
   return problem ? { ok: false, error: `DEMO_PIN: ${problem}` } : { ok: true, pin };
 }
@@ -52,7 +58,12 @@ export const DEMO_BUSINESS = {
 };
 
 /** First one = the first Super Admin. homeBranchId: Supervisors and Attendants only. */
-export const DEMO_STAFF: { name: string; username: string; role: "admin" | "supervisor" | "attendant"; homeBranchId: number | null }[] = [
+export const DEMO_STAFF: {
+  name: string;
+  username: string;
+  role: "admin" | "supervisor" | "attendant";
+  homeBranchId: number | null;
+}[] = [
   { name: "Alex Admin", username: "alex", role: "admin", homeBranchId: null },
   { name: "Bea Admin", username: "bea", role: "admin", homeBranchId: null },
   { name: "Carlo Supervisor", username: "carlo", role: "supervisor", homeBranchId: 1 },
@@ -61,7 +72,13 @@ export const DEMO_STAFF: { name: string; username: string; role: "admin" | "supe
 ];
 
 /** Products (SKUs INV-0001… in this order), stock on the shelf and Low at, per branch id */
-export const DEMO_PRODUCTS: { name: string; variant: string; cost: string; stock: Record<number, number>; lowAt: Record<number, number> }[] = [
+export const DEMO_PRODUCTS: {
+  name: string;
+  variant: string;
+  cost: string;
+  stock: Record<number, number>;
+  lowAt: Record<number, number>;
+}[] = [
   { name: "Ariel", variant: "58ml", cost: "12", stock: { 1: 40, 2: 6 }, lowAt: { 1: 10, 2: 10 } },
   { name: "Tide", variant: "60ml", cost: "11", stock: { 1: 30, 2: 25 }, lowAt: { 1: 10, 2: 10 } },
   { name: "Downy", variant: "20ml", cost: "8", stock: { 1: 50, 2: 35 }, lowAt: { 1: 15, 2: 15 } },

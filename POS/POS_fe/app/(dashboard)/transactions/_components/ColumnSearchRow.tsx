@@ -48,9 +48,12 @@ export default function ColumnSearchRow({
   // Phones: the boxes show after tapping Search (open from the start while searching)
   const [open, setOpen] = useState(Object.values(values).some((v) => v.trim() !== ""));
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   function update(key: keyof SearchValues, value: string) {
     const params = new URLSearchParams(searchParams.toString());

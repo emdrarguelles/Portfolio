@@ -100,7 +100,6 @@
   }
 }
 
-
 /* Very small phones (under 380px, e.g. 320px): a little tighter so ☰,
    logo, Register, the bell and the profile all fit on one line */
 @media screen and (max-width: 379px) {

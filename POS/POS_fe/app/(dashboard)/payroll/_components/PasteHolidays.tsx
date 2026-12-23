@@ -54,13 +54,17 @@ export default function PasteHolidays({ listed, defaultYear, pending, run }: Pas
       await worker.terminate();
       const table = ocrToHolidayTable(data.text);
       if (!table) {
-        setReadProblem("No holiday rows could be read from that picture. Use a clear screenshot of the table (Day, Date, Holiday Name, Type, Comments).");
+        setReadProblem(
+          "No holiday rows could be read from that picture. Use a clear screenshot of the table (Day, Date, Holiday Name, Type, Comments).",
+        );
       } else {
         setText(table);
         setChoices({});
       }
     } catch {
-      setReadProblem("The picture could not be read. Check the internet connection the first time (the reader downloads its data), then try again.");
+      setReadProblem(
+        "The picture could not be read. Check the internet connection the first time (the reader downloads its data), then try again.",
+      );
     } finally {
       setReading(null);
     }
@@ -177,7 +181,8 @@ export default function PasteHolidays({ listed, defaultYear, pending, run }: Pas
                 {rows.map((r) => {
                   const isListed = listedSet.has(r.date);
                   const c = choiceOf(r);
-                  const set = (changes: Partial<Choice>) => setChoices((prev) => ({ ...prev, [r.date]: { ...c, ...changes } }));
+                  const set = (changes: Partial<Choice>) =>
+                    setChoices((prev) => ({ ...prev, [r.date]: { ...c, ...changes } }));
                   return (
                     <tr key={r.date} className={isListed || !c.tick ? styles.past : undefined}>
                       <td>
@@ -239,8 +244,8 @@ export default function PasteHolidays({ listed, defaultYear, pending, run }: Pas
             </button>
             {missingType > 0 && (
               <span className={styles.pickNote}>
-                Pick Regular or Special for {missingType} ticked row{missingType === 1 ? "" : "s"} (the page doesn&apos;t
-                say).
+                Pick Regular or Special for {missingType} ticked row{missingType === 1 ? "" : "s"} (the page
+                doesn&apos;t say).
               </span>
             )}
           </div>
