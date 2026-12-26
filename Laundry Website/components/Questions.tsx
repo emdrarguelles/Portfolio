@@ -20,6 +20,7 @@ export function Questions({ questions }: { questions: Question[] }) {
                     <h3>{item.question}</h3>
                   </summary>
                   <p>{item.answer}</p>
+                  {item.tip && <p className={styles.tip}>{item.tip}</p>}
                 </details>
               ))}
             </div>

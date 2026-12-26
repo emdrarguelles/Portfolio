@@ -1,7 +1,8 @@
 import { business } from "./business";
 import { addOnsPrice, findService, fullServicePrice, peso, type Catalog } from "./catalog";
 
-export type Question = { question: string; answer: string };
+/** `tip` is shown in bold under the answer */
+export type Question = { question: string; answer: string; tip?: string };
 
 /** Answers take their numbers from the price list, so they can never disagree with it. */
 export function getQuestions(catalog: Catalog): Question[] {
@@ -17,7 +18,8 @@ export function getQuestions(catalog: Catalog): Question[] {
   return [
     {
       question: "How much does laundry cost?",
-      answer: `Washing is ${peso(wash.price)} per load and drying is ${peso(dry.price)} per load. Pressing is ${peso(press.price)} per kilo. If you need add-ons, ${addOns}.`,
+      answer: `Washing is ${peso(wash.price)} per load and drying is ${peso(dry.price)} per load, up to ${maxKilosPerLoad} kg each. Pressing is ${peso(press.price)} per kilo. If you need add-ons, ${addOns}.`,
+      tip: `Get the most from every load: bring as close to ${maxKilosPerLoad} kg as you can. The price stays the same.`,
     },
     {
       question: "How many kilos fit in one load?",
