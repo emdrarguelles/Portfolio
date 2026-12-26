@@ -51,14 +51,50 @@
   gap: 0.75rem;
 }
 
-.facts {
+/* The shop's reviews: the one gold thing on the page */
+.reviews {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 1.4rem;
+  border: 2px solid #ffc93c;
+  border-radius: var(--radius);
+  color: var(--white);
+  background: var(--navy);
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform 0.15s;
 }
 
-.facts dt {
+.reviews:hover {
+  transform: translateY(-2px);
+}
+
+.stars {
+  color: #ffc93c;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif;
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: 0.05em;
+}
+
+.reviews strong,
+.read {
+  display: block;
+}
+
+.reviews strong {
   font-weight: 700;
+}
+
+.read {
+  font-size: 0.9375em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.open strong {
+  margin-right: 0.4rem;
 }
 
 @media (min-width: 48rem) {
@@ -148,9 +184,12 @@
     gap: 0.6rem;
   }
 
-  .facts {
-    justify-content: space-between;
-    gap: 0.75rem 1rem;
+  .reviews {
+    justify-content: center;
+    padding-inline: 0.8rem;
+  }
+
+  .open {
     font-size: 0.9375rem;
   }
 }

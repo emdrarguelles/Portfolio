@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { WashDrum } from "./WashDrum";
 import { business } from "@/lib/business";
 import styles from "./About.module.css";
 
@@ -9,7 +10,17 @@ export function About() {
     <section id="about" className={styles.about}>
       <div className={styles.controls}>
         <span className={styles.drawer} aria-hidden="true" />
-        <span className={styles.dial} aria-hidden="true" />
+        {/* A checkbox, so the browser remembers whether it is on and no script is needed. The styles do the rest. */}
+        <label className={styles.power}>
+          <input type="checkbox" role="switch" className="screenReaderOnly" aria-label="Spin the washing machine" />
+          <span className={styles.dial} aria-hidden="true" />
+          <span className={styles.spin} aria-hidden="true">
+            Spin
+          </span>
+          <span className={styles.stop} aria-hidden="true">
+            Stop
+          </span>
+        </label>
         <div className={styles.display}>
           <h3>Operating hours</h3>
           <p>
@@ -26,6 +37,7 @@ export function About() {
             height={1081}
             sizes="(min-width: 48rem) 80vw, 160vw" // wider than its box: the door crops a wide photo to a circle
           />
+          <WashDrum className={styles.wash} />
         </div>
       </div>
       <div className={styles.story}>

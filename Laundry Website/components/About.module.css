@@ -26,6 +26,40 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
 }
 
+.power {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.power:has(:focus-visible) {
+  border-radius: 0.35rem;
+  outline: 3px solid var(--white);
+  outline-offset: 4px;
+}
+
+/* One word at a time, both as wide as the longer one, so nothing beside them moves */
+.spin,
+.stop {
+  width: 2.5rem;
+}
+
+.stop,
+.power:has(:checked) .spin {
+  display: none;
+}
+
+.power:has(:checked) .stop {
+  display: block;
+}
+
 .dial {
   position: relative;
   flex: none;
@@ -34,6 +68,15 @@
   border-radius: 50%;
   background: conic-gradient(#d9dbdf, #8d9097, #d9dbdf, #8d9097, #d9dbdf);
   box-shadow: 0 0 0 3px #1f1e22;
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.power:hover .dial {
+  transform: rotate(20deg);
+}
+
+.power:has(:checked) .dial {
+  transform: rotate(135deg);
 }
 
 .dial::after {
@@ -77,10 +120,12 @@
 }
 
 .door {
+  --ring: 4.5%;
+
   position: relative;
-  width: min(100cqw - 3.5rem, 100cqh - 2rem);
+  width: min(100cqw - 2.5rem, 100cqh - 1.3rem);
   aspect-ratio: 1;
-  padding: 4.5%;
+  padding: var(--ring);
   border-radius: 50%;
   background: conic-gradient(from 30deg, #f4f5f7, #a9acb3, #eceef1, #8d9097, #f4f5f7, #a9acb3, #f4f5f7);
   box-shadow:
@@ -97,12 +142,33 @@
   object-position: 61% 50%; /* the aisle: machines on one side, tables on the other */
 }
 
+/* Behind the same glass: the photo when the washer is off, the wash when it is on */
+.wash {
+  position: absolute;
+  inset: calc(var(--ring) + 0.45rem);
+  width: auto;
+  height: auto;
+  border-radius: 50%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+}
+
+.about:has(.power :checked) .wash {
+  --run: running;
+
+  opacity: 1;
+  visibility: visible;
+}
+
 /* The glass: a shine along its top left, darker towards the seal */
 .door::before {
   content: "";
   position: absolute;
   z-index: 1;
-  inset: calc(4.5% + 0.45rem);
+  inset: calc(var(--ring) + 0.45rem);
   border-radius: 50%;
   background: radial-gradient(circle at 78% 82%, transparent 66%, rgb(255 255 255 / 45%) 67% 74%, transparent 75%);
   box-shadow: inset 0 0 1.5rem rgb(0 0 0 / 55%);
@@ -158,7 +224,19 @@
    says nearly the same */
 @media (max-width: 47.99rem) {
   .story {
-    padding-bottom: 3.6rem;
+    gap: 0.45rem;
+    padding-top: 0;
+    padding-bottom: 3.5rem;
+  }
+
+  /* Up into the empty corner beside the round door, which leaves more height for the door */
+  .story h2 {
+    z-index: 1;
+    margin-top: -1.3rem;
+  }
+
+  .door {
+    --ring: 3.5%;
   }
 
   .extra {

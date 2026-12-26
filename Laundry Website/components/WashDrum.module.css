@@ -1,0 +1,48 @@
+/* Everything stands still until the door's own styles set --run to "running" */
+.drum {
+  display: block;
+}
+
+.lines {
+  fill: none;
+  stroke: rgb(255 255 255 / 50%);
+  stroke-linecap: round;
+  stroke-width: 3;
+  transform-origin: 100px 100px;
+  animation: spin 9s linear infinite;
+  animation-play-state: var(--run, paused);
+}
+
+.suds {
+  animation: bob 4s ease-in-out infinite alternate;
+  animation-play-state: var(--run, paused);
+}
+
+.bubble {
+  animation: rise 9s linear infinite;
+  animation-play-state: var(--run, paused);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(-100px);
+    opacity: 0;
+  }
+}
