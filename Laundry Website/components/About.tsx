@@ -3,7 +3,7 @@ import { business } from "@/lib/business";
 import styles from "./About.module.css";
 
 // The brochure's About Us panel: the shop photo, the story and the hours, with its curve along the foot.
-// The story is new: the butler idea from the company profile, the last lines from the shop's own posts.
+// The words are Ed's: the butler idea from the company profile, the last lines from the shop's own posts.
 export function About() {
   return (
     <section id="about" className={styles.about}>
@@ -20,13 +20,13 @@ export function About() {
           <h2>About us</h2>
           <p className={styles.lead}>Everyone deserves a butler.</p>
           <p>
-            That was the idea when we opened in March 2025, on the ground floor of Galleria Residences Cebu. Ours takes
-            care of the laundry, for the neighbors upstairs, anyone running errands at Robinsons Galleria, and travelers
-            with a suitcase full of worn clothes.
+            That was the idea when we opened in March 2025, and it still is. Leave your laundry with us and we’ll handle
+            the rest. Hotel guests, Galleria residents, anyone running errands at Robinsons Galleria, even travelers
+            with a suitcase full of clothes: we’ve got you.
           </p>
           <p>
-            Take a seat while your load spins, or hand us the bag and get your day back. And when even the easy things
-            feel hard, that’s okay. We’re here to help.
+            Hand us your bag and get your day back, or take a seat while your load spins. And on the days when even the
+            small things feel like too much, we’re here to help.
           </p>
         </div>
         <div className={styles.hours}>

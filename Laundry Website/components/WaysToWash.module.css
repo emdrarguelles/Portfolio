@@ -105,7 +105,7 @@
   }
 }
 
-/* Phones: a stop of its own after the board (GentleScroll.tsx looks for this too). No buttons: Call is in the header,
+/* Phones: a screen of its own after the board (the snap line marks it as a stop for the wheel, in GentleScroll.tsx). No buttons: Call is in the header,
    and directions are in the contact section. */
 @media (max-width: 47.99rem) {
   .ways {
