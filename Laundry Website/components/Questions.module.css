@@ -119,3 +119,20 @@
     border-bottom: 1px solid #c8d5e5;
   }
 }
+
+/* Phones: all the questions on one screen, with the corner free for the back-to-top arrow */
+@media (max-width: 47.99rem) {
+  .section {
+    align-content: start;
+    padding-block: 1.25rem 3.75rem;
+  }
+
+  .layout {
+    gap: 0.8rem;
+  }
+
+  .item summary {
+    min-height: clamp(36px, 5.8svh, 44px);
+    padding-block: 0.3rem;
+  }
+}

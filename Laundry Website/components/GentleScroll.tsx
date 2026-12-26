@@ -28,28 +28,39 @@ function ease(t: number) {
 
 const lessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const headerSpace = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+/** What scrolls: on phones the box under the header, everywhere else the page itself (see globals.css) */
+function getScroller() {
+  const box = document.querySelector<HTMLElement>(".scroller");
+  return box && getComputedStyle(box).overflowY === "auto" ? box : document.documentElement;
+}
 
-const lastScroll = () => document.documentElement.scrollHeight - innerHeight;
+/** Where a section starts on the screen: under the header */
+function getTopEdge(scroller: Element) {
+  if (scroller !== document.documentElement) return scroller.getBoundingClientRect().top;
+  return parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
+}
 
-/** The sections, plus any part of one that its styles make a stop of its own (on phones, the notes after the menu) */
+const lastScroll = (scroller: Element) => scroller.scrollHeight - scroller.clientHeight;
+
+/** The sections. On phones the prices are two screens: the menu board, then the notes. */
 function getScreens() {
   return [...document.querySelectorAll("main > section, main > section > * > *")].filter(
-    (part) => part.matches("main > section") || getComputedStyle(part).scrollSnapAlign === "start",
+    (part) => getComputedStyle(part).scrollSnapAlign === "start",
   );
 }
 
 /** Where the wheel stops: the top of each screen, and further down any that is taller than the visitor's, so nothing
  *  is skipped. The end of the page is last. */
-function getStops() {
-  const header = headerSpace();
-  const room = innerHeight - header;
+function getStops(scroller: Element) {
+  const edge = getTopEdge(scroller);
+  const room = innerHeight - edge;
+  const last = lastScroll(scroller);
   const stops: number[] = [];
 
   getScreens().forEach((screen, i, screens) => {
     const { top, bottom } = screen.getBoundingClientRect();
     const end = screens[i + 1]?.getBoundingClientRect().top ?? bottom;
-    const start = scrollY + top - header;
+    const start = scroller.scrollTop + top - edge;
     const hidden = end - top - room;
 
     stops.push(start);
@@ -57,7 +68,7 @@ function getStops() {
     if (hidden > EMPTY_EDGE) stops.push(start + hidden);
   });
 
-  return [...stops.filter((stop) => stop < lastScroll() - SAME_PLACE), lastScroll()];
+  return [...stops.filter((stop) => stop < last - SAME_PLACE), last];
 }
 
 // Two things move the page gently here:
@@ -65,10 +76,11 @@ function getStops() {
 //    smooth scroll has a fixed speed that feels rushed on long jumps.
 // 2. One turn of the wheel (or one swipe on the trackpad) goes to the next section. CSS scroll snapping was tried
 //    first: it bounced back to the same section unless the wheel was turned hard. Fingers don't have that problem, so
-//    tablets use the snapping in globals.css. Phones scroll freely.
+//    touch uses the snapping in globals.css.
 // Keyboard, scroll bar, and people who asked for less motion keep the browser's behavior.
 export function GentleScroll() {
   useEffect(() => {
+    let scroller: HTMLElement = document.documentElement;
     let frame = 0;
     let gliding = false;
     let ready = true;
@@ -77,23 +89,24 @@ export function GentleScroll() {
 
     function stop() {
       cancelAnimationFrame(frame);
-      document.documentElement.style.scrollSnapType = "";
+      scroller.style.scrollSnapType = "";
       gliding = false;
       ready = true;
     }
 
     function glide(to: number, duration: number) {
       stop();
-      document.documentElement.style.scrollSnapType = "none"; // it would fight the glide
+      scroller = getScroller();
+      scroller.style.scrollSnapType = "none"; // it would fight the glide
       gliding = true;
       ready = false;
       destination = to;
-      const from = scrollY;
+      const from = scroller.scrollTop;
       const start = performance.now();
 
       const step = (now: number) => {
         const t = Math.min(1, Math.max(0, (now - start) / duration));
-        scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" });
+        scroller.scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" });
         ready = t >= READY_AT;
         if (t < 1) frame = requestAnimationFrame(step);
         else stop();
@@ -113,9 +126,10 @@ export function GentleScroll() {
       event.preventDefault();
       if (location.hash !== link.hash) history.pushState(null, "", link.hash);
 
-      const wanted = target ? scrollY + target.getBoundingClientRect().top - headerSpace() : 0;
-      const to = Math.max(0, Math.min(wanted, lastScroll()));
-      glide(to, to === 0 ? TOP_MS : Math.min(LONGEST_MS, SHORTEST_MS + Math.abs(to - scrollY) * 0.12));
+      const box = getScroller();
+      const wanted = target ? box.scrollTop + target.getBoundingClientRect().top - getTopEdge(box) : 0;
+      const to = Math.max(0, Math.min(wanted, lastScroll(box)));
+      glide(to, to === 0 ? TOP_MS : Math.min(LONGEST_MS, SHORTEST_MS + Math.abs(to - box.scrollTop) * 0.12));
     }
 
     function onWheel(event: WheelEvent) {
@@ -137,8 +151,9 @@ export function GentleScroll() {
       lastWheel = event.timeStamp;
       if (!ready || event.deltaY === 0 || !(isNewScroll || isMouseNotch)) return;
 
-      const stops = getStops();
-      const from = gliding ? destination : scrollY;
+      const box = getScroller();
+      const stops = getStops(box);
+      const from = gliding ? destination : box.scrollTop;
       const next =
         event.deltaY > 0
           ? stops.find((place) => place > from + SAME_PLACE)

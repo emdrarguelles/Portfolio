@@ -9,7 +9,7 @@ import styles from "./Hero.module.css";
 
 // The brochure's cover: the logo on the sky-to-blue fade, with both services and their times along its foot.
 export function Hero({ catalog }: { catalog: Catalog }) {
-  const { googleReviews, hours, links } = business;
+  const { hours, links } = business;
 
   return (
     <section className={styles.hero}>
@@ -50,11 +50,10 @@ export function Hero({ catalog }: { catalog: Catalog }) {
               <dd>{hours.shown}</dd>
             </div>
             <div>
-              <dt>Rated {googleReviews.rating} on Google</dt>
+              <dt>Google reviews</dt>
               <dd>
-                <OutsideLink href={links.googleListing}>
-                  {googleReviews.count} reviews, {googleReviews.asOf}
-                </OutsideLink>
+                {/* No rating or count here: Google shows today's, and ours would go out of date */}
+                <OutsideLink href={links.googleListing}>See what customers say</OutsideLink>
               </dd>
             </div>
           </dl>

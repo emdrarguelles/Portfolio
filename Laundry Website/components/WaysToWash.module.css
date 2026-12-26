@@ -105,14 +105,12 @@
   }
 }
 
-/* Phones: a screen of its own after the board (the snap line marks it as a stop for the wheel, in GentleScroll.tsx). No buttons: Call is in the header,
-   and directions are in the contact section. */
+/* Phones: a screen of its own after the board. No buttons: Call is in the header, and directions are in the contact
+   section. */
 @media (max-width: 47.99rem) {
   .ways {
-    align-self: stretch;
     align-content: center;
     padding-block: 1rem 3rem; /* the wooden counter is at the foot */
-    scroll-snap-align: start;
   }
 
   .ways h2 {

@@ -180,7 +180,7 @@
 
   /* Smaller on a short phone, so all of them show */
   .machines {
-    width: min(100%, 54svh);
+    width: min(100% - 3rem, 54svh); /* the back-to-top arrow stands beside them */
   }
 }
 

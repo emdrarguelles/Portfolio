@@ -28,16 +28,21 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getStructuredData(catalog)).replace(/</g, "\\u003c") }}
       />
       <Header />
-      <main id="main">
-        <Hero catalog={catalog} />
-        <About />
-        <WhyUs catalog={catalog} />
-        <Services catalog={catalog} />
-        <Questions questions={getQuestions(catalog)} />
-        <Contact />
-      </main>
-      <Footer />
-      <BackToTop />
+      {/* On phones this box scrolls instead of the whole page (see globals.css) */}
+      <div className="scroller">
+        <div className="page">
+          <main id="main">
+            <Hero catalog={catalog} />
+            <About />
+            <WhyUs catalog={catalog} />
+            <Services catalog={catalog} />
+            <Questions questions={getQuestions(catalog)} />
+            <Contact />
+          </main>
+          <Footer />
+          <BackToTop />
+        </div>
+      </div>
       <GentleScroll />
       <MessageOptions />
     </>
