@@ -44,19 +44,20 @@ export function Hero({ catalog }: { catalog: Catalog }) {
               Message us
             </button>
           </div>
-          <dl className={styles.facts}>
-            <div>
-              <dt>Open every day</dt>
-              <dd>{hours.shown}</dd>
-            </div>
-            <div>
-              <dt>Google reviews</dt>
-              <dd>
-                {/* No rating or count here: Google shows today's, and ours would go out of date */}
-                <OutsideLink href={links.googleListing}>See what customers say</OutsideLink>
-              </dd>
-            </div>
-          </dl>
+          {/* 5.0 on Google in December 2026. No review count: it would go out of date. If the rating ever drops
+              below 5.0, take the stars and the number out. */}
+          <OutsideLink href={links.googleListing} className={styles.reviews}>
+            <span className={styles.stars} aria-hidden="true">
+              ★★★★★
+            </span>
+            <span>
+              <strong>Rated 5 stars on Google</strong>
+              <span className={styles.read}>Read our reviews</span>
+            </span>
+          </OutsideLink>
+          <p className={styles.open}>
+            <strong>Open every day</strong> {hours.shown}
+          </p>
         </div>
       </div>
       <ServicesBar catalog={catalog} />
