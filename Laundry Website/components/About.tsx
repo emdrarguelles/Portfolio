@@ -26,8 +26,8 @@ export function About() {
             <em>Just leave your laundry with us and we’ll handle the rest.</em>
           </p>
           <p>
-            From hotel guests and Galleria residents to anyone running errands at Robinsons Galleria, and even travelers
-            with a suitcase full of clothes, we’ve got you.
+            From hotel guests, Galleria residents, and anyone running errands at Robinsons Galleria, to travelers with a
+            suitcase full of clothes, we’ve got you.
           </p>
           <p>
             Hand us your laundry and get your day back, or take a seat while it spins. And on the days when even the
@@ -35,7 +35,7 @@ export function About() {
           </p>
         </div>
         <div className={styles.hours}>
-          <h3>Opening hours</h3>
+          <h3>Operating hours</h3>
           <p>
             {business.hours.days}
             <br />

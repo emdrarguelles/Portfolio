@@ -29,6 +29,7 @@
 .reasons p {
   max-width: 36ch;
   margin-top: 0.75rem;
+  text-wrap: pretty; /* no single word left on the last line */
 }
 
 @media (min-width: 48rem) {
@@ -45,7 +46,7 @@
   }
 
   .words {
-    padding-block: clamp(1.75rem, 8svh - 1.75rem, 3.5rem) 0.25rem;
+    padding-block: clamp(1.75rem, 8svh - 2.25rem, 3.5rem) 0.25rem;
   }
 
   .reasons {
@@ -129,7 +130,6 @@
   .reasons p {
     max-width: none;
     font-size: var(--reading);
-    text-wrap: pretty;
     line-height: 1.5;
   }
 }

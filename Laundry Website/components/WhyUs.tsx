@@ -15,18 +15,21 @@ export function WhyUs({ catalog }: { catalog: Catalog }) {
           <li>
             <h3>{fullServiceHours.usual}</h3>
             <p>
-              That’s our standard turnaround time. As long as you drop off before {cutOffs.sameDay}, it will be ready
-              the same day. On busier days, it takes {fullServiceHours.busy} or will be ready the next day.
+              That’s our standard turnaround time. As long as you drop it off before {cutOffs.sameDay}, it should be
+              ready the same day. On busier days, it takes {fullServiceHours.busy} or it will be ready by the next day.
             </p>
           </li>
           <li>
             <h3>No rush fee, ever</h3>
-            <p>Need them for a flight, an event or work? Tell us. A rush order never costs extra.</p>
+            <p>
+              Need your laundry for a flight, an event, or work? Please let us know and we’ll do our best to get it to
+              you sooner. A rush order never costs extra.
+            </p>
           </li>
           <li>
             <h3>Laundry for all</h3>
             <p>
-              Comforters, denim, towels and delicates cost the same as everyday clothes: one price per load, up to{" "}
+              Comforters, denim, towels, and delicates cost the same as everyday clothes: one price per load, up to{" "}
               {maxKilosPerLoad}&nbsp;kg.
             </p>
           </li>

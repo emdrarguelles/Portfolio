@@ -75,10 +75,9 @@ export function findService(catalog: Catalog, id: ServiceId): Service {
   return service;
 }
 
-/** Wash and dry for each load, plus the drop-off fee once. Add-ons are extra. */
-export function fullServicePrice(catalog: Catalog, loads: number): number {
-  const perLoad = findService(catalog, "wash").price + findService(catalog, "dry").price;
-  return loads * perLoad + findService(catalog, "drop-off").price;
+/** Wash and dry for one load. Full service adds the drop-off fee once; add-ons are extra. */
+export function loadPrice(catalog: Catalog): number {
+  return findService(catalog, "wash").price + findService(catalog, "dry").price;
 }
 
 /** One sachet of each add-on, what most customers take with a load. */

@@ -16,7 +16,7 @@ const outfit = localFont({
 
 const title = "Laundry Service in Cebu City | The Laundry Butler";
 const description =
-  "Drop off your laundry for wash, dry and fold, or use our self-service machines. At Galleria Residences, by Robinsons Galleria Cebu. Open daily, 8 AM to 8 PM.";
+  "Drop off your laundry for wash, dry, and fold, or use our self-service machines. At Galleria Residences, by Robinsons Galleria Cebu. Open daily, 8 AM to 8 PM.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

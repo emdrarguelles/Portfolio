@@ -1,7 +1,7 @@
 import { PhoneIcon, PinIcon } from "./Icons";
 import { OutsideLink } from "./OutsideLink";
 import { business, callLink } from "@/lib/business";
-import { addOnsPrice, findService, fullServicePrice, peso, type Catalog } from "@/lib/catalog";
+import { addOnsPrice, findService, loadPrice, peso, type Catalog } from "@/lib/catalog";
 import styles from "./WaysToWash.module.css";
 
 // Notes beside the menu board. They explain the choice every customer makes at the counter:
@@ -9,7 +9,9 @@ import styles from "./WaysToWash.module.css";
 export function WaysToWash({ catalog }: { catalog: Catalog }) {
   const { minutes, fullServiceHours, cutOffs } = catalog;
   const dropOff = findService(catalog, "drop-off");
-  const oneLoad = fullServicePrice(catalog, 1);
+  const selfService = loadPrice(catalog);
+  const fullService = selfService + dropOff.price;
+  const addOns = addOnsPrice(catalog);
 
   return (
     <div className={styles.ways}>
@@ -19,20 +21,24 @@ export function WaysToWash({ catalog }: { catalog: Catalog }) {
         <h3>Full service</h3>
         <p className={styles.price}>{peso(dropOff.price)} once, plus wash and dry</p>
         <p>
-          What most customers choose. We wash, dry and fold it for you in {fullServiceHours.usual}, with no rush fee.
+          What most customers choose. We wash, dry, and fold it for you in {fullServiceHours.usual}, with no rush fee.
         </p>
         <p>
-          One load is {peso(oneLoad)}, two loads are {peso(fullServicePrice(catalog, 2))}. Bring your own detergent and
-          fabcon, or add a sachet of each from us: one load is then {peso(oneLoad + addOnsPrice(catalog))}.
+          One load is <strong>{peso(fullService + addOns)}</strong> with our detergent and fabcon. You can always use
+          your own, and it’s {peso(fullService)}.
         </p>
       </div>
 
       <div className={styles.note}>
         <h3>Self-service</h3>
         <p className={styles.price}>No drop-off fee, just wash and dry</p>
+        <p>
+          One load is <strong>{peso(selfService + addOns)}</strong> with our detergent and fabcon, or{" "}
+          {peso(selfService)} with your own.
+        </p>
         <ol>
           <li>We weigh your clothes and show you the machines.</li>
-          <li>Add your own detergent and fabcon, or buy them here.</li>
+          <li>Add detergent and fabcon, ours or your own.</li>
           <li>
             Wash for {minutes.wash} minutes, then dry for {minutes.dry}.
           </li>
