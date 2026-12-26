@@ -6,6 +6,44 @@ A collection of personal projects that showcase my progression from foundational
 
 ## Projects
 
+### 🧺 The Laundry Butler Website (2026) — [Live Site](https://thelaundrybutlerinc.com)
+
+The public website of The Laundry Butler, the laundry shop I co-own in Cebu City. Customers can see prices, turnaround times, and answers to common questions, then call, message, or get directions in one tap.
+
+I led the design, wording, testing, and launch, including the domain, hosting, and Google Search Console setup. The code was written with AI assistance.
+
+**Key Features:**
+
+* Mobile-first layout where each section fits one phone screen
+* About section built as a washing machine, with a door that spins at the press of a button
+* Reasons to choose the shop on napkins that unfold when tapped, using only HTML and CSS
+* Prices kept in one file, so a change updates the whole site
+* Structured data, a sitemap, and a share image for search engines and social media
+
+**Stack:** Next.js · React · TypeScript · CSS Modules · Cloudflare Workers
+
+---
+
+### 🧾 Laundry POS (2026, in progress)
+
+A point-of-sale and back-office system designed around how our laundry shop really runs, from the counter to payroll. It has a demo mode with made-up data, which can also run as a cafe or a restaurant.
+
+I set the requirements and business rules, and test each part. The code is written with AI assistance.
+
+**Key Features:**
+
+* Register, customers, transactions, and cash drawer
+* Inventory, expenses, and sales reports
+* Staff schedules, time records, and payroll
+* Multiple branches, with access by role
+* Data is saved in files for now, with a database planned for a later phase
+
+Screenshots and code samples are coming soon.
+
+**Stack:** Next.js · React · TypeScript · Server Actions · Recharts
+
+---
+
 ### 📊 COVID-19 Pandemic Steam Gaming Analysis (2021)
 
 Exploratory data analysis on Steam gaming trends during the COVID-19 pandemic, focusing on player behavior shifts and engagement patterns during global lockdowns.
@@ -63,18 +101,10 @@ This project demonstrates advanced React patterns, structured state coordination
 
 ---
 
-### 🚧 Project Name (Upcoming)
-
-Short description here.
-
-**Stack:** Tech · Tech · Tech
-
----
-
 ## 📈 Notes
 
 * This portfolio reflects my transition into full-stack development.
 * Projects are intentionally iterative—focusing on clarity, structure, and continuous improvement rather than complexity alone.
-* Future projects will expand into front-end interfaces, APIs, and full-stack applications.
+* Next: a database and backend API for the POS, then customer sign-in and pick-up orders on the laundry website.
 
 ---
