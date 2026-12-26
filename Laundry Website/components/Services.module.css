@@ -1,0 +1,59 @@
+/* The shop: concrete wall above, wood below, as in the photo */
+.shop {
+  overflow: hidden;
+  padding-top: clamp(2rem, 5vw, 3.5rem);
+  background:
+    radial-gradient(ellipse at 25% 15%, rgb(255 255 255 / 45%), transparent 55%),
+    radial-gradient(ellipse at 85% 60%, rgb(0 0 0 / 12%), transparent 50%), #adadb1;
+}
+
+.scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 4.5rem;
+  padding-bottom: 6.5rem;
+}
+
+/* The wooden counter, as wide as the screen: the section's lower border */
+.scene::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto -100vw 0;
+  height: 4.5rem;
+  border-top: 3px solid #e3b27f;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 22%), transparent 60%),
+    repeating-linear-gradient(1deg, rgb(110 62 22 / 12%) 0 2px, transparent 2px 9px),
+    linear-gradient(90deg, #c48a55, #d39d69 40%, #bd824e 75%, #cc9460);
+}
+
+/* Laptops: board on the left, notes on the right */
+@media (min-width: 62rem) {
+  .shop {
+    padding-top: 1.5rem;
+  }
+
+  .scene::before {
+    height: 3rem;
+  }
+
+  .scene {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 4.5vw, 4rem);
+    padding-bottom: 4.5rem;
+  }
+}
+
+@media (max-width: 61.99rem) {
+  .scene {
+    gap: 3rem;
+    padding-bottom: 5rem;
+  }
+
+  .scene::before {
+    height: 3rem;
+  }
+}

@@ -1,0 +1,59 @@
+# The Laundry Butler website
+
+The public website of The Laundry Butler, a laundry shop in Cebu City. One page, in the order of the
+shop's printed brochure. Next.js (App Router), React, TypeScript and CSS Modules.
+
+## Run it
+
+```bash
+cd "Laundry Website"
+npm install
+npm run dev        # http://localhost:3100
+```
+
+Before a pull request: `npm run format`, `npm run typecheck`, `npm run lint`, `npm run build`.
+
+## Change something
+
+| To change                       | Open                                    |
+| ------------------------------- | --------------------------------------- |
+| A service or price              | `lib/catalog.ts`                        |
+| Phone, address, hours or links  | `lib/business.ts`                       |
+| The Google rating and its month | `lib/business.ts` (`googleReviews`)     |
+| A question and its answer       | `lib/questions.ts`                      |
+| The title and text Google shows | `app/layout.tsx`                        |
+| The picture shown when shared   | `app/opengraph-image.png` (1200 by 630) |
+
+The share picture, the Google description and some sentences also contain the hours and the services as
+plain text. If those change, search the folder for the old words.
+
+## Photos
+
+Put the photo in `public/`, add it with its widths to `lib/photo-sizes.json`, then run `npm run photos`. That makes the
+smaller copies in `public/photos/`, so a phone doesn't download a laptop's photo.
+
+## Put it online
+
+`npm run build` writes the whole site as plain files into `out/`. Cloudflare serves that folder (`wrangler.jsonc`), with
+the caching rules in `public/_headers`.
+
+In Cloudflare, the project's root directory is `Laundry Website`, the build command `npm run build` and the deploy command
+`npx wrangler deploy`.
+
+Until the build variable `SITE_LIVE` is `true`, every page asks search engines not to list it, so a test address stays
+out of Google. The settings are explained in `.env.example`.
+
+## Later: the backend, sign-in and pick-up orders
+
+None of this is built yet.
+
+- **Prices from the backend:** change the inside of `getCatalog()` in `lib/catalog.ts` to a `fetch`. The page
+  already waits for it, so no component changes.
+- **Customer sign-in:** a new page in `app/account/`, linked at the end of the menu in `components/SiteMenu.tsx`.
+- **Pick-up orders:** a new page in `app/order/`, linked from `components/WaysToWash.tsx`. The shop picks up only at
+  Galleria Residences Cebu and Summit Galleria Cebu, so the form must ask for one of those.
+
+## Licenses
+
+The Outfit font is under the SIL Open Font License (`assets/fonts/Outfit-OFL.txt`). The logo and the shop
+photos belong to The Laundry Butler.

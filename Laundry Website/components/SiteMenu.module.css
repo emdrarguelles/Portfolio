@@ -1,0 +1,133 @@
+.burger {
+  order: 1; /* after the Call button */
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  margin-right: -0.7rem; /* lines the drawing up with the page's edge; the space around it is for the thumb */
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.lines,
+.lines::before,
+.lines::after {
+  width: 1.6rem;
+  height: 0.2rem;
+  border-radius: 1rem;
+  background: currentcolor;
+  transition: transform 0.2s;
+}
+
+.lines {
+  position: relative;
+}
+
+.lines::before,
+.lines::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.lines::before {
+  transform: translateY(-0.5rem);
+}
+
+.lines::after {
+  transform: translateY(0.5rem);
+}
+
+/* Open: the three lines become an X */
+.burger:has(+ .menu:popover-open) .lines {
+  background: none;
+}
+
+.burger:has(+ .menu:popover-open) .lines::before {
+  transform: rotate(45deg);
+}
+
+.burger:has(+ .menu:popover-open) .lines::after {
+  transform: rotate(-45deg);
+}
+
+.menu {
+  border: 0;
+  color: inherit;
+}
+
+.menu a {
+  display: block;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Phones and tablets: a sheet under the header */
+@media (max-width: 61.99rem) {
+  .menu {
+    inset: var(--header) 0 auto;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - var(--header));
+    margin: 0;
+    padding: 0.5rem var(--gutter) 1.25rem;
+    overflow-y: auto;
+    background: var(--white);
+  }
+
+  .menu::backdrop {
+    top: var(--header);
+    background: rgb(17 36 72 / 60%);
+  }
+
+  .menu li + li {
+    border-top: 1px solid #d5dee9;
+  }
+
+  .menu a {
+    padding-block: 0.9rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .menu a:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+/* Laptops: no burger, the links in a row. These lines undo what browsers give every popover. */
+@media (min-width: 62rem) {
+  .burger {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+
+  .menu ul {
+    display: flex;
+    gap: clamp(0.25rem, 1.5vw, 1rem);
+  }
+
+  .menu a {
+    padding: 0.7rem 0.4rem;
+    font-weight: 500;
+  }
+
+  .menu a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+}
