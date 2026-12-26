@@ -35,11 +35,6 @@
 }
 
 /* The shop's promise, in the poster's bold italic */
-/* No single word left on the second line */
-.panel .story .lead + p {
-  text-wrap: balance;
-}
-
 /* Always on one line: as large as the text around it, or smaller where the column is narrow (cqi: a share of the
    column's width) */
 .promise {
@@ -50,6 +45,19 @@
   display: block;
   font-size: min(1.12em, 4.05cqi);
   white-space: nowrap;
+}
+
+/* One line on laptops too, where the last two words would drop to a second one */
+@media (min-width: 62rem) {
+  .idea {
+    container-type: inline-size;
+  }
+
+  .idea span {
+    display: block;
+    font-size: min(1em, 3.55cqi);
+    white-space: nowrap;
+  }
 }
 
 .hours {

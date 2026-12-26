@@ -55,7 +55,7 @@ const catalog: Catalog = {
   perKilo: { wash: 15, dry: 15, washAndDry: 30 },
   minutes: { wash: 35, dry: 40 },
   freeExtraDrying: "10 to 20 minutes",
-  fullServiceHours: { usual: "4 to 6 hours", busy: "6 to 8 hours" },
+  fullServiceHours: { usual: "4 to 6 hours", busy: "about 8 hours" },
   cutOffs: { sameDay: "4:00 PM", selfService: "6:00 PM" },
 };
 

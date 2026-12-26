@@ -31,8 +31,8 @@ export function Hero({ catalog }: { catalog: Catalog }) {
         <div className={styles.words}>
           <h1>Leave the laundry to&nbsp;us, Cebu City</h1>
           <p className={styles.lead}>
-            Full-service and self-service laundry at Galleria Residences, right by Robinsons Galleria Cebu. Leave your
-            bag with us, or stay and use our machines.
+            Full-service and self-service laundry at Galleria Residences, right by Robinsons Galleria Cebu. Drop off
+            your laundry, or stay and take a seat while it spins.
           </p>
           <div className={styles.actions}>
             <a href={callLink} className="button">

@@ -45,7 +45,11 @@
   }
 
   .words {
-    padding-block: clamp(2.5rem, 6svh, 3.5rem) 0.5rem;
+    padding-block: clamp(1.75rem, 8svh - 1.75rem, 3.5rem) 0.25rem;
+  }
+
+  .reasons {
+    margin-top: clamp(1.25rem, 5svh - 0.9rem, 2rem);
   }
 }
 
