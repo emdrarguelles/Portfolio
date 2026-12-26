@@ -17,6 +17,7 @@
   box-shadow: 2px 5px 12px rgb(0 0 0 / 28%);
   font-size: 1rem;
   line-height: 1.45;
+  text-wrap: pretty; /* no single word left on a line */
   transform: rotate(-0.7deg);
 }
 
@@ -49,7 +50,6 @@
   gap: 0.2rem;
   padding-left: 1.2rem;
   list-style: decimal;
-  text-wrap: pretty; /* no single word left on a line */
 }
 
 .note li::marker {
@@ -71,6 +71,18 @@
   .ways h2 {
     font-size: min(2.25rem, 7.8cqi);
     white-space: nowrap;
+  }
+}
+
+/* Short laptop screens: closer together, so the board and both notes fit */
+@media (min-width: 62rem) and (max-height: 820px) {
+  .ways {
+    gap: 1.25rem;
+  }
+
+  .note {
+    gap: 0.35rem;
+    padding-block: 1.1rem 0.95rem;
   }
 }
 
@@ -116,10 +128,6 @@
   .ways h2 {
     font-size: clamp(1.5rem, 7vw, 1.875rem);
     white-space: nowrap;
-  }
-
-  .note {
-    text-wrap: pretty;
   }
 
   .actions {

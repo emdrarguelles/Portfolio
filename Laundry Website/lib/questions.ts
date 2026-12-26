@@ -1,5 +1,5 @@
 import { business } from "./business";
-import { addOnsPrice, findService, fullServicePrice, peso, type Catalog } from "./catalog";
+import { addOnsPrice, findService, loadPrice, peso, type Catalog } from "./catalog";
 
 /** `tip` is shown in bold under the answer */
 export type Question = { question: string; answer: string; tip?: string };
@@ -11,6 +11,9 @@ export function getQuestions(catalog: Catalog): Question[] {
   const dry = findService(catalog, "dry");
   const press = findService(catalog, "press");
   const dropOff = findService(catalog, "drop-off");
+  const selfServiceLoad = loadPrice(catalog);
+  const fullServiceLoad = selfServiceLoad + dropOff.price;
+  const sachets = addOnsPrice(catalog);
   const addOns = catalog.addOns
     .map((item) => `${item.name.toLowerCase()} is ${peso(item.pricePerSachet)} per sachet`)
     .join(" and ");
@@ -32,21 +35,21 @@ export function getQuestions(catalog: Catalog): Question[] {
     },
     {
       question: "When will my drop-off laundry be ready?",
-      answer: `Our standard turnaround time is ${fullServiceHours.usual}, and as long as you drop off before ${cutOffs.sameDay}, it will be ready the same day. On busier days, it takes ${fullServiceHours.busy} or will be ready the next day. Laundry we receive after ${cutOffs.sameDay} is ready the next day. Ask us for a time when you drop it off. If you need it sooner, tell us: we never charge a rush fee.`,
+      answer: `Our standard turnaround time is ${fullServiceHours.usual}, and as long as you drop it off before ${cutOffs.sameDay}, it should be ready the same day. On busier days, it takes ${fullServiceHours.busy} or it will be ready by the next day. Laundry we receive after ${cutOffs.sameDay} is ready the next day. Ask us for a time when you drop it off. If you need it sooner, please let us know and we’ll do our best. We never charge a rush fee.`,
     },
     {
-      question: "Do jeans, bedding or delicates cost more?",
+      question: "Do jeans, bedding, or delicates cost more?",
       answer:
-        "Absolutely not! We treat all clothes equally. There is no extra charge for delicates, comforters, denim, towels or bulky items.",
+        "Absolutely not! We treat all clothes equally. There is no extra charge for delicates, comforters, denim, towels, or bulky items.",
       tip: "No labels, no limitations, just clean clothes.",
     },
     {
       question: "What does the drop-off fee cover?",
-      answer: `Full service. You leave your laundry with us, and we wash, dry and fold it. You pay ${peso(dropOff.price)} once, however many loads you leave, plus the wash and dry prices. For example, one load comes to ${peso(fullServicePrice(catalog, 1))} and two loads to ${peso(fullServicePrice(catalog, 2))}. You can bring your own detergent and fabcon, or add a sachet of each from us, which makes one load ${peso(fullServicePrice(catalog, 1) + addOnsPrice(catalog))}.`,
+      answer: `Full service. You leave your laundry with us, and we wash, dry, and fold it. You pay ${peso(dropOff.price)} once, however many loads you leave, plus the wash and dry prices. One load is ${peso(fullServiceLoad + sachets)} with a sachet each of our detergent and fabcon. You can always use your own, and it’s ${peso(fullServiceLoad)}.`,
     },
     {
       question: "Can I do my own laundry at the shop?",
-      answer: `Yes. Self-service has no drop-off fee. We show you how the machines work, and you can bring your own detergent or buy it from us. Please start by ${cutOffs.selfService} so you can finish before we close.`,
+      answer: `Yes. Self-service has no drop-off fee, and we show you how the machines work. One load is ${peso(selfServiceLoad + sachets)} with a sachet each of our detergent and fabcon, or ${peso(selfServiceLoad)} with your own. Please start by ${cutOffs.selfService} so you can finish before we close.`,
     },
     {
       question: "Can you wash a big comforter?",
@@ -56,7 +59,7 @@ export function getQuestions(catalog: Catalog): Question[] {
     {
       question: "Do you accept carpets or rugs?",
       answer:
-        "Cloth rugs and floor mats that fold, yes. We can’t wash any with rubber, wood or bristles, or carpets of any size, for full service or self-service. They can’t fold and turn freely in the machine, so both the item and the machine can get damaged. If you’re not sure about yours, ask us first.",
+        "Cloth rugs and floor mats that fold, yes. We can’t wash any with rubber, wood, or bristles, or carpets of any size, for full service or self-service. They can’t fold and turn freely in the machine, so both the item and the machine can get damaged. If you’re not sure about yours, ask us first.",
     },
     {
       question: "Do you pick up and deliver?",
