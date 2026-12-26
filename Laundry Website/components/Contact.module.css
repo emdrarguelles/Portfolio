@@ -1,0 +1,193 @@
+.section {
+  padding-block: var(--section);
+  color: var(--white);
+  background: linear-gradient(180deg, var(--grey), var(--charcoal));
+}
+
+.layout {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.door {
+  max-width: 19rem; /* the photo is small: any larger and it looks soft */
+  margin: 0;
+}
+
+.door img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.door figcaption {
+  margin-top: 0.75rem;
+}
+
+.ways {
+  display: grid;
+  gap: 2.5rem;
+}
+
+/* The icon beside its title, everything else under both */
+.ways li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  justify-items: start;
+  gap: 0.4rem 0.9rem;
+}
+
+.ways li > * {
+  grid-column: 1 / -1;
+}
+
+.ways .icon {
+  grid-column: 1;
+}
+
+.ways h3 {
+  grid-column: 2;
+  font-size: 1.375rem;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  color: var(--black);
+  background: var(--white);
+}
+
+.icon svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.number {
+  white-space: nowrap;
+}
+
+.ways a {
+  padding-block: 0.4rem;
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+.ways a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* The apps' logos in a row, each big enough for a thumb */
+.apps {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.ways .apps a {
+  padding: 0;
+  border-radius: 50%;
+}
+
+.apps svg {
+  display: block;
+  width: 2.875rem;
+  height: 2.875rem;
+  min-width: 44px;
+  min-height: 44px;
+  transition: transform 0.15s;
+}
+
+.apps a:hover svg {
+  transform: scale(1.08);
+}
+
+/* The door on the left, the four ways beside it under the heading */
+@media (min-width: 48rem) {
+  .layout {
+    grid-template-columns: 2fr 3fr;
+    grid-template-rows: auto 1fr;
+    gap: 2.5rem clamp(2rem, 6vw, 5.5rem);
+  }
+
+  .door {
+    grid-row: 1 / 3;
+    grid-column: 1;
+  }
+
+  .layout h2,
+  .ways {
+    grid-column: 2;
+  }
+
+  .ways {
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+  }
+}
+
+@media (min-width: 62rem) {
+  .section {
+    align-items: center;
+  }
+
+  .layout {
+    grid-template-columns: 19rem 1fr;
+  }
+}
+
+@media (max-width: 61.99rem) {
+  .layout {
+    gap: 1.5rem clamp(2rem, 5vw, 3rem);
+  }
+
+  .ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1.25rem;
+  }
+
+  .ways li {
+    gap: 0.25rem 0.6rem;
+  }
+
+  .ways h3 {
+    font-size: 1.1875rem;
+  }
+
+  .icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .icon svg {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+}
+
+/* Phones: only the part of the photo with the butler on the door, so the ways to reach us come sooner */
+@media (max-width: 47.99rem) {
+  .apps {
+    gap: 0.25rem; /* all three fit beside each other on the smallest phones */
+  }
+
+  .door {
+    max-width: 25rem;
+  }
+
+  .door img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: 50% 72%;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 61.99rem) {
+  .layout {
+    grid-template-columns: 15.5rem 1fr;
+  }
+}

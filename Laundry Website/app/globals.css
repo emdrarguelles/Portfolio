@@ -1,0 +1,260 @@
+/* Colors from the branding kit and the menu */
+:root {
+  --sky: #69c8ef;
+  --blue: #1a4ea1;
+  --navy: #112448;
+  --black: #000;
+  --white: #fff;
+  --grey: #6b6a72; /* the brochure's About Us panel */
+  --charcoal: #2e2d31; /* the brochure's machine panel */
+  --mist: #eef3f8;
+
+  --header: 4.0625rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --width: 72rem;
+  --section: clamp(3.5rem, 8vw, 6.5rem);
+  --radius: 0.75rem;
+
+  /* The brochure's hill, for the blue bubble around Why us: its height, and the top or the foot of a huge circle */
+  --hill: clamp(2.5rem, 6.5vw, 6.5rem);
+  --curve-up: ellipse(71% 345% at 50% 345%);
+  --curve-down: ellipse(71% 345% at 50% -245%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header); /* a menu tap stops where the section starts, not under the header */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  position: relative; /* the back-to-top arrow measures the whole page from here */
+  margin: 0;
+  color: var(--navy);
+  background: var(--white);
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+address {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+address {
+  font-style: normal;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.875rem, 4.5vw, 2.75rem);
+  font-weight: 700;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--white); /* white ring inside the navy one: visible on any background */
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--width) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.button {
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  color: var(--white);
+  background: var(--navy);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--black);
+}
+
+.buttonLight {
+  color: var(--navy);
+  background: var(--white);
+}
+
+.buttonLight:hover {
+  background: var(--mist);
+}
+
+/* Phones and tablets: everything a step smaller. Every size on the page is in rem, so this one line scales them all;
+   the smaller changes for these screens are at the end of each component's own styles. */
+@media (max-width: 61.99rem) {
+  :root {
+    --section: clamp(2rem, 5vw, 2.75rem);
+    --hill: clamp(1.5rem, 5vw, 2.75rem);
+
+    /* Every section fills the screen, so the next one doesn't show under it. Longer sections are as tall as they need.
+       An upright tablet is too tall to fill: the sections stop at 36rem there. */
+    --fill: min(100svh - var(--header), 36rem);
+
+    font-size: 90.625%;
+  }
+
+  main > section {
+    display: grid;
+    align-content: center;
+    min-height: var(--fill);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 3.4vw, 2rem);
+  }
+
+  .button {
+    min-height: 44px; /* the smallest a thumb hits easily */
+    padding-block: 0.4rem;
+  }
+}
+
+/* Laptops: every section has the same height, one screen under the header. The lower limit fits the tallest
+   section (the menu board), so keep new content within it. Phones and tablets fit the height to the content. */
+@media (min-width: 62rem) {
+  :root {
+    --section: 3rem;
+    --screen: clamp(45rem, 100svh - var(--header), 54rem);
+  }
+
+  main > section {
+    display: grid;
+    min-height: var(--screen);
+  }
+}
+
+/* Touch: a swipe settles on the start of a section. In a section taller than the screen the finger moves freely until
+   its end. Mouse wheels are handled in GentleScroll.tsx. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-snap-type: y mandatory;
+  }
+
+  main > section {
+    scroll-snap-align: start;
+  }
+
+  footer {
+    scroll-snap-align: end;
+  }
+}
+
+/* The logo is a bubble, so the plain sections have a few: soft circles behind the words */
+.bubbles {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.bubbles::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(circle at 100% 9.5rem, rgb(var(--bubble, 255 255 255) / 16%) 0 7rem, transparent 7.1rem),
+    radial-gradient(
+      circle at calc(100% - 9.5rem) 15.5rem,
+      rgb(var(--bubble, 255 255 255) / 12%) 0 2.25rem,
+      transparent 2.35rem
+    ),
+    radial-gradient(
+      circle at 0 calc(100% - 10rem),
+      rgb(var(--bubble, 255 255 255) / var(--low-bubble, 12%)) 0 7rem,
+      transparent 7.1rem
+    );
+}
+
+/* Read aloud by screen readers, not shown */
+.screenReaderOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Room for the contact bar at the bottom of a phone screen */
+@media (max-width: 47.99rem) {
+  :root {
+    --bar: calc(4rem + env(safe-area-inset-bottom));
+    --fill: calc(100svh - var(--header) - var(--bar));
+
+    scroll-padding-bottom: var(--bar);
+  }
+
+  body {
+    padding-bottom: var(--bar);
+  }
+
+  /* Narrow enough for two buttons side by side */
+  .button {
+    padding-inline: 0.8rem;
+    gap: 0.4rem;
+    font-size: 0.9875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    animation: none !important;
+  }
+}

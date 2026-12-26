@@ -1,0 +1,72 @@
+/* Sky blue again, like the first section: the page ends the way it starts */
+.footer {
+  color: var(--navy);
+  background: linear-gradient(112deg, var(--sky) 60%, #4f9fd8 100%);
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  padding-block: 0.75rem;
+}
+
+.logo {
+  width: auto;
+  height: 3.5rem;
+}
+
+.motto {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.copyright {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.shop {
+  max-width: 31rem;
+  margin-left: auto;
+  font-size: 1rem;
+  font-style: normal;
+  line-height: 1.45;
+  text-wrap: balance;
+  text-align: right;
+}
+
+.part {
+  white-space: nowrap;
+}
+
+/* Until the page has wide margins, the back-to-top arrow needs its own room at the right */
+@media (min-width: 48rem) and (max-width: 84rem) {
+  .shop {
+    padding-right: 3.5rem;
+  }
+}
+
+/* Tablets: a narrower address, so it stays beside the motto */
+@media (min-width: 48rem) and (max-width: 61.99rem) {
+  .shop {
+    max-width: 21rem;
+  }
+}
+
+/* Phones: the shop's line under the logo and the motto */
+@media (max-width: 47.99rem) {
+  .logo {
+    height: 2.75rem;
+  }
+
+  .shop {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    padding-right: 3.5rem; /* room for the back-to-top arrow */
+    text-align: left;
+  }
+}

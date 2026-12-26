@@ -1,0 +1,9 @@
+// Cloudflare: serves the plain files in out/. No server code runs, so visits are free.
+{
+  "name": "the-laundry-butler",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+  },
+}

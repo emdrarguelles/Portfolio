@@ -1,0 +1,79 @@
+.why {
+  --low-bubble: 0%; /* the machines would cover most of it */
+
+  background: var(--sky);
+}
+
+.words {
+  padding-block: var(--section) 1.5rem; /* the curve below adds the rest */
+}
+
+.reasons {
+  display: grid;
+  gap: 2.25rem;
+  margin-top: 2rem;
+}
+
+/* The menu board's heavy rule, over each reason */
+.reasons li {
+  padding-top: 1.1rem;
+  border-top: 0.4rem solid var(--navy);
+}
+
+.reasons h3 {
+  font-size: clamp(1.75rem, 3.4vw, 2.25rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.reasons p {
+  max-width: 36ch;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 48rem) {
+  .reasons {
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+}
+
+@media (min-width: 62rem) {
+  /* The blue stays close to the words. Any room left on a taller screen goes to the machines. */
+  .why {
+    grid-template-rows: auto 1fr;
+  }
+
+  .words {
+    padding-block: clamp(2.5rem, 6svh, 3.5rem) 0.5rem;
+  }
+}
+
+@media (max-width: 61.99rem) {
+  .why {
+    grid-template-rows: auto 1fr;
+  }
+
+  .words {
+    padding-block: 2rem 1rem;
+  }
+
+  .reasons {
+    gap: 1.35rem;
+    margin-top: 1.25rem;
+  }
+
+  .reasons li {
+    padding-top: 0.75rem;
+    border-top-width: 0.25rem;
+  }
+
+  .reasons h3 {
+    font-size: 1.3125rem;
+  }
+
+  .reasons p {
+    max-width: 48ch;
+    margin-top: 0.35rem;
+  }
+}

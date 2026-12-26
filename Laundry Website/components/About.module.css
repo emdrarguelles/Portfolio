@@ -1,0 +1,127 @@
+.about {
+  position: relative;
+  display: grid;
+  color: var(--white);
+  background: var(--grey);
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  max-height: 24rem;
+  object-fit: cover;
+  object-position: 61% 50%; /* the aisle: machines on one side, tables on the other */
+}
+
+.panel {
+  display: grid;
+  overflow: hidden;
+}
+
+.story {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  max-width: 40rem;
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--gutter) 2rem;
+}
+
+.lead {
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.hours {
+  max-width: calc(40rem - 2 * var(--gutter));
+  margin-inline: var(--gutter);
+  padding-block: 1.25rem calc(var(--hill) + 3rem);
+  border-top: 1px solid rgb(255 255 255 / 40%);
+}
+
+/* Why us below rises over the photo and the grey as one shape */
+.about::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: var(--hill);
+  clip-path: var(--curve-up);
+  background: var(--sky);
+}
+
+.hours h3 {
+  margin-bottom: 0.4rem;
+  font-size: 1.625rem;
+}
+
+.hours p {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 48rem) {
+  .about {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .photo {
+    max-height: none;
+    min-height: 34rem;
+  }
+
+  .panel {
+    grid-template-rows: 1fr auto;
+  }
+}
+
+@media (max-width: 61.99rem) {
+  .about {
+    align-content: stretch; /* the photo reaches both edges */
+  }
+
+  .story {
+    gap: 0.75rem;
+    padding-block: 2rem 1.5rem;
+  }
+
+  .lead {
+    font-size: 1.3125rem;
+  }
+
+  .hours {
+    padding-block: 1rem calc(var(--hill) + 1.75rem);
+  }
+
+  .hours h3 {
+    margin-bottom: 0.2rem;
+    font-size: 1.1875rem;
+  }
+
+  .hours p {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .about {
+    grid-template-rows: auto 1fr;
+  }
+
+  .panel {
+    grid-template-rows: 1fr auto;
+  }
+
+  .photo {
+    max-height: 17rem;
+  }
+}
+
+/* Tablets: as tall as the words need */
+@media (min-width: 48rem) and (max-width: 61.99rem) {
+  .photo {
+    height: 0;
+    min-height: 100%;
+  }
+}
