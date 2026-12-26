@@ -53,6 +53,13 @@
   padding-bottom: 1.4rem;
 }
 
+/* Close under the answer it belongs to */
+.item .tip {
+  margin-top: -0.75rem;
+  color: var(--blue);
+  font-weight: 600;
+}
+
 @media (min-width: 62rem) {
   /* Pinned to the top with room below, so the list doesn't jump when an answer opens */
   .section {
