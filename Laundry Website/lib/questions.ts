@@ -6,7 +6,7 @@ export type Question = { question: string; answer: string; tip?: string };
 
 /** Answers take their numbers from the price list, so they can never disagree with it. */
 export function getQuestions(catalog: Catalog): Question[] {
-  const { minutes, maxKilosPerLoad, fullServiceHours, cutOffs } = catalog;
+  const { minutes, freeExtraDrying, maxKilosPerLoad, fullServiceHours, cutOffs } = catalog;
   const wash = findService(catalog, "wash");
   const dry = findService(catalog, "dry");
   const press = findService(catalog, "press");
@@ -19,15 +19,16 @@ export function getQuestions(catalog: Catalog): Question[] {
     {
       question: "How much does laundry cost?",
       answer: `Washing is ${peso(wash.price)} per load and drying is ${peso(dry.price)} per load, up to ${maxKilosPerLoad} kg each. Pressing is ${peso(press.price)} per kilo. If you need add-ons, ${addOns}.`,
-      tip: `Get the most from every load: bring as close to ${maxKilosPerLoad} kg as you can. The price stays the same.`,
+      tip: `To get the most out of each load, get as close to ${maxKilosPerLoad} kg as possible! Thanks!`,
     },
     {
       question: "How many kilos fit in one load?",
-      answer: `Up to ${maxKilosPerLoad} kg. You pay per load, not per kilo, so ${maxKilosPerLoad / 2} kg costs the same as ${maxKilosPerLoad} kg. Anything heavier goes into another load. We were trained to fill a machine to about 80%, not to the top, and that is why we stop at ${maxKilosPerLoad} kg.`,
+      answer: `Up to ${maxKilosPerLoad} kg. You pay per load, not per kilo, so ${maxKilosPerLoad / 2} kg costs the same as ${maxKilosPerLoad} kg. Anything heavier goes into another load.`,
     },
     {
       question: "How long do washing and drying take?",
       answer: `A wash runs for ${minutes.wash} minutes and a dry for ${minutes.dry} minutes, so ${minutes.wash + minutes.dry} minutes of machine time for both.`,
+      tip: `Still not dry after ${minutes.dry} minutes? We’ll give it an extra ${freeExtraDrying} in the dryer for free.`,
     },
     {
       question: "When will my drop-off laundry be ready?",
@@ -35,7 +36,9 @@ export function getQuestions(catalog: Catalog): Question[] {
     },
     {
       question: "Do jeans, bedding or delicates cost more?",
-      answer: `No. Comforters, denim, towels and delicates are priced like everything else: per load, up to ${maxKilosPerLoad} kg.`,
+      answer:
+        "Absolutely not! We treat all clothes equally. There is no extra charge for delicates, comforters, denim, towels or bulky items.",
+      tip: "No labels, no limitations, just clean clothes.",
     },
     {
       question: "What does the drop-off fee cover?",
@@ -58,11 +61,11 @@ export function getQuestions(catalog: Catalog): Question[] {
     {
       question: "Do you pick up and deliver?",
       answer:
-        "Only at Galleria Residences Cebu (Towers 1 to 3) and Summit Galleria Cebu. It is free for residents of Galleria Residences. Anywhere else, you can book a Grab or Maxim rider and we will coordinate with them.",
+        "Yes, we do, but only for Galleria Residences Cebu (Towers 1 to 3) and Summit Galleria Cebu. It is free for residents of Galleria Residences. Anywhere else, you can book a Grab or Maxim rider and we will coordinate with them.",
     },
     {
       question: "Do you accept dry cleaning?",
-      answer: "Sorry, we don’t accept dry cleaning.",
+      answer: "Sorry, we don’t currently accept dry cleaning. Please stay tuned for updates in the future.",
     },
     {
       question: "Are you open on Sundays?",
