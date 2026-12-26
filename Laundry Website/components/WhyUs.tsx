@@ -15,8 +15,8 @@ export function WhyUs({ catalog }: { catalog: Catalog }) {
           <li>
             <h3>{fullServiceHours.usual}</h3>
             <p>
-              Our standard turnaround time when you drop off before {cutOffs.sameDay}. Later, or on a busy day, it’s
-              ready the next day.
+              That’s our standard turnaround time. As long as you drop off before {cutOffs.sameDay}, it will be ready
+              the same day. On busier days, it takes {fullServiceHours.busy} or will be ready the next day.
             </p>
           </li>
           <li>

@@ -19,7 +19,9 @@ export function About() {
         <div className={styles.story}>
           <h2>About us</h2>
           <p className={styles.lead}>Everyone deserves a butler.</p>
-          <p>That was the idea when we opened in March 2025, and it still is.</p>
+          <p className={styles.idea}>
+            <span>That was the idea when we opened in March 2025, and it still is.</span>
+          </p>
           <p className={styles.promise}>
             <em>Just leave your laundry with us and we’ll handle the rest.</em>
           </p>
@@ -28,7 +30,7 @@ export function About() {
             with a suitcase full of clothes, we’ve got you.
           </p>
           <p>
-            Hand us your bag and get your day back, or take a seat while your load spins. And on the days when even the
+            Hand us your laundry and get your day back, or take a seat while it spins. And on the days when even the
             small things feel like too much, we’re here to help.
           </p>
         </div>
