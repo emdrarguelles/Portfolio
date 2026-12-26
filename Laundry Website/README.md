@@ -19,7 +19,6 @@ Before a pull request: `npm run format`, `npm run typecheck`, `npm run lint`, `n
 | ------------------------------- | --------------------------------------- |
 | A service or price              | `lib/catalog.ts`                        |
 | Phone, address, hours or links  | `lib/business.ts`                       |
-| The Google rating and its month | `lib/business.ts` (`googleReviews`)     |
 | A question and its answer       | `lib/questions.ts`                      |
 | The title and text Google shows | `app/layout.tsx`                        |
 | The picture shown when shared   | `app/opengraph-image.png` (1200 by 630) |

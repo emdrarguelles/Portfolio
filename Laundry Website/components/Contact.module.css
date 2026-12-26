@@ -9,19 +9,14 @@
   gap: 2.25rem;
 }
 
-.door {
-  max-width: 19rem; /* the photo is small: any larger and it looks soft */
-  margin: 0;
-}
-
-.door img {
+.map {
+  display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  min-height: 18rem;
+  border: 0;
   border-radius: var(--radius);
-}
-
-.door figcaption {
-  margin-top: 0.75rem;
+  background: #e8eaed; /* until the map has loaded */
 }
 
 .ways {
@@ -106,7 +101,7 @@
   transform: scale(1.08);
 }
 
-/* The door on the left, the four ways beside it under the heading */
+/* The map on the left, the four ways beside it under the heading */
 @media (min-width: 48rem) {
   .layout {
     grid-template-columns: 2fr 3fr;
@@ -114,7 +109,7 @@
     gap: 2.5rem clamp(2rem, 6vw, 5.5rem);
   }
 
-  .door {
+  .map {
     grid-row: 1 / 3;
     grid-column: 1;
   }
@@ -136,7 +131,7 @@
   }
 
   .layout {
-    grid-template-columns: 19rem 1fr;
+    grid-template-columns: minmax(0, 30rem) 1fr;
   }
 }
 
@@ -176,7 +171,7 @@
 }
 
 /* Phones: four rows, each with its name on the left and what to tap on the right. Together with the footer they fill
-   the last screen, and the photo takes the height that is left. */
+   the last screen, and the map takes the height that is left. */
 @media (max-width: 47.99rem) {
   .section {
     align-content: stretch;
@@ -189,21 +184,10 @@
     gap: 0.9rem;
   }
 
-  .door {
-    position: relative;
-    max-width: none;
-    max-height: 23rem;
+  .map {
+    min-height: 0;
   }
 
-  .door img {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 68%;
-  }
-
-  .door figcaption,
   .extra {
     display: none;
   }

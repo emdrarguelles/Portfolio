@@ -24,13 +24,15 @@
   background: var(--navy);
 }
 
-/* Phones: only at the very end, on the footer, so it never covers what someone is reading */
+/* Phones: from the second section on, in the corner. The sections leave it room (see Questions and MachineTimes). */
 @media (max-width: 47.99rem) {
   .track {
-    inset: auto 1rem 0.6rem auto;
+    inset: calc(var(--fill) + 0.5rem) 0.8rem 0 auto;
   }
 
   .arrow {
-    position: static;
+    top: calc(var(--fill) - 3.5rem);
+    width: 2.75rem;
+    height: 2.75rem;
   }
 }

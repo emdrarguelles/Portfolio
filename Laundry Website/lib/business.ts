@@ -18,8 +18,6 @@ export const business = {
 
   hours: { opens: "08:00", closes: "20:00", days: "Monday to Sunday", shown: "8:00 AM to 8:00 PM" },
 
-  googleReviews: { rating: "5.0", count: 76, asOf: "December 2026" },
-
   links: {
     messenger: "https://m.me/thelaundrybutlerinc",
     // WhatsApp and Viber open a chat with the shop's own number
@@ -28,6 +26,7 @@ export const business = {
     facebook: "https://www.facebook.com/thelaundrybutlerinc",
     // The number is Google's own id for the shop, so the link always opens the right listing
     googleListing: "https://www.google.com/maps?cid=11295999712851005247",
+    map: "https://www.google.com/maps?cid=11295999712851005247&z=17&output=embed",
     directions: "https://www.google.com/maps/dir/?api=1&destination=10.3030125,123.91125",
   },
 } as const;

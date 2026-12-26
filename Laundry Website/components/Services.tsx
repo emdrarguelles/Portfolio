@@ -8,7 +8,9 @@ export function Services({ catalog }: { catalog: Catalog }) {
   return (
     <section id="prices" className={styles.shop}>
       <div className={`container ${styles.scene}`}>
-        <MenuBoard catalog={catalog} />
+        <div className={styles.menu}>
+          <MenuBoard catalog={catalog} />
+        </div>
         <WaysToWash catalog={catalog} />
       </div>
     </section>

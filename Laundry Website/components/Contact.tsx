@@ -1,11 +1,11 @@
-import Image from "next/image";
 import { FacebookIcon, MessageIcon, PhoneIcon, PinIcon } from "./Icons";
 import { messageApps } from "./MessageOptions";
 import { OutsideLink } from "./OutsideLink";
 import { business, callLink } from "@/lib/business";
 import styles from "./Contact.module.css";
 
-// The brochure's grey contact panel, with the shop's door so people know what to look for. Its QR code is not here: on a phone, a tap does the same job.
+// The brochure's grey contact panel, with Google's map of the shop. Its QR code is not here: on a phone, a tap does the
+// same job.
 export function Contact() {
   const { address, phone, links, hours } = business;
 
@@ -13,16 +13,12 @@ export function Contact() {
     <section id="contact" className={styles.section}>
       <div className={`container ${styles.layout}`}>
         <h2>Visit or contact us</h2>
-        <figure className={styles.door}>
-          <Image
-            src="/shop-front.jpg"
-            alt="The shop’s glass doors with a big blue Laundry Butler logo on them, and the round sign above"
-            width={376}
-            height={670}
-            sizes="19rem"
-          />
-          <figcaption>Look for the butler on the door.</figcaption>
-        </figure>
+        <iframe
+          className={styles.map}
+          src={links.map}
+          title={`Map: ${business.name} at Galleria Residences, Cebu City`}
+          loading="lazy"
+        />
         <ul className={styles.ways}>
           <li>
             <span className={styles.icon}>

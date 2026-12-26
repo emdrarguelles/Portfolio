@@ -35,8 +35,21 @@
 }
 
 /* The shop's promise, in the poster's bold italic */
-.story strong {
-  font-style: italic;
+/* No single word left on the second line */
+.panel .story .lead + p {
+  text-wrap: balance;
+}
+
+/* Always on one line: as large as the text around it, or smaller where the column is narrow (cqi: a share of the
+   column's width) */
+.promise {
+  container-type: inline-size;
+}
+
+.promise em {
+  display: block;
+  font-size: min(1.12em, 4.05cqi);
+  white-space: nowrap;
 }
 
 .hours {
@@ -109,17 +122,33 @@
   }
 }
 
+/* Phones: the words first, and the photo takes the height that is left */
 @media (max-width: 47.99rem) {
   .about {
-    grid-template-rows: auto 1fr;
-  }
-
-  .panel {
-    grid-template-rows: 1fr auto;
+    grid-template-rows: minmax(5.5rem, 1fr) auto;
   }
 
   .photo {
-    max-height: clamp(8rem, 100svh - 37rem, 17rem); /* what the words leave free on the screen */
+    height: 0;
+    min-height: 100%;
+    max-height: none;
+  }
+
+  .story {
+    gap: 0.6rem;
+    padding-block: 1.2rem 0.9rem;
+  }
+
+  .story p:not(.lead) {
+    line-height: 1.5;
+  }
+
+  .lead {
+    font-size: 1.5rem;
+  }
+
+  .hours {
+    padding-block: 0.7rem calc(var(--hill) + 0.9rem);
   }
 }
 
@@ -134,7 +163,7 @@
 /* Laptops and monitors: the words grow with the screen, to fill the grey side */
 @media (min-width: 62rem) {
   .panel {
-    --words: max(min(1.1875rem, 1.75vw), min(2.75svh, 1.75vw, 1.625rem));
+    --words: max(min(1.1875rem, 1.75vw), min(2.65svh, 1.75vw, 1.625rem));
   }
 
   .story,
@@ -143,7 +172,8 @@
   }
 
   .story {
-    padding-block: 2rem 1.25rem;
+    gap: 0.7rem;
+    padding-block: 1.75rem 1rem;
   }
 
   .hours {

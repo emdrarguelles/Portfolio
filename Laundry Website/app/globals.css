@@ -34,7 +34,6 @@ html {
 }
 
 body {
-  position: relative; /* the back-to-top arrow measures the whole page from here */
   margin: 0;
   color: var(--navy);
   background: var(--white);
@@ -177,21 +176,27 @@ a {
   }
 }
 
-/* Tablets: a swipe settles on the start of a section. In a section taller than the screen the finger moves freely until
-   its end. Phones scroll freely: the browser hides its address bar on the way down, so the stops never lined up there
-   and the page pulled against the finger. Mouse wheels are handled in GentleScroll.tsx. */
-@media (min-width: 48rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  html {
+/* Where each swipe, and each turn of the wheel, stops */
+main > section {
+  scroll-snap-align: start;
+}
+
+footer {
+  scroll-snap-align: end;
+}
+
+/* Touch: a swipe settles on the start of a section. In a section taller than the screen the finger moves freely until
+   its end. Mouse wheels are handled in GentleScroll.tsx. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html,
+  .scroller {
     scroll-snap-type: y mandatory;
   }
+}
 
-  main > section {
-    scroll-snap-align: start;
-  }
-
-  footer {
-    scroll-snap-align: end;
-  }
+/* The back-to-top arrow measures the whole page from here */
+.page {
+  position: relative;
 }
 
 /* The logo is a bubble, so the plain sections have a few: soft circles behind the words */
@@ -232,8 +237,26 @@ a {
 
 @media (max-width: 47.99rem) {
   :root {
-    --fill: calc(100svh - var(--header));
+    --fill: calc(100dvh - var(--header));
     --footer: 4.25rem; /* shares the last screen with the contact section */
+
+    font-size: clamp(80%, 2.05svh, 90.625%); /* smaller on a short phone, so every section still fits */
+  }
+
+  /* The header stays put and only the part under it scrolls, like in an app. When the whole page scrolls, the browser
+     hides its address bar on the way down: the screen changes height, and no section can fit it. */
+  html:has(.scroller) {
+    overflow: hidden;
+  }
+
+  .scroller {
+    height: var(--fill);
+    overflow-y: auto;
+  }
+
+  /* One swipe, one section, however hard the flick */
+  main > section {
+    scroll-snap-stop: always;
   }
 
   h2 {
