@@ -13,21 +13,21 @@ export function WhyUs({ catalog }: { catalog: Catalog }) {
         <h2>Why The Laundry Butler</h2>
         <ul className={styles.reasons}>
           <li>
-            <h3>Usually {fullServiceHours.usual}</h3>
+            <h3>{fullServiceHours.usual}</h3>
             <p>
-              Drop off before {cutOffs.sameDay} and you can usually collect the same day. Later drop-offs, and some on
-              busy days, are ready the next day.
+              Our standard turnaround time when you drop off before {cutOffs.sameDay}. Later, or on a busy day, it’s
+              ready the next day.
             </p>
           </li>
           <li>
             <h3>No rush fee, ever</h3>
-            <p>Need your clothes for a flight, an event or work? Tell us. We never charge extra for a rush order.</p>
+            <p>Need them for a flight, an event or work? Tell us. A rush order never costs extra.</p>
           </li>
           <li>
             <h3>Laundry for all</h3>
             <p>
-              Comforters, denim, towels and delicates cost the same as everyday clothes. One load is one price, up to{" "}
-              {maxKilosPerLoad} kg. Big comforters go in our extra-large machine.
+              Comforters, denim, towels and delicates cost the same as everyday clothes: one price per load, up to{" "}
+              {maxKilosPerLoad}&nbsp;kg.
             </p>
           </li>
         </ul>

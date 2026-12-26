@@ -7,7 +7,7 @@
 
 .arrow {
   position: sticky;
-  top: calc(100svh - 8.25rem); /* clear of the contact bar on phones */
+  top: calc(100svh - 4.5rem);
   display: grid;
   place-items: center;
   width: 3rem;
@@ -24,8 +24,13 @@
   background: var(--navy);
 }
 
-@media (min-width: 48rem) {
+/* Phones: only at the very end, on the footer, so it never covers what someone is reading */
+@media (max-width: 47.99rem) {
+  .track {
+    inset: auto 1rem 0.6rem auto;
+  }
+
   .arrow {
-    top: calc(100svh - 4.5rem);
+    position: static;
   }
 }

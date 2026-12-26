@@ -1,6 +1,5 @@
 import { About } from "@/components/About";
 import { BackToTop } from "@/components/BackToTop";
-import { ContactBar } from "@/components/ContactBar";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { GentleScroll } from "@/components/GentleScroll";
@@ -40,7 +39,6 @@ export default async function HomePage() {
       <Footer />
       <BackToTop />
       <GentleScroll />
-      <ContactBar />
       <MessageOptions />
     </>
   );

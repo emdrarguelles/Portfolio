@@ -104,3 +104,34 @@
     font-size: 1.1875rem;
   }
 }
+
+/* Phones: a stop of its own after the board (GentleScroll.tsx looks for this too). No buttons: Call is in the header,
+   and directions are in the contact section. */
+@media (max-width: 47.99rem) {
+  .ways {
+    align-self: stretch;
+    align-content: center;
+    padding-block: 1rem 3rem; /* the wooden counter is at the foot */
+    scroll-snap-align: start;
+  }
+
+  .ways h2 {
+    font-size: clamp(1.5rem, 7vw, 1.875rem);
+    white-space: nowrap;
+  }
+
+  .note {
+    text-wrap: pretty;
+  }
+
+  .actions {
+    display: none;
+  }
+}
+
+/* Short phones */
+@media (max-width: 47.99rem) and (max-height: 700px) {
+  .ways {
+    padding-block: 0.6rem 2.4rem;
+  }
+}

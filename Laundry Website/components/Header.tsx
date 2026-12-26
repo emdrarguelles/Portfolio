@@ -16,9 +16,9 @@ export function Header() {
           <span>The Laundry Butler</span>
         </a>
         <SiteMenu />
-        <a href={callLink} className={`button ${styles.call}`}>
+        <a href={callLink} className={`button ${styles.call}`} aria-label={`Call ${business.phone.shown}`}>
           <PhoneIcon />
-          {business.phone.shown}
+          <span>{business.phone.shown}</span>
         </a>
       </div>
     </header>

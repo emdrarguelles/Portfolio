@@ -24,7 +24,7 @@ export function Hero({ catalog }: { catalog: Catalog }) {
           alt="The Laundry Butler logo: a butler in a bow tie carrying a tray of folded laundry"
           width={661}
           height={720}
-          sizes="(min-width: 48rem) 26rem, 11rem"
+          sizes="(min-width: 48rem) 26rem, 14rem"
           preload
           decoding="sync" // drawn together with the words; without it the logo sometimes appeared late
         />

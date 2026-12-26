@@ -57,3 +57,21 @@
     height: 3rem;
   }
 }
+
+/* Phones: the board has a screen to itself, then the notes have the next one */
+@media (max-width: 47.99rem) {
+  .shop {
+    padding-top: 0;
+  }
+
+  .scene {
+    grid-template-rows: repeat(2, minmax(var(--fill), auto));
+    align-items: center;
+    gap: 0;
+    padding-bottom: 0;
+  }
+
+  .scene::before {
+    height: 2rem;
+  }
+}
