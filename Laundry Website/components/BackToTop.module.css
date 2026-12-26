@@ -1,0 +1,38 @@
+.track {
+  position: absolute;
+  z-index: 5;
+  inset: 170svh 1rem 0 auto;
+  pointer-events: none; /* the empty track must not block taps on the page under it */
+}
+
+.arrow {
+  position: sticky;
+  top: calc(100svh - 4.5rem);
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  color: var(--white);
+  background: rgb(17 36 72 / 55%);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 55%);
+  pointer-events: auto;
+}
+
+.arrow:hover,
+.arrow:focus-visible {
+  background: var(--navy);
+}
+
+/* Phones: from the second section on, in the corner. The sections leave it room (see Questions and MachineTimes). */
+@media (max-width: 47.99rem) {
+  .track {
+    inset: calc(var(--fill) + 0.5rem) 0.8rem 0 auto;
+  }
+
+  .arrow {
+    top: calc(var(--fill) - 3.5rem);
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}

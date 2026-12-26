@@ -1,0 +1,62 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--white);
+  border-bottom: 1px solid #d5dee9;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: auto;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.brand img {
+  width: auto;
+  height: 2.75rem;
+}
+
+.call {
+  white-space: nowrap;
+}
+
+/* Phones: a round button with only the phone on it */
+@media (max-width: 47.99rem) {
+  .row {
+    gap: 0.75rem;
+  }
+
+  .call {
+    width: 44px;
+    padding: 0;
+  }
+
+  .call span {
+    display: none;
+  }
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -5rem;
+  padding: 0.75rem 1rem;
+  color: var(--white);
+  background: var(--navy);
+}
+
+.skip:focus {
+  top: 0.5rem;
+}

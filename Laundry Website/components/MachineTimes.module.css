@@ -1,0 +1,260 @@
+.bar {
+  position: relative; /* above the waves behind the first section */
+  color: var(--white);
+  background: var(--navy);
+}
+
+.barLayout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 2rem;
+  padding-block: 1.4rem;
+}
+
+.barTitle {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.panel {
+  position: relative;
+  overflow: hidden;
+  color: var(--white);
+  background: linear-gradient(115deg, var(--navy) 62%, var(--blue) 62.1%);
+}
+
+/* Why us above curves down into the panel, closing the bubble that starts over the photo */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: var(--hill);
+  clip-path: var(--curve-down);
+  background: var(--sky);
+}
+
+.layout {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: calc(var(--hill) + 2.25rem);
+}
+
+.words {
+  display: grid;
+  gap: 1rem;
+}
+
+.words h3 {
+  max-width: 20ch;
+  font-size: clamp(1.625rem, 3vw, 2rem);
+}
+
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+}
+
+.times div,
+.times dt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.times dt {
+  font-weight: 700;
+}
+
+.times svg {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+
+/* The machines stand on the panel's bottom edge, the first one larger */
+.machines {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.machines svg {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+}
+
+.machines svg:first-child {
+  flex-grow: 1.18;
+}
+
+.drum {
+  animation: turn 9s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (min-width: 48rem) {
+  .layout {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .words {
+    align-self: center;
+    padding-bottom: 2rem;
+  }
+}
+
+@media (min-width: 62rem) {
+  .panel {
+    display: grid;
+  }
+
+  .layout {
+    grid-template-columns: 1fr minmax(0, clamp(33rem, 44vw, 44rem));
+  }
+}
+
+@media (max-width: 61.99rem) {
+  .panel {
+    display: grid;
+    align-items: end;
+  }
+
+  .barLayout {
+    gap: 0.6rem 2rem;
+    padding-block: 1.1rem;
+  }
+
+  .barTitle {
+    font-size: 1.1875rem;
+  }
+
+  .layout {
+    padding-top: calc(var(--hill) + 1.5rem);
+  }
+
+  .words {
+    gap: 0.75rem;
+  }
+
+  .words h3 {
+    font-size: 1.375rem;
+  }
+
+  .times svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+}
+
+/* Phones: the machines on the floor, and the words halfway between them and the curve, whatever the phone's height */
+@media (max-width: 47.99rem) {
+  .panel {
+    align-items: stretch;
+  }
+
+  .layout {
+    grid-template-rows: 1fr auto;
+    gap: 0.9rem;
+    padding-top: calc(var(--hill) + 0.6rem);
+  }
+
+  .panel .words {
+    align-self: center;
+    gap: 1rem;
+  }
+
+  .words h3 {
+    max-width: none;
+    font-size: min(1.7rem, 6.2vw);
+    white-space: nowrap;
+  }
+
+  /* Two columns, each with its icon beside both lines */
+  .words .times {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .words .times div {
+    position: relative;
+    display: block;
+    padding-left: 3.3rem;
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+
+  .words .times svg {
+    position: absolute;
+    top: 0.1rem;
+    left: 0;
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  /* Wall to wall, past the page's margins, so they are as large as five in a row can be */
+  .machines {
+    gap: 0.2rem;
+    margin-inline: calc(0.4rem - var(--gutter));
+  }
+}
+
+/* Short phones: both times on one line, without their icons */
+@media (max-width: 47.99rem) and (max-height: 620px) {
+  .panel .words {
+    gap: 0.5rem;
+  }
+
+  .words h3 {
+    font-size: 1.25rem;
+  }
+
+  .words .times {
+    display: flex;
+    gap: 0.3rem 1.25rem;
+  }
+
+  .words .times div {
+    display: flex;
+    padding: 0;
+    font-size: 0.9375rem;
+  }
+
+  .words .times svg {
+    display: none;
+  }
+
+  /* Smaller, so all of them show; the back-to-top arrow stands beside them */
+  .machines {
+    width: 44svh;
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 62rem) {
+  .panel .words h3 {
+    font-size: calc(var(--reading) * 1.85);
+  }
+
+  .panel .times {
+    font-size: var(--reading);
+  }
+
+  .panel .times svg {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}

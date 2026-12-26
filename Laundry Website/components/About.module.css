@@ -1,0 +1,320 @@
+.about {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(11rem, 1fr) auto;
+  color: var(--white);
+  background: linear-gradient(100deg, #7d7c85, var(--grey) 35%, #5f5e66); /* the brochure's grey, as metal */
+}
+
+/* The control panel: soap drawer, dial and display */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem var(--gutter);
+  background: linear-gradient(#45444b, var(--charcoal));
+  box-shadow: 0 2px 0 rgb(255 255 255 / 18%);
+}
+
+.drawer {
+  flex: 0 1 11rem;
+  height: 2.6rem;
+  border-radius: 0.35rem;
+  background:
+    linear-gradient(#1f1e22, #3a393f) center 70% / 45% 0.45rem no-repeat,
+    linear-gradient(#77767f, #5a5960);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+
+.power {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.power:has(:focus-visible) {
+  border-radius: 0.35rem;
+  outline: 3px solid var(--white);
+  outline-offset: 4px;
+}
+
+/* One word at a time, both as wide as the longer one, so nothing beside them moves */
+.spin,
+.stop {
+  width: 2.5rem;
+}
+
+.stop,
+.power:has(:checked) .spin {
+  display: none;
+}
+
+.power:has(:checked) .stop {
+  display: block;
+}
+
+.dial {
+  position: relative;
+  flex: none;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(#d9dbdf, #8d9097, #d9dbdf, #8d9097, #d9dbdf);
+  box-shadow: 0 0 0 3px #1f1e22;
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.power:hover .dial {
+  transform: rotate(20deg);
+}
+
+.power:has(:checked) .dial {
+  transform: rotate(135deg);
+}
+
+.dial::after {
+  content: "";
+  position: absolute;
+  inset: 0.25rem auto auto calc(50% - 1.5px);
+  width: 3px;
+  height: 0.7rem;
+  border-radius: 2px;
+  background: var(--navy);
+}
+
+.display {
+  margin-left: auto;
+  padding: 0.35rem 0.9rem 0.45rem;
+  border-radius: 0.35rem;
+  color: #a9e2fa;
+  background: #0c1626;
+  box-shadow: inset 0 0 0 1px #000;
+  line-height: 1.3;
+}
+
+.display h3 {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.display p {
+  font-size: 1rem;
+}
+
+.display strong {
+  white-space: nowrap;
+}
+
+/* The door is as large as the space it gets (cqw, cqh: shares of this box) */
+.front {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.door {
+  --ring: 4.5%;
+
+  position: relative;
+  width: min(100cqw - 2.5rem, 100cqh - 1.3rem);
+  aspect-ratio: 1;
+  padding: var(--ring);
+  border-radius: 50%;
+  background: conic-gradient(from 30deg, #f4f5f7, #a9acb3, #eceef1, #8d9097, #f4f5f7, #a9acb3, #f4f5f7);
+  box-shadow:
+    0 0.5rem 1.2rem rgb(0 0 0 / 40%),
+    0 0 0 0.4rem #4b4a51;
+}
+
+.door img {
+  width: 100%;
+  height: 100%;
+  border: 0.45rem solid #29282c; /* the rubber seal */
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 61% 50%; /* the aisle: machines on one side, tables on the other */
+}
+
+/* Behind the same glass: the photo when the washer is off, the wash when it is on */
+.wash {
+  position: absolute;
+  inset: calc(var(--ring) + 0.45rem);
+  width: auto;
+  height: auto;
+  border-radius: 50%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+}
+
+.about:has(.power :checked) .wash {
+  --run: running;
+
+  opacity: 1;
+  visibility: visible;
+}
+
+/* The glass: a shine along its top left, darker towards the seal */
+.door::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--ring) + 0.45rem);
+  border-radius: 50%;
+  background: radial-gradient(circle at 78% 82%, transparent 66%, rgb(255 255 255 / 45%) 67% 74%, transparent 75%);
+  box-shadow: inset 0 0 1.5rem rgb(0 0 0 / 55%);
+}
+
+/* The handle */
+.door::after {
+  content: "";
+  position: absolute;
+  inset: 41% -1.5% 41% auto;
+  width: 7%;
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, #6e7077, #d9dbdf 45%, #7d8087);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 45%);
+}
+
+.story {
+  display: grid;
+  align-content: center;
+  gap: 0.6rem;
+  padding: 0.5rem var(--gutter) calc(var(--hill) + 0.9rem);
+}
+
+.lead {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Always on one line: as large as the text around it, or smaller where the column is narrow (cqi: a share of the
+   column's width) */
+.promise {
+  container-type: inline-size;
+}
+
+.promise em {
+  display: block;
+  font-size: min(1.12em, 4.05cqi);
+  white-space: nowrap;
+}
+
+/* Why us below rises over the machine */
+.about::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: var(--hill);
+  clip-path: var(--curve-up);
+  background: var(--sky);
+}
+
+/* Phones: room at the foot for the back-to-top arrow, and without the last lines: the first screen, one swipe back,
+   says nearly the same */
+@media (max-width: 47.99rem) {
+  .story {
+    gap: 0.45rem;
+    padding-top: 0;
+    padding-bottom: 3.5rem;
+  }
+
+  /* Up into the empty corner beside the round door, which leaves more height for the door */
+  .story h2 {
+    z-index: 1;
+    margin-top: -1.3rem;
+  }
+
+  .door {
+    --ring: 3.5%;
+  }
+
+  .extra {
+    display: none;
+  }
+}
+
+/* Beside each other from tablets up, under one control panel */
+@media (min-width: 48rem) {
+  .about {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .controls {
+    grid-column: 1 / -1;
+  }
+
+  .front {
+    margin-bottom: calc(var(--hill) * 0.85);
+  }
+
+  .story {
+    padding-left: 1rem;
+  }
+
+  .display p {
+    display: flex;
+    gap: 0.75rem;
+  }
+}
+
+/* Laptops and monitors: the words grow with the screen */
+@media (min-width: 62rem) {
+  .about {
+    --words: max(min(1.1875rem, 1.75vw), min(2.65svh, 1.75vw, 1.625rem));
+  }
+
+  .controls {
+    gap: 1.5rem;
+    padding: 0.8rem max(var(--gutter), 50vw - var(--width) / 2);
+  }
+
+  .story {
+    gap: 0.75rem;
+    max-width: 46rem;
+  }
+
+  /* One line, where the last two words would drop to a second one */
+  .idea {
+    container-type: inline-size;
+  }
+
+  .idea span {
+    display: block;
+    font-size: min(1em, 3.55cqi);
+    white-space: nowrap;
+  }
+
+  .story h2 {
+    font-size: calc(var(--words) * 2.4);
+  }
+
+  .story p:not(.lead) {
+    font-size: var(--words);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .lead {
+    font-size: calc(var(--words) * 1.55);
+  }
+
+  .display h3 {
+    font-size: 1rem;
+  }
+
+  .display p {
+    font-size: 1.25rem;
+  }
+}

@@ -1,0 +1,280 @@
+/* Sintra board: matte white, square corners, a crisp white cut edge. The stacked 1px shadows are that edge;
+   the blurred ones fall on the wall behind it. Sizes are in em, so font-size here scales the whole board. */
+.board {
+  --menu-blue: #0053a0; /* the printed menu's own blue */
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* lets long lines shrink instead of pushing past the edge */
+  gap: 1.2em;
+  padding: 1.4em;
+  border-radius: 1px;
+  color: var(--black);
+  background: linear-gradient(125deg, #fff 55%, #f4f5f6);
+  box-shadow:
+    1px 1px 0 #bfc2c7,
+    2px 2px 0 #eceef0,
+    3px 3px 0 #e8eaec,
+    4px 4px 0 #e5e7ea,
+    5px 5px 0 #e1e3e6,
+    6px 6px 0 #dddfe3,
+    7px 7px 0 #d8dbdf,
+    8px 8px 0 #aeb2b8,
+    18px 24px 24px rgb(0 0 0 / 22%),
+    36px 46px 60px rgb(0 0 0 / 28%);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.prices {
+  display: flex;
+  flex-direction: column;
+}
+
+.prices h2 {
+  padding-bottom: 0.35em;
+  border-bottom: 0.13em solid var(--black);
+  font-size: 2.45em;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.services {
+  display: grid;
+  gap: 0.75em;
+  margin-top: 1.1em;
+}
+
+.services li {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  gap: 0.6em;
+}
+
+.services svg {
+  width: 2.2em;
+  height: 2.2em;
+}
+
+/* NAME ........ price */
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+}
+
+.line strong {
+  color: var(--menu-blue);
+  font-size: 1.35em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dots {
+  flex: 1;
+  min-width: 0.4em;
+  border-bottom: 2px dotted currentColor;
+}
+
+.price {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.addOns {
+  margin: 0.8em 0 1.1em 2.8em; /* lines up with the service names */
+}
+
+.addOns h3,
+.perKilo h3 {
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.addOns span {
+  display: inline-block;
+  width: 2.4em;
+  font-weight: 600;
+}
+
+.perKilo {
+  margin-top: auto;
+  padding: 0.8em 1em;
+  border-radius: 0.6em;
+  color: var(--white);
+  background: var(--menu-blue);
+}
+
+.perKilo p {
+  margin-top: 0.5em;
+  line-height: 1.3;
+}
+
+.perKilo dl {
+  margin-top: 0.3em;
+  white-space: nowrap;
+}
+
+.perKilo dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+
+.perKilo dt {
+  text-transform: uppercase;
+}
+
+.perKilo dd {
+  font-weight: 700;
+}
+
+.perKilo .total {
+  margin-top: 0.25em;
+  padding-top: 0.25em;
+  border-top: 2px solid rgb(255 255 255 / 70%);
+}
+
+/* Phones: the blue panel is a strip under the prices. The logo and the way to reach the shop are enough here;
+   the address is in the contact section. */
+.contacts {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7em;
+  overflow: hidden;
+  padding: 0.8em;
+  border-radius: 0.6em;
+  color: var(--white);
+  background: var(--menu-blue);
+}
+
+.logo {
+  width: 100%;
+  height: auto;
+}
+
+.contacts ul {
+  display: grid;
+  gap: 0.6em;
+}
+
+.contacts a {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contacts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.circle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 50%;
+  color: var(--menu-blue);
+  background: var(--white);
+}
+
+.circle svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.contacts li:last-child,
+.washer {
+  display: none;
+}
+
+/* Wider screens: the printed menu's layout. */
+@media (min-width: 48rem) {
+  .board {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 1.1em;
+    width: min(100%, 29rem);
+    margin-inline: auto;
+    font-size: 0.8125rem;
+  }
+
+  .contacts {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    justify-items: center;
+    padding: 1.2em 0.7em 0;
+  }
+
+  .contacts ul {
+    width: 100%;
+  }
+
+  .logo {
+    width: 85%;
+  }
+
+  .contacts a {
+    display: grid;
+    justify-items: center;
+    gap: 0.3em;
+    font-size: 0.95em;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .contacts li:last-child,
+  .washer {
+    display: block;
+  }
+
+  .washer {
+    align-self: end;
+    width: 100%;
+    stroke: #1b6dc0;
+  }
+}
+
+/* Laptops: as big as the section allows. Its text grows with the section's height, and with the screen's width so the
+   notes beside it keep enough room; the board's own width follows its text. */
+@media (min-width: 62rem) {
+  .board {
+    width: 37em;
+    font-size: max(0.8125rem, min(var(--screen) * 0.0208, 1.1vw));
+  }
+
+  .washer {
+    width: 88%; /* it decides the board's height, and this keeps the section to one screen */
+  }
+}
+
+/* Tablets: the page's sizes are smaller there, so this keeps the board's small print readable */
+@media (min-width: 48rem) and (max-width: 61.99rem) {
+  .board {
+    width: min(100%, 31rem);
+    font-size: 0.875rem;
+  }
+}
+
+/* Phones: the prices only, sized to fit one screen. The number and the Facebook page are in the contact section. */
+@media (max-width: 47.99rem) {
+  .board {
+    font-size: clamp(0.75rem, (var(--fill) - 2.25rem) / 39, 1.0625rem);
+  }
+
+  .prices h2 {
+    font-size: 2em;
+    white-space: nowrap;
+  }
+
+  .contacts {
+    display: none;
+  }
+}
