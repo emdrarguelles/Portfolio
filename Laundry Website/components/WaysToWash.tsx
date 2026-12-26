@@ -19,7 +19,7 @@ export function WaysToWash({ catalog }: { catalog: Catalog }) {
 
       <div className={`${styles.note} ${styles.fullService}`}>
         <h3>Full service</h3>
-        <p className={styles.price}>{peso(dropOff.price)} once, plus wash and dry</p>
+        <p className={styles.price}>{peso(dropOff.price)} once, plus wash and dry. Folding included.</p>
         <p>
           What most customers choose. We wash, dry, and fold it for you in {fullServiceHours.usual}, with no rush fee.
         </p>
