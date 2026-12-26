@@ -62,9 +62,8 @@ export function Contact() {
               <PinIcon />
             </span>
             <h3>Visit</h3>
-            <address>
-              {address.street}, {address.city}, {address.postalCode} {address.region}
-            </address>
+            {/* Short: the map is above, and the footer has the full address */}
+            <address>{address.building}</address>
             <OutsideLink href={links.directions} className={styles.action}>
               Get directions
             </OutsideLink>
