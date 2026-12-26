@@ -7,6 +7,7 @@ export const business = {
   phone: { shown: "0917 320 1822", international: "+639173201822" },
 
   address: {
+    building: "Galleria Residences Tower 1", // the short form, beside the map
     street: "Retail 1, Galleria Residences Tower 1, Osmeña Blvd cor. Industry St",
     city: "Cebu City",
     postalCode: "6000",
