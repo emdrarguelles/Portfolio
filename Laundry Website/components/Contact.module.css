@@ -169,25 +169,132 @@
   }
 }
 
-/* Phones: only the part of the photo with the butler on the door, so the ways to reach us come sooner */
-@media (max-width: 47.99rem) {
-  .apps {
-    gap: 0.25rem; /* all three fit beside each other on the smallest phones */
-  }
-
-  .door {
-    max-width: 25rem;
-  }
-
-  .door img {
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    object-position: 50% 72%;
-  }
-}
-
 @media (min-width: 48rem) and (max-width: 61.99rem) {
   .layout {
     grid-template-columns: 15.5rem 1fr;
+  }
+}
+
+/* Phones: four rows, each with its name on the left and what to tap on the right. Together with the footer they fill
+   the last screen, and the photo takes the height that is left. */
+@media (max-width: 47.99rem) {
+  .section {
+    align-content: stretch;
+    min-height: calc(var(--fill) - var(--footer));
+    padding-block: 1.25rem 0.5rem;
+  }
+
+  .layout {
+    grid-template-rows: auto minmax(6rem, 1fr) auto;
+    gap: 0.9rem;
+  }
+
+  .door {
+    position: relative;
+    max-width: none;
+    max-height: 23rem;
+  }
+
+  .door img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 68%;
+  }
+
+  .door figcaption,
+  .extra {
+    display: none;
+  }
+
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .ways li {
+    grid-template-columns: auto 1fr auto;
+    gap: 0 0.7rem;
+    padding-block: 0.15rem;
+  }
+
+  .ways li + li {
+    border-top: 1px solid rgb(255 255 255 / 22%);
+  }
+
+  .ways h3 {
+    font-size: 1.125rem;
+  }
+
+  .ways .action {
+    grid-row: 1;
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ways p {
+    font-size: 0.9rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  /* The hours under "Call", and the number beside both */
+  .ways li:first-child {
+    padding-bottom: 0.45rem;
+  }
+
+  .ways li:first-child .icon,
+  .ways li:first-child .action {
+    grid-row: 1 / 3;
+  }
+
+  .ways li:first-child h3 {
+    align-self: end;
+  }
+
+  .ways li:first-child p {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .ways address {
+    grid-column: 2 / -1;
+    margin-top: -0.35rem; /* the link above it has room to spare for the thumb */
+    padding-bottom: 0.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .icon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .icon svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .apps {
+    gap: 0.3rem;
+  }
+
+  .apps a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  .apps svg {
+    width: 2.25rem;
+    min-width: 0;
+    height: 2.25rem;
+    min-height: 0;
   }
 }

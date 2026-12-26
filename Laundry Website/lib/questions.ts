@@ -29,7 +29,7 @@ export function getQuestions(catalog: Catalog): Question[] {
     },
     {
       question: "When will my drop-off laundry be ready?",
-      answer: `Usually in ${fullServiceHours.usual}, so drop it off before ${cutOffs.sameDay} to collect it the same day. On busy days it can take ${fullServiceHours.busy}, or until the next day. Anything we receive after ${cutOffs.sameDay} is usually ready the next day. Ask us for a time when you drop it off. If you need it sooner, tell us: we never charge a rush fee.`,
+      answer: `Our standard turnaround time is ${fullServiceHours.usual}, so drop it off before ${cutOffs.sameDay} to collect it the same day. On busy days it can take ${fullServiceHours.busy}, or until the next day. Anything we receive after ${cutOffs.sameDay} is ready the next day. Ask us for a time when you drop it off. If you need it sooner, tell us: we never charge a rush fee.`,
     },
     {
       question: "Do jeans, bedding or delicates cost more?",

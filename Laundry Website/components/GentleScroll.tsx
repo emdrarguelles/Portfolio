@@ -30,22 +30,27 @@ const lessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const headerSpace = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
 
-/** The contact bar at the bottom of a phone screen */
-const barSpace = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
-
 const lastScroll = () => document.documentElement.scrollHeight - innerHeight;
 
-/** Where the wheel stops: the top of each section, and further down any section taller than the screen, so nothing
+/** The sections, plus any part of one that its styles make a stop of its own (on phones, the notes after the menu) */
+function getScreens() {
+  return [...document.querySelectorAll("main > section, main > section > * > *")].filter(
+    (part) => part.matches("main > section") || getComputedStyle(part).scrollSnapAlign === "start",
+  );
+}
+
+/** Where the wheel stops: the top of each screen, and further down any that is taller than the visitor's, so nothing
  *  is skipped. The end of the page is last. */
 function getStops() {
   const header = headerSpace();
-  const room = innerHeight - header - barSpace();
+  const room = innerHeight - header;
   const stops: number[] = [];
 
-  document.querySelectorAll("main > section").forEach((section) => {
-    const { top, height } = section.getBoundingClientRect();
+  getScreens().forEach((screen, i, screens) => {
+    const { top, bottom } = screen.getBoundingClientRect();
+    const end = screens[i + 1]?.getBoundingClientRect().top ?? bottom;
     const start = scrollY + top - header;
-    const hidden = height - room;
+    const hidden = end - top - room;
 
     stops.push(start);
     for (let shown = room * 0.85; shown < hidden; shown += room * 0.85) stops.push(start + shown);

@@ -262,3 +262,19 @@
     font-size: 0.875rem;
   }
 }
+
+/* Phones: the prices only, sized to fit one screen. The number and the Facebook page are in the contact section. */
+@media (max-width: 47.99rem) {
+  .board {
+    font-size: clamp(0.75rem, (var(--fill) - 2.25rem) / 39, 1.0625rem);
+  }
+
+  .prices h2 {
+    font-size: 2em;
+    white-space: nowrap;
+  }
+
+  .contacts {
+    display: none;
+  }
+}

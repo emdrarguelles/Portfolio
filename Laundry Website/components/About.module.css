@@ -114,7 +114,7 @@
   }
 
   .photo {
-    max-height: 17rem;
+    max-height: clamp(8rem, 100svh - 37rem, 17rem); /* what the words leave free on the screen */
   }
 }
 
@@ -123,5 +123,48 @@
   .photo {
     height: 0;
     min-height: 100%;
+  }
+}
+
+/* Laptops and monitors: the words grow with the screen, to fill the grey side */
+@media (min-width: 62rem) {
+  .panel {
+    --words: max(min(1.1875rem, 1.75vw), min(2.75svh, 1.75vw, 1.625rem));
+  }
+
+  .story,
+  .hours {
+    max-width: 48rem;
+  }
+
+  .story {
+    padding-block: 2rem 1.25rem;
+  }
+
+  .hours {
+    padding-bottom: calc(var(--hill) + 1.75rem);
+    margin-right: max(var(--gutter), 100% - 48rem + var(--gutter));
+  }
+
+  .story h2 {
+    font-size: calc(var(--words) * 2.4);
+  }
+
+  .story p:not(.lead) {
+    font-size: var(--words);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .lead {
+    font-size: calc(var(--words) * 1.55);
+  }
+
+  .hours h3 {
+    font-size: calc(var(--words) * 1.35);
+  }
+
+  .hours p {
+    font-size: calc(var(--words) * 1.1);
   }
 }

@@ -77,3 +77,55 @@
     margin-top: 0.35rem;
   }
 }
+
+/* Phones: one heavy rule under the heading, like the menu board's, and none between the reasons. Short enough that the
+   machines below are on the same screen. */
+@media (max-width: 47.99rem) {
+  .words {
+    padding-block: 1.4rem 0.4rem;
+  }
+
+  .words h2 {
+    padding-bottom: 0.7rem;
+    border-bottom: 0.3rem solid var(--navy);
+    font-size: clamp(1.625rem, 8vw, 2.25rem);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .reasons {
+    gap: clamp(0.8rem, 8svh - 2.9rem, 1.75rem); /* airier on a tall phone */
+    margin-top: 0.9rem;
+  }
+
+  .reasons li {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .reasons h3 {
+    font-size: 1.1875rem;
+  }
+
+  .reasons p {
+    margin-top: 0.15rem;
+    line-height: 1.45;
+  }
+}
+
+@media (min-width: 62rem) {
+  .words h2 {
+    font-size: clamp(2.75rem, 5.6svh, 3.25rem);
+  }
+
+  .reasons h3 {
+    font-size: min(2.6vw, var(--reading) * 1.85);
+  }
+
+  .reasons p {
+    max-width: none;
+    font-size: var(--reading);
+    text-wrap: pretty;
+    line-height: 1.5;
+  }
+}

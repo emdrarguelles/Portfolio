@@ -56,17 +56,23 @@
   }
 }
 
-/* Phones: the shop's line under the logo and the motto */
+/* Phones: no address, it is right above. One row, so the last screen holds the contact section and this. */
 @media (max-width: 47.99rem) {
+  .layout {
+    flex-wrap: nowrap;
+    height: var(--footer);
+    padding-block: 0;
+  }
+
   .logo {
-    height: 2.75rem;
+    height: 2.5rem;
+  }
+
+  .motto {
+    font-size: 1.125rem;
   }
 
   .shop {
-    width: 100%;
-    max-width: none;
-    margin-left: 0;
-    padding-right: 3.5rem; /* room for the back-to-top arrow */
-    text-align: left;
+    display: none;
   }
 }

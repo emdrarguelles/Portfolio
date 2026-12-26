@@ -42,7 +42,7 @@ export function ServicesBar({ catalog }: { catalog: Catalog }) {
               <ServiceIcon id="drop-off" />
               Full service
             </dt>
-            <dd>usually {fullServiceHours.usual}</dd>
+            <dd>{fullServiceHours.usual}</dd>
           </div>
           <div>
             <dt>

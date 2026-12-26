@@ -28,15 +28,23 @@
   height: 2.75rem;
 }
 
-/* Phones: the contact bar at the bottom of the screen has the Call button */
 .call {
-  display: none;
+  white-space: nowrap;
 }
 
-@media (min-width: 48rem) {
+/* Phones: a round button with only the phone on it */
+@media (max-width: 47.99rem) {
+  .row {
+    gap: 0.75rem;
+  }
+
   .call {
-    display: inline-flex;
-    white-space: nowrap;
+    width: 44px;
+    padding: 0;
+  }
+
+  .call span {
+    display: none;
   }
 }
 

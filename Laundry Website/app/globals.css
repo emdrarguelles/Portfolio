@@ -168,6 +168,7 @@ a {
   :root {
     --section: 3rem;
     --screen: clamp(45rem, 100svh - var(--header), 54rem);
+    --reading: clamp(1.1875rem, 2.35svh, 1.375rem); /* Why us: larger on a taller screen */
   }
 
   main > section {
@@ -228,17 +229,15 @@ a {
   white-space: nowrap;
 }
 
-/* Room for the contact bar at the bottom of a phone screen */
 @media (max-width: 47.99rem) {
   :root {
-    --bar: calc(4rem + env(safe-area-inset-bottom));
-    --fill: calc(100svh - var(--header) - var(--bar));
-
-    scroll-padding-bottom: var(--bar);
+    --fill: calc(100svh - var(--header));
+    --footer: 4.25rem; /* shares the last screen with the contact section */
   }
 
-  body {
-    padding-bottom: var(--bar);
+  h2 {
+    font-size: 1.75rem;
+    font-weight: 800;
   }
 
   /* Narrow enough for two buttons side by side */

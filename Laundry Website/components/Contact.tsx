@@ -29,20 +29,20 @@ export function Contact() {
               <PhoneIcon />
             </span>
             <h3>Call</h3>
-            <p>
-              {hours.days}, {hours.shown}
-            </p>
-            <a href={callLink}>{phone.shown}</a>
+            <p>Daily, {hours.shown}</p>
+            <a href={callLink} className={styles.action}>
+              {phone.shown}
+            </a>
           </li>
           <li>
             <span className={styles.icon}>
               <MessageIcon />
             </span>
             <h3>Message</h3>
-            <p>
+            <p className={styles.extra}>
               WhatsApp and Viber: <span className={styles.number}>{phone.shown}</span>
             </p>
-            <div className={styles.apps}>
+            <div className={`${styles.apps} ${styles.action}`}>
               {messageApps.map((app) => (
                 <OutsideLink key={app.name} href={app.href} title={app.name}>
                   {app.icon}
@@ -56,8 +56,10 @@ export function Contact() {
               <FacebookIcon />
             </span>
             <h3>Follow</h3>
-            <p>Photos and posts from the shop.</p>
-            <OutsideLink href={links.facebook}>The Laundry Butler on Facebook</OutsideLink>
+            <p className={styles.extra}>Photos and posts from the shop.</p>
+            <OutsideLink href={links.facebook} className={styles.action}>
+              See us on Facebook
+            </OutsideLink>
           </li>
           <li>
             <span className={styles.icon}>
@@ -67,8 +69,12 @@ export function Contact() {
             <address>
               {address.street}, {address.city}, {address.postalCode} {address.region}
             </address>
-            <OutsideLink href={links.directions}>Get directions</OutsideLink>
-            <OutsideLink href={links.googleListing}>Read our Google reviews</OutsideLink>
+            <OutsideLink href={links.directions} className={styles.action}>
+              Get directions
+            </OutsideLink>
+            <OutsideLink href={links.googleListing} className={styles.extra}>
+              Read our Google reviews
+            </OutsideLink>
           </li>
         </ul>
       </div>

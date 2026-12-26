@@ -158,3 +158,58 @@
     height: 1.6rem;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .layout {
+    gap: 0.9rem;
+    padding-top: calc(var(--hill) + 0.6rem);
+  }
+
+  .panel .words {
+    gap: 0.5rem;
+  }
+
+  .words h3 {
+    max-width: none;
+    font-size: 1.25rem;
+  }
+
+  .words .times {
+    gap: 0.3rem 1.25rem;
+  }
+
+  /* Smaller on a short phone, so all of them show */
+  .machines {
+    width: min(100%, 54svh);
+  }
+}
+
+/* Short phones */
+@media (max-width: 47.99rem) and (max-height: 700px) {
+  .panel .times svg {
+    display: none; /* so both times share one line */
+  }
+
+  .words .times {
+    font-size: 0.9375rem;
+  }
+
+  .machines {
+    width: 44svh;
+  }
+}
+
+@media (min-width: 62rem) {
+  .panel .words h3 {
+    font-size: calc(var(--reading) * 1.85);
+  }
+
+  .panel .times {
+    font-size: var(--reading);
+  }
+
+  .panel .times svg {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
