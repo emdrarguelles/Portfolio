@@ -26,6 +26,8 @@ export type Catalog = {
   /** What a full load works out to for each kilo */
   perKilo: { wash: number; dry: number; washAndDry: number };
   minutes: { wash: number; dry: number };
+  /** Added at no charge when a load is still damp after its dry */
+  freeExtraDrying: string;
   /** How long drop-off laundry takes, on a usual day and on a busy one (busy can also mean the next day) */
   fullServiceHours: { usual: string; busy: string };
   /** Drop off before sameDay to get it back that day; self-service customers must start by selfService */
@@ -52,6 +54,7 @@ const catalog: Catalog = {
   maxKilosPerLoad: 8,
   perKilo: { wash: 15, dry: 15, washAndDry: 30 },
   minutes: { wash: 35, dry: 40 },
+  freeExtraDrying: "10 to 20 minutes",
   fullServiceHours: { usual: "4 to 6 hours", busy: "6 to 8 hours" },
   cutOffs: { sameDay: "4:00 PM", selfService: "6:00 PM" },
 };
