@@ -34,6 +34,11 @@
   text-wrap: balance;
 }
 
+/* The shop's promise, in the poster's bold italic */
+.story strong {
+  font-style: italic;
+}
+
 .hours {
   max-width: calc(40rem - 2 * var(--gutter));
   margin-inline: var(--gutter);
