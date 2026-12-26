@@ -177,9 +177,10 @@ a {
   }
 }
 
-/* Touch: a swipe settles on the start of a section. In a section taller than the screen the finger moves freely until
-   its end. Mouse wheels are handled in GentleScroll.tsx. */
-@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+/* Tablets: a swipe settles on the start of a section. In a section taller than the screen the finger moves freely until
+   its end. Phones scroll freely: the browser hides its address bar on the way down, so the stops never lined up there
+   and the page pulled against the finger. Mouse wheels are handled in GentleScroll.tsx. */
+@media (min-width: 48rem) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   html {
     scroll-snap-type: y mandatory;
   }

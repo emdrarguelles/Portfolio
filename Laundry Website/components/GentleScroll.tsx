@@ -65,7 +65,7 @@ function getStops() {
 //    smooth scroll has a fixed speed that feels rushed on long jumps.
 // 2. One turn of the wheel (or one swipe on the trackpad) goes to the next section. CSS scroll snapping was tried
 //    first: it bounced back to the same section unless the wheel was turned hard. Fingers don't have that problem, so
-//    touch uses the snapping in globals.css.
+//    tablets use the snapping in globals.css. Phones scroll freely.
 // Keyboard, scroll bar, and people who asked for less motion keep the browser's behavior.
 export function GentleScroll() {
   useEffect(() => {
