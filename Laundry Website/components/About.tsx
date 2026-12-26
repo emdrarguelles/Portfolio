@@ -20,9 +20,10 @@ export function About() {
           <h2>About us</h2>
           <p className={styles.lead}>Everyone deserves a butler.</p>
           <p>
-            That was the idea when we opened in March 2025, and it still is. Leave your laundry with us and we’ll handle
-            the rest. From hotel guests and Galleria residents to anyone running errands at Robinsons Galleria, and even
-            travelers with a suitcase full of clothes, we’ve got you.
+            That was the idea when we opened in March 2025, and it still is.{" "}
+            <strong>Just leave your laundry with us and we’ll handle the rest.</strong> From hotel guests and Galleria
+            residents to anyone running errands at Robinsons Galleria, and even travelers with a suitcase full of
+            clothes, we’ve got you.
           </p>
           <p>
             Hand us your bag and get your day back, or take a seat while your load spins. And on the days when even the
