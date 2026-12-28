@@ -20,11 +20,23 @@ Before a pull request: `npm run format`, `npm run typecheck`, `npm run lint`, `n
 | A service or price              | `lib/catalog.ts`                        |
 | Phone, address, hours or links  | `lib/business.ts`                       |
 | A question and its answer       | `lib/questions.ts`                      |
+| Things to do while you wait     | `lib/nearby.ts`                         |
 | The title and text Google shows | `app/layout.tsx`                        |
 | The picture shown when shared   | `app/opengraph-image.png` (1200 by 630) |
 
 The share picture, the Google description and some sentences also contain the hours and the services as
 plain text. If those change, search the folder for the old words.
+
+## Things to do while you wait
+
+A map of our block. `lib/nearby.ts` holds the words, and `lib/block-map.ts` says where each building is.
+
+- The places belong to other businesses. Each one is marked `draft: true` until its owner has agreed to the words.
+- Drafts are left out when `SITE_LIVE` is `true`. With nothing to show, the whole section is hidden.
+- One with an `ends` date comes down by itself after that day.
+
+The map itself is drawn by `scripts/make-map.mjs` from the sprites in `assets/map/`. After changing a building there,
+run `npm run map`, then move its place in `lib/block-map.ts` too.
 
 ## Photos
 
@@ -55,4 +67,5 @@ None of this is built yet.
 ## Licenses
 
 The Outfit font is under the SIL Open Font License (`assets/fonts/Outfit-OFL.txt`). The logo and the shop
-photos belong to The Laundry Butler.
+photos belong to The Laundry Butler. The map’s sprites are listed in
+`assets/map/credits.txt`, and its layout is based on data © OpenStreetMap contributors (ODbL).

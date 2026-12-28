@@ -14,6 +14,14 @@ const outfit = localFont({
   adjustFontFallback: false,
 });
 
+// Kenney's pixel font (CC0), for the names on the map
+const pixelFont = localFont({
+  src: "../assets/fonts/KenPixel-MiniSquare.woff2",
+  variable: "--font-pixel",
+  display: "swap",
+  preload: false, // the map is far down the page
+});
+
 const title = "Laundry Service in Cebu City | The Laundry Butler";
 const description =
   "Drop off your laundry for wash, dry, and fold, or use our self-service machines. At Galleria Residences, by Robinsons Galleria Cebu. Open daily, 8 AM to 8 PM.";
@@ -33,7 +41,7 @@ export const viewport: Viewport = { themeColor: "#69c8ef" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-PH" className={outfit.variable}>
+    <html lang="en-PH" className={`${outfit.variable} ${pixelFont.variable}`}>
       <body>{children}</body>
     </html>
   );

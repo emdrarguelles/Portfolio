@@ -1,0 +1,24 @@
+Pictures used for the map of the block
+
+city-tiles.png
+  RPG Urban Pack 1.0, by Kenney (www.kenney.nl)
+  Licence: CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/)
+
+customers.png, shop-owner.png
+  MetroCity - Free Top Down Character Pack, by JIK-A-4
+  https://jik-a-4.itch.io/metrocity-free-topdown-character-pack
+  Licence: CC0 1.0. Changed: layers combined, colours softened, some skin and hair colours mixed.
+
+../fonts/KenPixel-MiniSquare.woff2
+  KenPixel Mini Square, by Kenney (www.kenney.nl), from https://opengameart.org/content/kenney-fonts
+  Licence: CC0 1.0. Changed: saved as woff2.
+
+street.png, basket.png
+  Drawn by AI (Claude) for Ed's game Laundry Sim. The shopfront is modelled on a photo of the shop, and the towers
+  on how the condo looks from the street.
+
+logo.png, sign.png
+  The Laundry Butler's own logo and round sign, made smaller. The logo is not free to reuse.
+
+The layout of the block is based on map data © OpenStreetMap contributors
+  https://www.openstreetmap.org/copyright (ODbL)
