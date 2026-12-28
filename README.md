@@ -44,6 +44,26 @@ See the [screenshots, decisions, and code samples](Laundry%20POS/README.md). The
 
 ---
 
+### 🎓 EdspertCoding (2026, in progress)
+
+A coding practice app that teaches mostly with real code from my own projects. You read a piece of code, write it yourself, and explain it in your own words. I made it to understand my own projects well enough to write and explain them without help.
+
+I set how it teaches and what gets built, and review each part. The code and lessons are written with AI assistance.
+
+**Key Features:**
+
+* 79 lessons, from HTML and CSS to React, SQL, Python, and Git
+* Code that runs and is checked inside the lesson, with a real terminal for Git
+* Skill levels based only on finished lessons, with a record of every try
+* Profiles, so several people can learn on one PC
+* Layouts for phone, tablet, laptop, and full HD screens
+
+See the [screenshots, decisions, and code samples](EdspertCoding/README.md). The full code is private because many lessons quote the Laundry POS.
+
+**Stack:** Next.js · React · TypeScript · CSS Modules · Monaco Editor · Pyodide
+
+---
+
 ### 📊 COVID-19 Pandemic Steam Gaming Analysis (2021)
 
 Exploratory data analysis on Steam gaming trends during the COVID-19 pandemic, focusing on player behavior shifts and engagement patterns during global lockdowns.
