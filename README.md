@@ -38,7 +38,7 @@ I set the requirements and business rules, and test each part. The code is writt
 * Multiple branches, with access by role
 * Data is saved in files for now, with a database planned for a later phase
 
-Screenshots and code samples are coming soon.
+See the [screenshots, decisions, and code samples](Laundry%20POS/README.md). The full code is private because the system is built for a real business.
 
 **Stack:** Next.js · React · TypeScript · Server Actions · Recharts
 
