@@ -1,0 +1,63 @@
+# The Laundry POS's automatic checks: type-check, lint, layout and tests.
+# A red cross on a pull request means one of them failed: open Details to see which.
+# Needs no secrets and no real data (the tests make their own throwaway folders).
+name: POS checks
+
+on:
+  # Every pull request that changes the POS or this file
+  pull_request:
+    paths: ["POS/POS_fe/**", ".github/workflows/pos-checks.yml"]
+  # After a merge, and on ci/ branches (to try changes to this file)
+  push:
+    branches: [development, main, "ci/**"]
+    paths: ["POS/POS_fe/**", ".github/workflows/pos-checks.yml"]
+
+# May only read the code
+permissions:
+  contents: read
+
+# A newer push to the same branch stops the older run
+concurrency:
+  group: pos-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Type-check, lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: POS/POS_fe
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: POS/POS_fe/package-lock.json
+
+      # Exactly the versions in package-lock.json
+      - name: Install packages
+        id: install
+        run: npm ci
+
+      # Each check runs even if the one before failed, so one run shows every problem
+      - name: Type-check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+
+      - name: Layout (Prettier)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run format:check
+
+      - name: Tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
