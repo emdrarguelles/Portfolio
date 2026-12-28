@@ -1,2 +1,5 @@
 # Local Netlify folder
 .netlify
+
+# The Laundry POS has its own repo now
+/POS/
