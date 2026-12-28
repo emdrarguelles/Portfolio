@@ -271,11 +271,11 @@ for (const y of [72, 134]) {
     fill(x - 2, y + 15, 16, 2, "f1dfbd");
   }
 }
-box(506, 91, 132, 39, "3a1420"); // the sign
-fill(508, 93, 128, 1, "d9a441");
-fill(508, 127, 128, 1, "d9a441");
-fill(508, 93, 1, 35, "d9a441");
-fill(635, 93, 1, 35, "d9a441");
+box(524, 97, 96, 28, "3a1420"); // the sign
+fill(526, 99, 92, 1, "d9a441");
+fill(526, 122, 92, 1, "d9a441");
+fill(526, 99, 1, 24, "d9a441");
+fill(617, 99, 1, 24, "d9a441");
 box(556, 146, 32, 32, "ffd98a"); // the lobby
 fill(571, 147, 2, 31, INK);
 fill(559, 150, 4, 20, "fff1c9");
@@ -353,9 +353,9 @@ for (let i = 0; i < 4; i++) box(530 + i * 4, 202 - i * 4, 84 - i * 8, 10, "f0e4c
 box(530, 206, 84, 162, "f0e4cf");
 glass(536, 212, 72, 46, 4);
 fill(536, 235, 72, 1, INK);
-box(496, 262, 152, 30, "112448"); // the sign, with light bulbs around it
-for (let x = 500; x < 646; x += 8) for (const y of [264, 288]) fill(x, y, 2, 2, "ffe08a");
-for (const y of [272, 280]) for (const x of [498, 644]) fill(x, y, 2, 2, "ffe08a");
+box(476, 262, 192, 30, "112448"); // the sign, with light bulbs around it
+for (let x = 480; x < 666; x += 8) for (const y of [264, 288]) fill(x, y, 2, 2, "ffe08a");
+for (const y of [272, 280]) for (const x of [478, 664]) fill(x, y, 2, 2, "ffe08a");
 glass(536, 298, 72, 70, 4);
 fill(571, 298, 2, 70, INK);
 fill(566, 330, 2, 14, "f0e4cf");
