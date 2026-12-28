@@ -1,4 +1,4 @@
-# EdspertCoding (2026, in progress)
+# EdspertCoding (2026)
 
 A coding practice app that runs on my own PC. It teaches mostly with real code from my own projects: read a piece of it, write it yourself, then explain it in your own words.
 

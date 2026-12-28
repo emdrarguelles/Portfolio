@@ -44,7 +44,7 @@ See the [screenshots, decisions, and code samples](Laundry%20POS/README.md). The
 
 ---
 
-### 🎓 EdspertCoding (2026, in progress)
+### 🎓 EdspertCoding (2026)
 
 A coding practice app that teaches mostly with real code from my own projects. You read a piece of code, write it yourself, and explain it in your own words. I made it to understand my own projects well enough to write and explain them without help.
 
