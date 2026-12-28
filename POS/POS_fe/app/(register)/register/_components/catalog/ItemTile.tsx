@@ -145,7 +145,11 @@ export default function ItemTile({ item, onPick }: ItemTileProps) {
   const range = new Set(item.options.map((o) => o.price)).size > 1;
 
   return (
-    <button type="button" className={range ? `${styles.tile} ${styles.tileRange}` : styles.tile} onClick={() => onPick(item)}>
+    <button
+      type="button"
+      className={range ? `${styles.tile} ${styles.tileRange}` : styles.tile}
+      onClick={() => onPick(item)}
+    >
       <span className={styles.tileIcon}>
         <Icon size={18} aria-hidden="true" />
       </span>

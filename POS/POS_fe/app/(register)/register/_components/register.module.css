@@ -123,7 +123,9 @@
   text-align: left;
   overflow: hidden;
   box-shadow: 0 1px 3px rgb(var(--navy-rgb) / 0.15);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
 }
 
 /* Soft circle in the corner, like the stat cards */
@@ -1286,7 +1288,6 @@
   margin-top: 0;
 }
 
-
 .payHint {
   margin: 8px 0 0;
   font-size: 13px;
@@ -1553,4 +1554,3 @@
   color: var(--text);
   background: var(--white);
 }
-

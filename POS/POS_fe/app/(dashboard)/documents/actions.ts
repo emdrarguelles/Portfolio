@@ -15,7 +15,11 @@ function refresh() {
   revalidatePath("/payroll", "layout");
 }
 
-export async function saveThirteenthAction(staffId: unknown, year: unknown, raw: unknown): Promise<DocumentActionResult> {
+export async function saveThirteenthAction(
+  staffId: unknown,
+  year: unknown,
+  raw: unknown,
+): Promise<DocumentActionResult> {
   const manager = await staffForAction("admin");
   if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await saveThirteenth(staffId, year, raw, { id: manager.id, name: manager.name });

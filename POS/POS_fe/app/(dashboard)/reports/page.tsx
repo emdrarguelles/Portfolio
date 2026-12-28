@@ -37,7 +37,11 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   const shown = await readBranchView(reportsBranchParam(raw.branch, me), me);
   if (shown.view === null) return <NoBranchNotice isAdmin={false} what="Reports" />;
   const branch = shown.view;
-  const [pl, other, imports] = await Promise.all([getProfitAndLoss(from, to, branch), readOtherExpenses(), readOtherImports()]);
+  const [pl, other, imports] = await Promise.all([
+    getProfitAndLoss(from, to, branch),
+    readOtherExpenses(),
+    readOtherImports(),
+  ]);
   const fileOf = new Map(imports.map((u) => [u.id, u.fileName]));
   const branchName = (id: number | null) => (id === null ? WHOLE_BUSINESS_LABEL : branchViewLabel(id, shown.branches));
   const otherRows: OtherRow[] = otherExpensesFor(other, from, to, branch).map((e) => ({

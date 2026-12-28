@@ -14,7 +14,14 @@ import styles from "./reports.module.css";
 /** −₱1,234.00 for a minus (a real minus sign, easy to see) */
 const money = (n: number) => (n < 0 ? `−${formatPeso(-n)}` : formatPeso(n));
 
-function Row({ label, amount, note, minus, strong, tone }: {
+function Row({
+  label,
+  amount,
+  note,
+  minus,
+  strong,
+  tone,
+}: {
   label: string;
   amount: number;
   note?: string;
@@ -52,7 +59,12 @@ function Lines({ lines, empty, minus }: { lines: PlLine[]; empty: string; minus?
   );
 }
 
-export default function PlStatement({ pl, from, to, branchLabel }: {
+export default function PlStatement({
+  pl,
+  from,
+  to,
+  branchLabel,
+}: {
   pl: ProfitAndLoss;
   from: string;
   to: string;
@@ -73,7 +85,9 @@ export default function PlStatement({ pl, from, to, branchLabel }: {
       <table className={styles.statement}>
         <tbody>
           <tr className={styles.section}>
-            <th colSpan={2} scope="colgroup">Sales</th>
+            <th colSpan={2} scope="colgroup">
+              Sales
+            </th>
           </tr>
           <Row label="Gross sales" amount={pl.grossSales} note="Before discounts" />
           <Row label="Discounts" amount={pl.discounts} minus />
@@ -95,13 +109,17 @@ export default function PlStatement({ pl, from, to, branchLabel }: {
           )}
 
           <tr className={styles.section}>
-            <th colSpan={2} scope="colgroup">Expenses (Cash Drawer)</th>
+            <th colSpan={2} scope="colgroup">
+              Expenses (Cash Drawer)
+            </th>
           </tr>
           <Lines lines={pl.expenses} empty="No expenses in Cash Drawer for these dates." minus />
           <Row label="Cash Drawer expenses" amount={pl.cashDrawerTotal} minus />
 
           <tr className={styles.section}>
-            <th colSpan={2} scope="colgroup">Other expenses (typed on Reports)</th>
+            <th colSpan={2} scope="colgroup">
+              Other expenses (typed on Reports)
+            </th>
           </tr>
           {pl.otherBySection.length === 0 ? (
             <Lines lines={[]} empty="No other expenses for these dates." />
@@ -140,7 +158,9 @@ export default function PlStatement({ pl, from, to, branchLabel }: {
           />
 
           <tr className={styles.section}>
-            <th colSpan={2} scope="colgroup">Salaries (closed cut-offs paid in these dates)</th>
+            <th colSpan={2} scope="colgroup">
+              Salaries (closed cut-offs paid in these dates)
+            </th>
           </tr>
           <Lines lines={pl.salaries} empty="No closed cut-off was paid in these dates." minus />
           <Row label="Total salaries" amount={pl.salariesTotal} minus strong />
@@ -167,8 +187,8 @@ export default function PlStatement({ pl, from, to, branchLabel }: {
         <div className={styles.aside}>
           <h3 className={styles.asideTitle}>Moved to the bank (not an expense)</h3>
           <p className={styles.asideHint}>
-            Cash Drawer entries with &quot;deposit&quot; in the name, e.g. Deposit to bank, GCash deposit. They lower the
-            cash in the drawer but aren&apos;t costs, so they&apos;re left out above.
+            Cash Drawer entries with &quot;deposit&quot; in the name, e.g. Deposit to bank, GCash deposit. They lower
+            the cash in the drawer but aren&apos;t costs, so they&apos;re left out above.
           </p>
           <table className={styles.statement}>
             <tbody>

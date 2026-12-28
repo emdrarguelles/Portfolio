@@ -53,7 +53,10 @@ export default function ThirteenthTable({ rows, year, today, company }: Thirteen
     setMessage(null);
     setDraft(
       r.doc
-        ? { releaseDate: r.doc.releaseDate, lines: r.doc.lines.map((l) => ({ rate: String(l.rate), months: String(l.months) })) }
+        ? {
+            releaseDate: r.doc.releaseDate,
+            lines: r.doc.lines.map((l) => ({ rate: String(l.rate), months: String(l.months) })),
+          }
         : { releaseDate: today, lines: [{ rate: String(r.currentRate), months: "" }] },
     );
   }
@@ -86,7 +89,12 @@ export default function ThirteenthTable({ rows, year, today, company }: Thirteen
       sortValue: (r) => r.total ?? -1,
       cell: (r) => (r.total === null ? DASH : formatPeso(r.total)),
     },
-    { key: "saved", label: "Saved", width: 230, cell: (r) => (r.savedText ? <span className={styles.sub}>{r.savedText}</span> : DASH) },
+    {
+      key: "saved",
+      label: "Saved",
+      width: 230,
+      cell: (r) => (r.savedText ? <span className={styles.sub}>{r.savedText}</span> : DASH),
+    },
     {
       key: "payslip",
       label: "Payslip",

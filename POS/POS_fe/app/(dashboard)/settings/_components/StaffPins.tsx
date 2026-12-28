@@ -131,12 +131,11 @@ export default function StaffPins({
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>Staff PINs</h2>
       <p className={styles.sectionHint}>
-        Each person signs in with their username and 4-digit PIN (it can&apos;t start with 0). At
-        the Register, Switch still lists names: tap yours, then enter the same PIN. The same PIN
-        will also clock them in and out on the Staff page, at their home branch only. Super Admins
-        can open everything on every branch. Branch Supervisors and {roleLabel.attendant}s can use the
-        Register, Cash Drawer, Transactions and Staff, plus what is ticked for their role in
-        Settings → Access Level; a Branch Supervisor sees only their home branch.
+        Each person signs in with their username and 4-digit PIN (it can&apos;t start with 0). At the Register, Switch
+        still lists names: tap yours, then enter the same PIN. The same PIN will also clock them in and out on the Staff
+        page, at their home branch only. Super Admins can open everything on every branch. Branch Supervisors and{" "}
+        {roleLabel.attendant}s can use the Register, Cash Drawer, Transactions and Staff, plus what is ticked for their
+        role in Settings → Access Level; a Branch Supervisor sees only their home branch.
       </p>
 
       <form className={`${styles.card} ${styles.addForm}`} onSubmit={add}>
@@ -264,7 +263,9 @@ export default function StaffPins({
                     onClick={() => {
                       if (
                         person.active &&
-                        !window.confirm(`Deactivate ${person.name}? They're signed out and can't sign in until reactivated. Their past sales stay.`)
+                        !window.confirm(
+                          `Deactivate ${person.name}? They're signed out and can't sign in until reactivated. Their past sales stay.`,
+                        )
                       ) {
                         return;
                       }
@@ -354,7 +355,10 @@ export default function StaffPins({
                         setMessage({ ok: false, text: issue });
                         return;
                       }
-                      run(() => resetPinAction(person.id, newPin, newConfirm), () => setEditing(null));
+                      run(
+                        () => resetPinAction(person.id, newPin, newConfirm),
+                        () => setEditing(null),
+                      );
                     }}
                   >
                     <input

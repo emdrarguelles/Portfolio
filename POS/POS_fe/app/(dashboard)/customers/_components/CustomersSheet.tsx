@@ -63,7 +63,14 @@ const EMPTY_VALUES: Values = { name: "", phone: "", location: "", email: "", not
 
 const COLUMNS: SheetColumn[] = [
   { key: "name", label: "Name (required)", editable: true, maxLength: CUSTOMER_FIELD_MAX.name, width: 200 },
-  { key: "phone", label: "Phone (required)", editable: true, maxLength: CUSTOMER_FIELD_MAX.phone, inputMode: "tel", width: 150 },
+  {
+    key: "phone",
+    label: "Phone (required)",
+    editable: true,
+    maxLength: CUSTOMER_FIELD_MAX.phone,
+    inputMode: "tel",
+    width: 150,
+  },
   { key: "location", label: "Location", editable: true, maxLength: CUSTOMER_FIELD_MAX.location, width: 140 },
   { key: "email", label: "Email", editable: true, maxLength: CUSTOMER_FIELD_MAX.email, inputMode: "email", width: 200 },
   { key: "notes", label: "Notes", editable: true, maxLength: CUSTOMER_FIELD_MAX.notes, width: 220 },
@@ -80,7 +87,11 @@ function matches(c: CustomerSheetRow, q: string): boolean {
 }
 
 /** Same columns, nothing editable (people who can only ask for changes) */
-const READ_ONLY_COLUMNS: SheetColumn[] = COLUMNS.map((c) => ({ ...c, label: c.label.replace(" (required)", ""), editable: false }));
+const READ_ONLY_COLUMNS: SheetColumn[] = COLUMNS.map((c) => ({
+  ...c,
+  label: c.label.replace(" (required)", ""),
+  editable: false,
+}));
 
 type CustomersSheetProps = {
   customers: CustomerSheetRow[];
@@ -313,7 +324,13 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
 
       {canUpload && uploading && (
         <UploadCustomers
-          existing={customers.map((c) => ({ id: c.id, name: c.name, phone: c.phone, location: c.location, archived: c.archived }))}
+          existing={customers.map((c) => ({
+            id: c.id,
+            name: c.name,
+            phone: c.phone,
+            location: c.location,
+            archived: c.archived,
+          }))}
           onDone={(m) => {
             setUploading(false);
             setMessage(m);
@@ -323,8 +340,8 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
 
       {!canEdit && (
         <p className={styles.readOnlyNote}>
-          You can look up customers here. To change one, tap Request change on its row: an approver can approve it on the
-          Requests page.
+          You can look up customers here. To change one, tap Request change on its row: an approver can approve it on
+          the Requests page.
         </p>
       )}
 
@@ -352,7 +369,11 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
         rows={rows}
         sort={sort}
         onSort={(key) => {
-          setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "orders" || key === "spent" ? "desc" : "asc" }));
+          setSort((s) =>
+            s.key === key
+              ? { key, dir: s.dir === "asc" ? "desc" : "asc" }
+              : { key, dir: key === "orders" || key === "spent" ? "desc" : "asc" },
+          );
           setPage(1);
         }}
         onEdit={edit}
@@ -360,11 +381,7 @@ export default function CustomersSheet({ customers, lastUpdated, canEdit, canUpl
         rowActions={(row) => {
           if (row.isNew) {
             return (
-              <button
-                type="button"
-                className={styles.rowButton}
-                onClick={() => removeNewRow(row.key)}
-              >
+              <button type="button" className={styles.rowButton} onClick={() => removeNewRow(row.key)}>
                 Remove
               </button>
             );

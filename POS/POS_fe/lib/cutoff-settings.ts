@@ -119,7 +119,9 @@ export function patternCutoff(date: string, p: CutoffPattern): CutoffPeriod & { 
 
 /** Rules sorted by start; an empty or broken list → the default */
 export function sortedRules(rules: CutoffRule[]): CutoffRule[] {
-  const list = rules.filter((r) => typeof r?.startsOn === "string").sort((a, b) => a.startsOn.localeCompare(b.startsOn));
+  const list = rules
+    .filter((r) => typeof r?.startsOn === "string")
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
   return list.length > 0 ? list : DEFAULT_RULES;
 }
 
@@ -192,7 +194,8 @@ export type CutoffDraft = CutoffPattern & { startsOn: string };
 
 type Checked = { ok: true; draft: CutoffDraft } | { ok: false; error: string };
 
-const isDay = (v: unknown, max: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= max;
+const isDay = (v: unknown, max: number): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= max;
 
 /** Re-checks a draft sent from the browser (shape and pattern; not the start date's place). */
 export function checkCutoffDraft(raw: unknown): Checked {
@@ -257,7 +260,12 @@ export function startProblem(draft: CutoffDraft, earliest: string, today: string
 export function rulesAfter(rules: CutoffRule[], draft: CutoffDraft): CutoffRule[] {
   // The first rule starts at BEGINNING, so something earlier is always kept
   const kept = sortedRules(rules).filter((r) => r.startsOn < draft.startsOn);
-  const added: CutoffRule = { kind: draft.kind, starts: draft.starts, payDays: draft.payDays, startsOn: draft.startsOn };
+  const added: CutoffRule = {
+    kind: draft.kind,
+    starts: draft.starts,
+    payDays: draft.payDays,
+    startsOn: draft.startsOn,
+  };
   return [...kept, added];
 }
 
@@ -272,7 +280,8 @@ export function cutoffChanges(before: CutoffRule[], draft: CutoffDraft): string[
   if (replaced.length === 0 && samePattern(was, draft)) return [];
   if (replaced.length === 1 && replaced[0].startsOn === draft.startsOn && samePattern(replaced[0], draft)) return [];
   const lines = [`From ${formatLongDay(draft.startsOn)}: ${describePattern(draft)}.`, `Was: ${describePattern(was)}.`];
-  for (const r of replaced) lines.push(`Replaces the change set for ${formatLongDay(r.startsOn)}: ${describePattern(r)}.`);
+  for (const r of replaced)
+    lines.push(`Replaces the change set for ${formatLongDay(r.startsOn)}: ${describePattern(r)}.`);
   return lines;
 }
 

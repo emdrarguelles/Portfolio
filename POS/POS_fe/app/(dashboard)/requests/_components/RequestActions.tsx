@@ -44,7 +44,17 @@ export default function RequestActions({ id, title, managers }: { id: string; ti
 }
 
 /** `note` = what reverting this one does (revertNote in lib/requests.ts) */
-export function RevertButton({ id, title, note, managers }: { id: string; title: string; note: string; managers: StaffRef[] }) {
+export function RevertButton({
+  id,
+  title,
+  note,
+  managers,
+}: {
+  id: string;
+  title: string;
+  note: string;
+  managers: StaffRef[];
+}) {
   return (
     <div className={styles.actions}>
       <ManagerActionButton

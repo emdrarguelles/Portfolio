@@ -38,7 +38,13 @@ export type FinalPayRow = {
   /** This person's closed cut-offs, latest first */
   cutoffs: CutoffOption[];
   /** null = not made yet */
-  doc: { releaseDate: string; cutoffFrom: string | null; lines: ThirteenthLine[]; silDays: number; miscDeduction: number } | null;
+  doc: {
+    releaseDate: string;
+    cutoffFrom: string | null;
+    lines: ThirteenthLine[];
+    silDays: number;
+    miscDeduction: number;
+  } | null;
   releaseText: string;
   /** "Apr 26 – May 10, 2026" / "None" / "Apr 26 – May 10, 2026 (reopened)" */
   cutoffText: string;
@@ -77,7 +83,13 @@ type FinalPayTableProps = { rows: FinalPayRow[]; today: string; company: Company
 
 export default function FinalPayTable({ rows, today, company }: FinalPayTableProps) {
   const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Draft>({ releaseDate: today, cutoffFrom: "", lines: [], silDays: "", miscDeduction: "" });
+  const [draft, setDraft] = useState<Draft>({
+    releaseDate: today,
+    cutoffFrom: "",
+    lines: [],
+    silDays: "",
+    miscDeduction: "",
+  });
   const [open, setOpen] = useState<{ id: string; print: boolean } | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -131,7 +143,8 @@ export default function FinalPayTable({ rows, today, company }: FinalPayTablePro
       key: "cutoff",
       label: "Last cut-off included",
       width: 220,
-      cell: (r) => (!r.doc ? DASH : r.reopened ? <span className={styles.attention}>{r.cutoffText}</span> : r.cutoffText),
+      cell: (r) =>
+        !r.doc ? DASH : r.reopened ? <span className={styles.attention}>{r.cutoffText}</span> : r.cutoffText,
     },
     {
       key: "total",
@@ -140,7 +153,12 @@ export default function FinalPayTable({ rows, today, company }: FinalPayTablePro
       sortValue: (r) => r.total ?? -1,
       cell: (r) => (r.total === null ? DASH : formatPeso(r.total)),
     },
-    { key: "saved", label: "Saved", width: 230, cell: (r) => (r.savedText ? <span className={styles.sub}>{r.savedText}</span> : DASH) },
+    {
+      key: "saved",
+      label: "Saved",
+      width: 230,
+      cell: (r) => (r.savedText ? <span className={styles.sub}>{r.savedText}</span> : DASH),
+    },
     {
       key: "payslip",
       label: "Payslip",
@@ -202,8 +220,8 @@ export default function FinalPayTable({ rows, today, company }: FinalPayTablePro
         </label>
         {r.reopened && (
           <p className={`${styles.payNote} ${styles.attention}`}>
-            The cut-off picked before ({r.pickedLabel}) was reopened. Close it again under
-            Payroll → Cut-off to pick it here.
+            The cut-off picked before ({r.pickedLabel}) was reopened. Close it again under Payroll → Cut-off to pick it
+            here.
           </p>
         )}
         <div className={styles.formWide}>
@@ -219,7 +237,9 @@ export default function FinalPayTable({ rows, today, company }: FinalPayTablePro
             placeholder="0"
             disabled={pending}
             value={draft.silDays}
-            onChange={(e) => setDraft((d) => ({ ...d, silDays: moneyTyping(e.target.value).replace(/^(\d{2})\d+/, "$1") }))}
+            onChange={(e) =>
+              setDraft((d) => ({ ...d, silDays: moneyTyping(e.target.value).replace(/^(\d{2})\d+/, "$1") }))
+            }
           />
         </label>
         <label>

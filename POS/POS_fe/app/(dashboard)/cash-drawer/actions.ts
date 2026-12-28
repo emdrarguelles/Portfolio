@@ -28,11 +28,21 @@ export async function addCashAction(amount: unknown, remarks: unknown, branchId:
   if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
   const to = await drawerBranchFor(branchId, me);
   if (!to.ok) return to;
-  const result = await addEntry("cashAdded", { amount, name: remarks, paidWith: "cash" }, { id: me.id, name: me.name }, to.branch);
+  const result = await addEntry(
+    "cashAdded",
+    { amount, name: remarks, paidWith: "cash" },
+    { id: me.id, name: me.name },
+    to.branch,
+  );
   return result.ok ? done(`Cash added: ${formatPeso(result.entry.amount)}.`) : result;
 }
 
-export async function addExpenseAction(name: unknown, amount: unknown, paidWith: unknown, branchId: unknown): Promise<DrawerActionResult> {
+export async function addExpenseAction(
+  name: unknown,
+  amount: unknown,
+  paidWith: unknown,
+  branchId: unknown,
+): Promise<DrawerActionResult> {
   const me = await staffForAction();
   if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
   const to = await drawerBranchFor(branchId, me);
@@ -57,17 +67,29 @@ export async function editEntryAction(
   return result.ok ? done(`${KIND_LABEL[result.entry.kind]} was changed.`) : result;
 }
 
-export async function deleteEntryAction(id: unknown, reason: unknown, managerId: unknown, pin: unknown): Promise<DrawerActionResult> {
+export async function deleteEntryAction(
+  id: unknown,
+  reason: unknown,
+  managerId: unknown,
+  pin: unknown,
+): Promise<DrawerActionResult> {
   if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
   const entryBranch = await entryBranchId(id);
   if (entryBranch === null) return { ok: false, error: "That entry was not found. Reload the page." };
   const approval = await approveByManager(managerId, pin, entryBranch);
   if (!approval.ok) return approval;
   const result = await deleteEntry(id, reason, approval.approvedBy);
-  return result.ok ? done(`${KIND_LABEL[result.entry.kind]} was deleted. It stays in the list, marked Deleted.`) : result;
+  return result.ok
+    ? done(`${KIND_LABEL[result.entry.kind]} was deleted. It stays in the list, marked Deleted.`)
+    : result;
 }
 
-export async function setStartingCashAction(day: unknown, amount: unknown, reason: unknown, branchId: unknown): Promise<DrawerActionResult> {
+export async function setStartingCashAction(
+  day: unknown,
+  amount: unknown,
+  reason: unknown,
+  branchId: unknown,
+): Promise<DrawerActionResult> {
   const me = await staffForAction();
   if (!me) return { ok: false, error: SIGNED_OUT_ERROR };
   const to = await drawerBranchFor(branchId, me);

@@ -26,7 +26,13 @@ import { toPositiveInt } from "@/lib/cart";
 import { checkEntry, entryChanges, type EntryKind } from "@/lib/cash-drawer";
 import { checkCustomerChanges, checkPrior } from "@/lib/customers";
 import { branchForAction, readBranches, readTabletBranch } from "@/lib/data/branches";
-import { readCustomers, revertCustomerChange, saveCustomerChanges, setCustomerArchived, setCustomerPrior } from "@/lib/data/customers";
+import {
+  readCustomers,
+  revertCustomerChange,
+  saveCustomerChanges,
+  setCustomerArchived,
+  setCustomerPrior,
+} from "@/lib/data/customers";
 import { deleteEntry, editEntry, getEntry, revertEntryDelete, revertEntryEdit } from "@/lib/data/cash-drawer";
 import { returnSaleToStock, takeSaleBackOffStock } from "@/lib/data/inventory";
 import { cancelParked, getParked, revertCancel } from "@/lib/data/parked";
@@ -49,7 +55,9 @@ import type { StaffMember } from "@/lib/staff-rules";
 
 export type RequestActionResult = { ok: true; message: string } | { ok: false; error: string };
 
-type Checked = { ok: true; target: RequestTarget; summary: string; branchId: number; branchName: string } | { ok: false; error: string };
+type Checked =
+  | { ok: true; target: RequestTarget; summary: string; branchId: number; branchName: string }
+  | { ok: false; error: string };
 
 const KIND_WORD: Record<EntryKind, string> = { expense: "Expense", cashAdded: "Cash added" };
 
@@ -75,7 +83,13 @@ async function checkTarget(raw: unknown, me: StaffMember): Promise<Checked> {
     if (!sale) return { ok: false, error: `Receipt No. ${no} was not found.` };
     if (sale.refund) return { ok: false, error: `Receipt No. ${no} was already refunded.` };
     const branchId = sale.branchId ?? OLDEST_BRANCH_ID;
-    return { ok: true, target: { kind: "refund", receiptNo: no }, summary: `Receipt No. ${no} · ${formatPeso(sale.total)}`, branchId, branchName: nameOf(branchId) };
+    return {
+      ok: true,
+      target: { kind: "refund", receiptNo: no },
+      summary: `Receipt No. ${no} · ${formatPeso(sale.total)}`,
+      branchId,
+      branchName: nameOf(branchId),
+    };
   }
 
   if (t.kind === "cancelParked") {
@@ -86,8 +100,15 @@ async function checkTarget(raw: unknown, me: StaffMember): Promise<Checked> {
     if (!branch) return { ok: false, error: NO_BRANCH_ERROR };
     const order = await getParked(branch.id, no);
     if (!order) return { ok: false, error: `${formatClaimNo(no)} was not found.` };
-    if (order.status !== "open") return { ok: false, error: `${formatClaimNo(no)} is no longer waiting in Saved Park.` };
-    return { ok: true, target: { kind: "cancelParked", claimNo: no }, summary: `${formatClaimNo(no)} · ${order.customer.name} · ${formatPeso(order.total)}`, branchId: branch.id, branchName: branch.name };
+    if (order.status !== "open")
+      return { ok: false, error: `${formatClaimNo(no)} is no longer waiting in Saved Park.` };
+    return {
+      ok: true,
+      target: { kind: "cancelParked", claimNo: no },
+      summary: `${formatClaimNo(no)} · ${order.customer.name} · ${formatPeso(order.total)}`,
+      branchId: branch.id,
+      branchName: branch.name,
+    };
   }
 
   if (t.kind === "drawerEdit" || t.kind === "drawerDelete") {
@@ -97,15 +118,28 @@ async function checkTarget(raw: unknown, me: StaffMember): Promise<Checked> {
     const branchId = entry.branchId ?? OLDEST_BRANCH_ID;
     const summary = `${KIND_WORD[entry.kind]}${entry.name ? ` "${entry.name}"` : ""} · ${formatPeso(entry.amount)}`;
     if (t.kind === "drawerDelete") {
-      return { ok: true, target: { kind: "drawerDelete", entryId: entry.id }, summary, branchId, branchName: nameOf(branchId) };
+      return {
+        ok: true,
+        target: { kind: "drawerDelete", entryId: entry.id },
+        summary,
+        branchId,
+        branchName: nameOf(branchId),
+      };
     }
     const values = (t.values ?? {}) as { amount?: unknown; name?: unknown; paidWith?: unknown };
     const checked = checkEntry(entry.kind, { amount: values.amount, name: values.name, paidWith: values.paidWith });
     if (!checked.ok) return checked;
-    if (entryChanges(entry, checked).length === 0) return { ok: false, error: "Nothing was changed. Edit a value first." };
+    if (entryChanges(entry, checked).length === 0)
+      return { ok: false, error: "Nothing was changed. Edit a value first." };
     return {
       ok: true,
-      target: { kind: "drawerEdit", entryId: entry.id, amount: checked.amount, name: checked.name, paidWith: checked.paidWith },
+      target: {
+        kind: "drawerEdit",
+        entryId: entry.id,
+        amount: checked.amount,
+        name: checked.name,
+        paidWith: checked.paidWith,
+      },
       summary,
       branchId,
       branchName: nameOf(branchId),
@@ -134,20 +168,37 @@ async function checkTarget(raw: unknown, me: StaffMember): Promise<Checked> {
       if (customer.prior && customer.prior.orders === checked.orders && customer.prior.spent === checked.spent) {
         return { ok: false, error: "Nothing was changed. Edit a value first." };
       }
-      return { ok: true, target: { kind: "customerTotals", customerId: customer.id, orders: checked.orders, spent: checked.spent }, ...base };
+      return {
+        ok: true,
+        target: { kind: "customerTotals", customerId: customer.id, orders: checked.orders, spent: checked.spent },
+        ...base,
+      };
     }
     // Details: the same checks as Save Changes on the Customers page (no duplicate phone)
     const d = (t.details ?? {}) as Record<string, unknown>;
     const checked = checkCustomerChanges(customers, [
-      { key: customer.id, id: customer.id, fields: { name: d.name, phone: d.phone, location: d.location, email: d.email, notes: d.notes } },
+      {
+        key: customer.id,
+        id: customer.id,
+        fields: { name: d.name, phone: d.phone, location: d.location, email: d.email, notes: d.notes },
+      },
     ]);
     if (!checked.ok) return { ok: false, error: Object.values(checked.errors)[0] ?? "Check the details." };
     const f = checked.rows[0].fields;
-    const same = f.name === customer.name && f.phone === customer.phone && f.location === customer.location && f.email === customer.email && f.notes === customer.notes;
+    const same =
+      f.name === customer.name &&
+      f.phone === customer.phone &&
+      f.location === customer.location &&
+      f.email === customer.email &&
+      f.notes === customer.notes;
     if (same) return { ok: false, error: "Nothing was changed. Edit a value first." };
     return {
       ok: true,
-      target: { kind: "customerEdit", customerId: customer.id, details: { name: f.name, phone: f.phone, location: f.location, email: f.email, notes: f.notes } },
+      target: {
+        kind: "customerEdit",
+        customerId: customer.id,
+        details: { name: f.name, phone: f.phone, location: f.location, email: f.email, notes: f.notes },
+      },
       ...base,
     };
   }
@@ -183,34 +234,58 @@ export async function sendRequestAction(target: unknown, reason: unknown, pin: u
   });
   if (!result.ok) return result;
   refreshAll();
-  return { ok: true, message: "Request sent. An approver will see it under the bell and can approve it on the Requests page." };
+  return {
+    ok: true,
+    message: "Request sent. An approver will see it under the bell and can approve it on the Requests page.",
+  };
 }
 
 /** Makes the change a request asked for, with the approver recorded (same stores as on-the-spot approvals) */
-async function carryOut(request: ChangeRequest, approvedBy: { id: string; name: string }): Promise<{ ok: true; before?: RequestBefore } | { ok: false; error: string }> {
+async function carryOut(
+  request: ChangeRequest,
+  approvedBy: { id: string; name: string },
+): Promise<{ ok: true; before?: RequestBefore } | { ok: false; error: string }> {
   const t = request.target;
   const at = new Date().toISOString();
   switch (t.kind) {
     case "refund": {
       const result = await refundSale(t.receiptNo, { at, reason: request.reason, approvedBy });
       if (!result.ok) {
-        return { ok: false, error: result.error === "already-refunded" ? `Receipt No. ${t.receiptNo} was already refunded.` : `Receipt No. ${t.receiptNo} was not found.` };
+        return {
+          ok: false,
+          error:
+            result.error === "already-refunded"
+              ? `Receipt No. ${t.receiptNo} was already refunded.`
+              : `Receipt No. ${t.receiptNo} was not found.`,
+        };
       }
       // What the sale took off stock goes back (separate write; the refund stands even if this fails)
       try {
         await returnSaleToStock(t.receiptNo, at);
       } catch (error) {
-        console.error(`doRequestAction: refund ${t.receiptNo} saved, but its products could not be put back on stock`, error);
+        console.error(
+          `doRequestAction: refund ${t.receiptNo} saved, but its products could not be put back on stock`,
+          error,
+        );
       }
       return { ok: true };
     }
     case "cancelParked": {
       const result = await cancelParked(request.branchId, t.claimNo, { at, reason: request.reason, approvedBy });
-      if (!result.ok) return { ok: false, error: `${formatClaimNo(t.claimNo)} is no longer waiting in Saved Park, so it can't be cancelled.` };
+      if (!result.ok)
+        return {
+          ok: false,
+          error: `${formatClaimNo(t.claimNo)} is no longer waiting in Saved Park, so it can't be cancelled.`,
+        };
       return { ok: true };
     }
     case "drawerEdit": {
-      const result = await editEntry(t.entryId, { amount: t.amount, name: t.name, paidWith: t.paidWith }, request.reason, approvedBy);
+      const result = await editEntry(
+        t.entryId,
+        { amount: t.amount, name: t.name, paidWith: t.paidWith },
+        request.reason,
+        approvedBy,
+      );
       return result.ok ? { ok: true } : result;
     }
     case "drawerDelete": {
@@ -218,12 +293,18 @@ async function carryOut(request: ChangeRequest, approvedBy: { id: string; name: 
       return result.ok ? { ok: true } : result;
     }
     case "customerEdit": {
-      const result = await saveCustomerChanges([{ key: t.customerId, id: t.customerId, fields: t.details }], approvedBy);
+      const result = await saveCustomerChanges(
+        [{ key: t.customerId, id: t.customerId, fields: t.details }],
+        approvedBy,
+      );
       if (!result.ok) return { ok: false, error: Object.values(result.errors)[0] ?? "The details could not be saved." };
       const old = result.before[0];
       return {
         ok: true,
-        before: { kind: "customerEdit", details: { name: old.name, phone: old.phone, location: old.location, email: old.email, notes: old.notes } },
+        before: {
+          kind: "customerEdit",
+          details: { name: old.name, phone: old.phone, location: old.location, email: old.email, notes: old.notes },
+        },
       };
     }
     case "customerArchive": {
@@ -242,7 +323,12 @@ async function carryOut(request: ChangeRequest, approvedBy: { id: string; name: 
  * own write, that the item is still as the request left it: anything changed
  * after `madeBy` (when the request was completed) stays.
  */
-async function putBack(request: ChangeRequest, madeBy: string, reason: string, by: { id: string; name: string }): Promise<{ ok: true } | { ok: false; error: string }> {
+async function putBack(
+  request: ChangeRequest,
+  madeBy: string,
+  reason: string,
+  by: { id: string; name: string },
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const t = request.target;
   switch (t.kind) {
     case "refund": {
@@ -252,7 +338,10 @@ async function putBack(request: ChangeRequest, madeBy: string, reason: string, b
       try {
         await takeSaleBackOffStock(t.receiptNo, new Date().toISOString());
       } catch (error) {
-        console.error(`revertRequestAction: refund ${t.receiptNo} reverted, but its products could not be taken off stock`, error);
+        console.error(
+          `revertRequestAction: refund ${t.receiptNo} reverted, but its products could not be taken off stock`,
+          error,
+        );
       }
       return { ok: true };
     }
@@ -270,7 +359,8 @@ async function putBack(request: ChangeRequest, madeBy: string, reason: string, b
     }
     case "customerArchive": {
       const customer = (await readCustomers()).find((c) => c.id === t.customerId);
-      if (t.archive && customer?.archived && customer.archived.at > madeBy) return { ok: false, error: "That customer was archived again after this request." };
+      if (t.archive && customer?.archived && customer.archived.at > madeBy)
+        return { ok: false, error: "That customer was archived again after this request." };
       const result = await setCustomerArchived(t.customerId, !t.archive, by);
       return result.ok ? { ok: true } : result;
     }
@@ -278,7 +368,9 @@ async function putBack(request: ChangeRequest, madeBy: string, reason: string, b
     case "customerTotals": {
       if (!request.before) return { ok: false, error: "The details from before weren't saved." };
       const asked: RequestBefore =
-        t.kind === "customerEdit" ? { kind: t.kind, details: t.details } : { kind: t.kind, orders: t.orders, spent: t.spent };
+        t.kind === "customerEdit"
+          ? { kind: t.kind, details: t.details }
+          : { kind: t.kind, orders: t.orders, spent: t.spent };
       return revertCustomerChange(t.customerId, asked, request.before, by);
     }
   }
@@ -311,11 +403,17 @@ export async function doRequestAction(id: unknown, managerId: unknown, pin: unkn
   return { ok: true, message: "Request completed. The change was made." };
 }
 
-export async function revertRequestAction(id: unknown, reason: unknown, managerId: unknown, pin: unknown): Promise<RequestActionResult> {
+export async function revertRequestAction(
+  id: unknown,
+  reason: unknown,
+  managerId: unknown,
+  pin: unknown,
+): Promise<RequestActionResult> {
   if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
   const request = await getRequest(id);
   const problem = revertProblem(request);
-  if (problem || !request?.closed) return { ok: false, error: problem ?? "That request was not found. Reload the page." };
+  if (problem || !request?.closed)
+    return { ok: false, error: problem ?? "That request was not found. Reload the page." };
   const why = tidyReason(reason);
   const issue = requestReasonProblem(why);
   if (issue) return { ok: false, error: issue };
@@ -338,7 +436,12 @@ export async function revertRequestAction(id: unknown, reason: unknown, managerI
   return { ok: true, message: "Request reverted." };
 }
 
-export async function declineRequestAction(id: unknown, note: unknown, managerId: unknown, pin: unknown): Promise<RequestActionResult> {
+export async function declineRequestAction(
+  id: unknown,
+  note: unknown,
+  managerId: unknown,
+  pin: unknown,
+): Promise<RequestActionResult> {
   if (!(await staffForAction())) return { ok: false, error: SIGNED_OUT_ERROR };
   const request = await getRequest(id);
   const problem = closeProblem(request);

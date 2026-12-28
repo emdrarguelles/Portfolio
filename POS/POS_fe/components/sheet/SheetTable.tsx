@@ -229,13 +229,17 @@ export default function SheetTable({
       cancelled = true;
     };
     // labelKey stands for the columns' labels (a new columns array each render)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [labelKey]);
 
   /** On the first resize: keep every column at the width it is drawn now */
   function freeze(): Record<string, number> {
     if (manual) return widths;
     const drawn = Object.fromEntries(
-      columns.map((c) => [c.key, Math.round(headerRefs.current[c.key]?.getBoundingClientRect().width ?? widths[c.key] ?? DEFAULT_WIDTH)]),
+      columns.map((c) => [
+        c.key,
+        Math.round(headerRefs.current[c.key]?.getBoundingClientRect().width ?? widths[c.key] ?? DEFAULT_WIDTH),
+      ]),
     );
     setWidths(drawn);
     setManual(true);
@@ -260,7 +264,7 @@ export default function SheetTable({
   const overflow = fitted !== null && fittedTotal > box! + 0.5;
   /** A column's width: share of the table when it fits the box (no rounding scrollbar), else px */
   const colWidth = (px: number) => (fitted !== null && !overflow ? `${(px / fittedTotal) * 100}%` : px);
-  const columnPx = (i: number, key: string) => (fitted !== null ? fitted[i] : widths[key] ?? DEFAULT_WIDTH);
+  const columnPx = (i: number, key: string) => (fitted !== null ? fitted[i] : (widths[key] ?? DEFAULT_WIDTH));
 
   const toggle = (key: string) =>
     setOpen((prev) => {
@@ -293,7 +297,10 @@ export default function SheetTable({
     if (!step) return;
     e.preventDefault();
     freeze();
-    setWidths((prev) => ({ ...prev, [key]: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, (prev[key] ?? DEFAULT_WIDTH) + step)) }));
+    setWidths((prev) => ({
+      ...prev,
+      [key]: Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, (prev[key] ?? DEFAULT_WIDTH) + step)),
+    }));
   }
 
   // Dragging a row (your own order): the handle arms the row, so typing
@@ -365,7 +372,12 @@ export default function SheetTable({
                       style={{ justifyContent: col.align === "right" ? "flex-end" : "flex-start" }}
                       onClick={() => onSort(col.key)}
                     >
-                      <span className={styles.headerText} ref={(el) => { labelRefs.current[col.key] = el; }}>
+                      <span
+                        className={styles.headerText}
+                        ref={(el) => {
+                          labelRefs.current[col.key] = el;
+                        }}
+                      >
                         {col.label}
                       </span>
                       {sorted === "asc" ? (
@@ -377,7 +389,12 @@ export default function SheetTable({
                       )}
                     </button>
                   ) : (
-                    <span className={styles.headerPlain} ref={(el) => { labelRefs.current[col.key] = el; }}>
+                    <span
+                      className={styles.headerPlain}
+                      ref={(el) => {
+                        labelRefs.current[col.key] = el;
+                      }}
+                    >
                       {col.label}
                     </span>
                   )}
@@ -397,7 +414,11 @@ export default function SheetTable({
               );
             })}
             {/* A plain table cell (no text styles on the cell itself, so the column stays aligned) */}
-            {rowActions && <th aria-label={actionsLabel || "Actions"}>{actionsLabel ? <span className={styles.headerPlain}>{actionsLabel}</span> : null}</th>}
+            {rowActions && (
+              <th aria-label={actionsLabel || "Actions"}>
+                {actionsLabel ? <span className={styles.headerPlain}>{actionsLabel}</span> : null}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -476,10 +497,16 @@ export default function SheetTable({
                       type="button"
                       className={`${styles.expandButton} ${onMove ? styles.expandWithHandle : ""}`}
                       aria-expanded={isOpen}
-                      aria-label={isOpen ? `Close row ${row.number ?? "new"}` : `Show row ${row.number ?? "new"} in full`}
+                      aria-label={
+                        isOpen ? `Close row ${row.number ?? "new"}` : `Show row ${row.number ?? "new"} in full`
+                      }
                       onClick={() => toggle(row.key)}
                     >
-                      {isOpen ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
+                      {isOpen ? (
+                        <ChevronDown size={14} aria-hidden="true" />
+                      ) : (
+                        <ChevronRight size={14} aria-hidden="true" />
+                      )}
                       <span>{row.number ?? "New"}</span>
                     </button>
                   </td>
@@ -488,7 +515,9 @@ export default function SheetTable({
                     const value = row.values[col.key] ?? "";
                     // Phones: the row is a card; the first column is its title,
                     // the others show their label (data-label) before the value
-                    const cellClass = [i === 0 && styles.cardTitle, changed && styles.cellChanged].filter(Boolean).join(" ");
+                    const cellClass = [i === 0 && styles.cardTitle, changed && styles.cellChanged]
+                      .filter(Boolean)
+                      .join(" ");
                     return (
                       <td
                         key={col.key}

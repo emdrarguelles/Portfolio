@@ -49,14 +49,18 @@ export default async function InventoryPage({ searchParams }: PageProps) {
   let writeTo: number | null = null;
   let note: string | null = null;
   if (shown.tabletBranchId === null) note = "Pick this tablet's branch first (Settings → Branches) to record stock.";
-  else if (me.role !== "admin" && branch !== shown.tabletBranchId) note = "This tablet is another branch's. Record stock on a tablet of your branch.";
+  else if (me.role !== "admin" && branch !== shown.tabletBranchId)
+    note = "This tablet is another branch's. Record stock on a tablet of your branch.";
   else if (branch === "all") note = "All branches: look only. Pick one branch to record stock or set Low at.";
   else if (viewed?.hidden) note = `${viewed.name} is hidden. Show it again in Settings → Branches to record its stock.`;
   else writeTo = branch;
 
   const line = (c: StockChange) => {
     const sign = c.change >= 0 ? "+" : "";
-    const amount = c.kind === "count" ? `counted ${formatPieces(c.counted ?? 0)} (${sign}${c.change})` : `${sign}${formatPieces(c.change)}`;
+    const amount =
+      c.kind === "count"
+        ? `counted ${formatPieces(c.counted ?? 0)} (${sign}${c.change})`
+        : `${sign}${formatPieces(c.change)}`;
     const extra = [
       c.receiptNo !== undefined ? `Receipt No. ${c.receiptNo}` : null,
       c.by ? `by ${c.by.name}` : null,
@@ -100,9 +104,16 @@ export default async function InventoryPage({ searchParams }: PageProps) {
   return (
     <>
       <div className={styles.toolbar}>
-        {picksBranch(me) && <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />}
+        {picksBranch(me) && (
+          <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />
+        )}
         <div className={styles.toolbarEnd}>
-          <Link href={lowHref} className={`${styles.link} ${lowOnly ? styles.linkActive : ""}`} aria-pressed={lowOnly} scroll={false}>
+          <Link
+            href={lowHref}
+            className={`${styles.link} ${lowOnly ? styles.linkActive : ""}`}
+            aria-pressed={lowOnly}
+            scroll={false}
+          >
             Low stock only ({lowTotal})
           </Link>
           <a href={`/inventory/export?${keep}`} className={styles.link} download>
@@ -114,8 +125,8 @@ export default async function InventoryPage({ searchParams }: PageProps) {
       {note && <p className={styles.note}>{note}</p>}
       {totalValue !== null && (
         <p className={styles.note}>
-          Stock value{branch === "all" ? " (all branches)" : ""}: <strong>{formatPeso(totalValue)}</strong> (pieces × cost per piece; below
-          zero counts as 0).
+          Stock value{branch === "all" ? " (all branches)" : ""}: <strong>{formatPeso(totalValue)}</strong> (pieces ×
+          cost per piece; below zero counts as 0).
         </p>
       )}
 

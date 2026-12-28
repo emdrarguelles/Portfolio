@@ -69,10 +69,7 @@ export function workedMinutes(shift: Pick<Shift, "clockIn" | "clockOut">): numbe
 }
 
 /** Two shifts overlap if each starts before the other ends (an open shift never ends). */
-export function overlaps(
-  a: Pick<Shift, "clockIn" | "clockOut">,
-  b: Pick<Shift, "clockIn" | "clockOut">,
-): boolean {
+export function overlaps(a: Pick<Shift, "clockIn" | "clockOut">, b: Pick<Shift, "clockIn" | "clockOut">): boolean {
   const aEnd = a.clockOut ? Date.parse(a.clockOut) : Infinity;
   const bEnd = b.clockOut ? Date.parse(b.clockOut) : Infinity;
   return Date.parse(a.clockIn) < bEnd && Date.parse(b.clockIn) < aEnd;
@@ -163,7 +160,13 @@ export function staffHoursRowsByBranch(
   const branchOf = (s: Shift) => s.branchId ?? 1;
   return branchIds
     .flatMap((id) =>
-      staffHoursRows(shifts.filter((s) => branchOf(s) === id), from, to, nowMs, names).map((r) => ({ ...r, branchId: id })),
+      staffHoursRows(
+        shifts.filter((s) => branchOf(s) === id),
+        from,
+        to,
+        nowMs,
+        names,
+      ).map((r) => ({ ...r, branchId: id })),
     )
     .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name) || a.branchId - b.branchId);
 }
@@ -248,7 +251,13 @@ function reasonProblem(reason: string, what: string): string | null {
  * are the person's existing records. A clock-out is required: someone who is
  * still working clocks in on the Staff page, and the time is fixed here.
  */
-export function addShiftProblem(name: string, others: Shift[], next: ShiftTimes, reason: string, nowMs: number): string | null {
+export function addShiftProblem(
+  name: string,
+  others: Shift[],
+  next: ShiftTimes,
+  reason: string,
+  nowMs: number,
+): string | null {
   if (!next.clockOut) return "Enter the clock-out date and time.";
   return timesProblem(name, others, next, nowMs) ?? reasonProblem(reason, "new record");
 }
@@ -325,7 +334,8 @@ export function pickDayStrip(
   if (picked && (picked < start || picked > addDays(start, 6))) start = sundayOf(picked);
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   // No day picked in this week: today in this week, else that week's Saturday
-  const day = picked && picked >= start && picked <= addDays(start, 6) ? picked : start === thisWeek ? today : addDays(start, 6);
+  const day =
+    picked && picked >= start && picked <= addDays(start, 6) ? picked : start === thisWeek ? today : addDays(start, 6);
   const forward = addDays(start, 7) <= thisWeek ? addDays(start, 7) : null;
   return { day, days, back: addDays(start, -7), forward, cut: false };
 }
@@ -336,4 +346,3 @@ function daysBetweenIso(from: string, to: string): number {
 
 const isDay = (v: unknown): v is string =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
-

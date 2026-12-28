@@ -26,7 +26,13 @@ const DETAIL_FIELDS = [
 
 type DetailKey = (typeof DETAIL_FIELDS)[number]["key"];
 
-export default function RequestCustomerDialog({ customer, onClose }: { customer: CustomerSheetRow; onClose: () => void }) {
+export default function RequestCustomerDialog({
+  customer,
+  onClose,
+}: {
+  customer: CustomerSheetRow;
+  onClose: () => void;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [what, setWhat] = useState<What>("details");
   const [details, setDetails] = useState<Record<DetailKey, string>>({
@@ -122,16 +128,16 @@ export default function RequestCustomerDialog({ customer, onClose }: { customer:
             <fieldset className={styles.requestWhat}>
               <legend className={styles.requestLabel}>What should change?</legend>
               <label>
-                <input type="radio" checked={what === "details"} onChange={() => pick("details")} /> Details
-                (name, phone, location, email, notes)
+                <input type="radio" checked={what === "details"} onChange={() => pick("details")} /> Details (name,
+                phone, location, email, notes)
               </label>
               <label>
-                <input type="radio" checked={what === "archive"} onChange={() => pick("archive")} /> {archiveWord}{" "}
-                this customer
+                <input type="radio" checked={what === "archive"} onChange={() => pick("archive")} /> {archiveWord} this
+                customer
               </label>
               <label>
-                <input type="radio" checked={what === "totals"} onChange={() => pick("totals")} /> Orders and
-                amount spent before this POS
+                <input type="radio" checked={what === "totals"} onChange={() => pick("totals")} /> Orders and amount
+                spent before this POS
               </label>
             </fieldset>
 

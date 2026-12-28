@@ -32,7 +32,12 @@ export default function WeekDayTabs({ strip, today, keep = {} }: WeekDayTabsProp
     <>
       <nav className={styles.dayStrip} aria-label="Pick a day">
         {strip.back && (
-          <Link className={styles.dayArrow} href={href({ week: strip.back })} aria-label="A week earlier" scroll={false}>
+          <Link
+            className={styles.dayArrow}
+            href={href({ week: strip.back })}
+            aria-label="A week earlier"
+            scroll={false}
+          >
             <ChevronLeft size={18} aria-hidden="true" />
           </Link>
         )}
@@ -59,7 +64,12 @@ export default function WeekDayTabs({ strip, today, keep = {} }: WeekDayTabsProp
         </div>
         {!rangeMode &&
           (strip.forward ? (
-            <Link className={styles.dayArrow} href={href({ week: strip.forward })} aria-label="A week later" scroll={false}>
+            <Link
+              className={styles.dayArrow}
+              href={href({ week: strip.forward })}
+              aria-label="A week later"
+              scroll={false}
+            >
               <ChevronRight size={18} aria-hidden="true" />
             </Link>
           ) : (
@@ -69,9 +79,7 @@ export default function WeekDayTabs({ strip, today, keep = {} }: WeekDayTabsProp
           ))}
       </nav>
       {strip.cut && (
-        <p className={styles.stripNote}>
-          The strip shows the last {STRIP_MAX_DAYS} days. Download CSV has them all.
-        </p>
+        <p className={styles.stripNote}>The strip shows the last {STRIP_MAX_DAYS} days. Download CSV has them all.</p>
       )}
     </>
   );

@@ -8,11 +8,7 @@ import { isDemoEnv } from "@/lib/demo";
 import SettingsNav from "./_components/SettingsNav";
 import styles from "./_components/settings.module.css";
 
-export default async function SettingsLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   return (
     <>

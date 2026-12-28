@@ -32,9 +32,7 @@ export default function TableControls({ page, pageCount, total, size }: TableCon
 
   return (
     <div className={styles.controls}>
-      <span>
-        {total === 0 ? "No sales" : `${first}–${last} of ${total} ${total === 1 ? "sale" : "sales"}`}
-      </span>
+      <span>{total === 0 ? "No sales" : `${first}–${last} of ${total} ${total === 1 ? "sale" : "sales"}`}</span>
 
       <div className={styles.pager}>
         <label>
@@ -57,7 +55,9 @@ export default function TableControls({ page, pageCount, total, size }: TableCon
             Previous
           </Link>
         ) : (
-          <span className={styles.pageLinkDisabled} aria-disabled="true">Previous</span>
+          <span className={styles.pageLinkDisabled} aria-disabled="true">
+            Previous
+          </span>
         )}
         <span>
           Page {page} of {pageCount}
@@ -67,7 +67,9 @@ export default function TableControls({ page, pageCount, total, size }: TableCon
             Next
           </Link>
         ) : (
-          <span className={styles.pageLinkDisabled} aria-disabled="true">Next</span>
+          <span className={styles.pageLinkDisabled} aria-disabled="true">
+            Next
+          </span>
         )}
       </div>
     </div>

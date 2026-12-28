@@ -59,7 +59,16 @@ export function detailsFromFile(raw: unknown): BusinessDetails {
 
 // ---------- Checking the form ----------
 
-export const BUSINESS_MAX = { name: 80, tradingName: 80, tin: 20, addressLine: 80, signatory: 60, email: 100, phone: 20, contactPerson: 60 } as const;
+export const BUSINESS_MAX = {
+  name: 80,
+  tradingName: 80,
+  tin: 20,
+  addressLine: 80,
+  signatory: 60,
+  email: 100,
+  phone: 20,
+  contactPerson: 60,
+} as const;
 export const ADDRESS_LINES_MAX = 4;
 
 const tidy = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
@@ -71,7 +80,9 @@ const TIN_LENGTHS = [9, 12, 14];
 export function tidyTin(tin: string): string {
   const digits = tin.replace(/\D/g, "");
   if (!/^[0-9\-\s]+$/.test(tin) || !TIN_LENGTHS.includes(digits.length)) return tin;
-  return [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 9), digits.slice(9)].filter((p) => p !== "").join("-");
+  return [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 9), digits.slice(9)]
+    .filter((p) => p !== "")
+    .join("-");
 }
 
 /** The address box (one line per printed line) → lines, blanks dropped */
@@ -94,8 +105,10 @@ export function checkBusinessDetails(raw: unknown): Checked {
   }
 
   const name = tidy(r.name);
-  if (name.length < 2) return { ok: false, error: "Type the registered business name (as registered with BIR / DTI / SEC)." };
-  if (name.length > max.name) return { ok: false, error: `Keep the registered business name under ${max.name} characters.` };
+  if (name.length < 2)
+    return { ok: false, error: "Type the registered business name (as registered with BIR / DTI / SEC)." };
+  if (name.length > max.name)
+    return { ok: false, error: `Keep the registered business name under ${max.name} characters.` };
 
   const tinTyped = tidy(r.tin);
   const tinDigits = tinTyped.replace(/\D/g, "").length;
@@ -114,12 +127,14 @@ export function checkBusinessDetails(raw: unknown): Checked {
     return { ok: false, error: `Keep the address to ${ADDRESS_LINES_MAX} lines or fewer.` };
   }
   const longLine = address.findIndex((l) => l.length > max.addressLine);
-  if (longLine !== -1) return { ok: false, error: `Address line ${longLine + 1}: keep it under ${max.addressLine} characters.` };
+  if (longLine !== -1)
+    return { ok: false, error: `Address line ${longLine + 1}: keep it under ${max.addressLine} characters.` };
 
   const signatories = [tidy(r.signatory1), tidy(r.signatory2)];
   for (const [i, s] of signatories.entries()) {
     if (s.length < 2) return { ok: false, error: `Type signatory ${i + 1}'s name (printed on payslips).` };
-    if (s.length > max.signatory) return { ok: false, error: `Signatory ${i + 1}: keep the name under ${max.signatory} characters.` };
+    if (s.length > max.signatory)
+      return { ok: false, error: `Signatory ${i + 1}: keep the name under ${max.signatory} characters.` };
   }
 
   const email = tidy(r.email).toLowerCase();
@@ -128,7 +143,10 @@ export function checkBusinessDetails(raw: unknown): Checked {
   }
 
   const phone = tidy(r.phone);
-  const badPhone = phone.length > max.phone ? "Enter a valid phone number, like 0917 123 4567, or leave it empty." : phoneProblem(phone);
+  const badPhone =
+    phone.length > max.phone
+      ? "Enter a valid phone number, like 0917 123 4567, or leave it empty."
+      : phoneProblem(phone);
   if (badPhone) return { ok: false, error: badPhone };
 
   const contactPerson = tidy(r.contactPerson);

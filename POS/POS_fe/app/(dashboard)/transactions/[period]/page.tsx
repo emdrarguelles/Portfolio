@@ -55,10 +55,14 @@ export default async function PeriodPage({ params, searchParams }: PageProps) {
     <>
       <div className={styles.toolbar}>
         <div className={styles.filters}>
-          {picksBranch(me) && <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />}
+          {picksBranch(me) && (
+            <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />
+          )}
           <DateRangePicker from={from} to={to} max={today} />
         </div>
-        {can(me, await readGrants(), "transactionsCsv") && <DownloadButton tab={view} branch={String(branch)} filters={{ from, to }} />}
+        {can(me, await readGrants(), "transactionsCsv") && (
+          <DownloadButton tab={view} branch={String(branch)} filters={{ from, to }} />
+        )}
       </div>
       <SummaryTable
         view={view}

@@ -26,7 +26,14 @@ type DocumentDialogProps = {
   children: React.ReactNode;
 };
 
-export default function DocumentDialog({ label, printBlocked, printNow, onClose, notes = [], children }: DocumentDialogProps) {
+export default function DocumentDialog({
+  label,
+  printBlocked,
+  printNow,
+  onClose,
+  notes = [],
+  children,
+}: DocumentDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const canPrint = printBlocked === null;
 

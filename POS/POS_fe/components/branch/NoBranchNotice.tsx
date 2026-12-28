@@ -10,9 +10,7 @@ export default function NoBranchNotice({ isAdmin, what }: { isAdmin: boolean; wh
   return (
     <div className={styles.notice} role="status">
       <p className={styles.title}>This tablet has no branch yet</p>
-      <p>
-        {what} wait until this tablet is set to a branch, so everything is saved under the right one.
-      </p>
+      <p>{what} wait until this tablet is set to a branch, so everything is saved under the right one.</p>
       {isAdmin ? (
         <Link href="/settings/branches" className={styles.link}>
           Pick this tablet&apos;s branch in Settings → Branches

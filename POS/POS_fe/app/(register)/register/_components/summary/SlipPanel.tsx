@@ -54,7 +54,11 @@ export default function SlipPanel({ slip, back, onShowItems }: SlipPanelProps) {
             </button>
           )}
         </div>
-        {slip.kind === "receipt" ? <ReceiptView sale={slip.sale} header={header} /> : <ClaimSlipView order={slip.order} header={header} />}
+        {slip.kind === "receipt" ? (
+          <ReceiptView sale={slip.sale} header={header} />
+        ) : (
+          <ClaimSlipView order={slip.order} header={header} />
+        )}
       </div>
     </>
   );

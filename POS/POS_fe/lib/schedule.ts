@@ -102,7 +102,8 @@ export function checkDayPlan(raw: unknown): { ok: true; plan: DayPlan } | { ok: 
 
 /** The usual week: exactly 7 days (index 0 = Sunday) */
 export function checkUsualWeek(raw: unknown): { ok: true; days: DayPlan[] } | { ok: false; error: string } {
-  if (!Array.isArray(raw) || raw.length !== 7) return { ok: false, error: "The week could not be read. Please try again." };
+  if (!Array.isArray(raw) || raw.length !== 7)
+    return { ok: false, error: "The week could not be read. Please try again." };
   const days: DayPlan[] = [];
   for (let i = 0; i < 7; i++) {
     const checked = checkDayPlan(raw[i]);
@@ -178,7 +179,10 @@ function pastedType(words: string): { type: HolidayType | null; notDayOff: boole
 /** Reads a pasted holiday table. Rows it can't read are left out. */
 export function parseHolidayPaste(text: string, year: number): PastedHoliday[] {
   if (!Number.isInteger(year) || year < 2000 || year > 2100) return [];
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
   const rows: string[][] = [];
 
   if (lines.some((l) => l.includes("\t"))) {
@@ -203,7 +207,10 @@ export function parseHolidayPaste(text: string, year: number): PastedHoliday[] {
     const date = pastedDate(cells[start] ?? "", year);
     const name = (cells[start + 1] ?? "").replace(/\s+/g, " ").trim();
     if (!date || name.length < 2) continue; // header row or something else
-    const rest = cells.slice(start + 2).join(" · ").trim();
+    const rest = cells
+      .slice(start + 2)
+      .join(" · ")
+      .trim();
     const { type, notDayOff } = pastedType(rest);
     out.push({ date, name: name.slice(0, HOLIDAY_NAME_MAX), type, notDayOff, note: rest });
   }
@@ -226,7 +233,10 @@ export function ocrToHolidayTable(text: string): string {
   const out: string[] = [];
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/[|¦]/g, " ").replace(/\s+/g, " ").trim();
-    const m = /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+([a-z]{3,9})\.?\s*([0-9oOilI]{1,2})\b\s*(.*)$/i.exec(line);
+    const m =
+      /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+([a-z]{3,9})\.?\s*([0-9oOilI]{1,2})\b\s*(.*)$/i.exec(
+        line,
+      );
     if (!m) continue;
     const [, day, month, rawDay, rest] = m;
     const dayNo = rawDay.replace(/[oO]/g, "0").replace(/[ilI]/g, "1");
@@ -258,12 +268,7 @@ export type ResolvedDay = {
 };
 
 /** What one person is scheduled for on one date. */
-export function scheduleFor(
-  staffId: string,
-  date: string,
-  weeks: UsualWeek[],
-  changes: DayChange[],
-): ResolvedDay {
+export function scheduleFor(staffId: string, date: string, weeks: UsualWeek[], changes: DayChange[]): ResolvedDay {
   const change = latestChange(changes, staffId, date);
   if (change) return { plan: change.plan, source: "changed", change };
   const week = weeks.find((w) => w.staffId === staffId);

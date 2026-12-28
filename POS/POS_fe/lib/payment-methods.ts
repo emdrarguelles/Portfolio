@@ -79,7 +79,9 @@ export function methodsFromFile(raw: unknown): PayMethod[] | null {
   for (const m of list) {
     const r = (typeof m === "object" && m !== null ? m : {}) as Record<string, unknown>;
     if (typeof r.id !== "string" || !r.id || typeof r.name !== "string" || out.some((o) => o.id === r.id)) continue;
-    out.push(fixBuiltIn({ id: r.id, name: r.name, needsRef: r.needsRef === true, ...(r.off === true ? { off: true } : {}) }));
+    out.push(
+      fixBuiltIn({ id: r.id, name: r.name, needsRef: r.needsRef === true, ...(r.off === true ? { off: true } : {}) }),
+    );
   }
   if (out.length === 0) return null;
   for (const seed of SEED_METHODS) if (!out.some((m) => m.id === seed.id)) out.push({ ...seed });
@@ -109,11 +111,7 @@ export function checkMethodsDraft(raw: unknown, before: readonly PayMethod[]): C
   if (!Array.isArray(raw)) return { ok: false, error: RELOAD };
   if (raw.length > METHODS_MAX) return { ok: false, error: `Up to ${METHODS_MAX} payment methods.` };
   const out: PayMethod[] = [];
-  let next =
-    Math.max(
-      before.length,
-      ...before.map((m) => (/^m\d+$/.test(m.id) ? Number(m.id.slice(1)) : 0)),
-    ) + 1;
+  let next = Math.max(before.length, ...before.map((m) => (/^m\d+$/.test(m.id) ? Number(m.id.slice(1)) : 0))) + 1;
   for (const [i, rawRow] of raw.entries()) {
     const r = (typeof rawRow === "object" && rawRow !== null ? rawRow : {}) as Record<string, unknown>;
     if (typeof r.on !== "boolean" || typeof r.needsRef !== "boolean") return { ok: false, error: RELOAD };
@@ -131,7 +129,10 @@ export function checkMethodsDraft(raw: unknown, before: readonly PayMethod[]): C
     }
     const name = tidy(r.name);
     if (name.length < METHOD_NAME_MIN || name.length > METHOD_NAME_MAX) {
-      return { ok: false, error: `Payment method ${i + 1}: type a name of ${METHOD_NAME_MIN} to ${METHOD_NAME_MAX} characters.` };
+      return {
+        ok: false,
+        error: `Payment method ${i + 1}: type a name of ${METHOD_NAME_MIN} to ${METHOD_NAME_MAX} characters.`,
+      };
     }
     if (name.toLowerCase() === "split") {
       return { ok: false, error: `"Split" is the Register's button for paying two ways. Pick another name.` };

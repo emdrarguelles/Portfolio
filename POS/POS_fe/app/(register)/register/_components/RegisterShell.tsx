@@ -102,9 +102,7 @@ export default function RegisterShell({
           />
         </section>
 
-        {picker && (
-          <OptionPicker item={picker.item} line={picker.line} onClose={() => setPicker(null)} />
-        )}
+        {picker && <OptionPicker item={picker.item} line={picker.line} onClose={() => setPicker(null)} />}
       </div>
     </RegisterViewContext.Provider>
   );

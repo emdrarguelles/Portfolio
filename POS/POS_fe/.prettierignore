@@ -1,0 +1,8 @@
+# Built, downloaded or private files; notes are wrapped by hand
+.next/
+node_modules/
+data/
+public/
+package-lock.json
+next-env.d.ts
+*.md

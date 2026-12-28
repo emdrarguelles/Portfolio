@@ -113,8 +113,15 @@ export function salaryLines(pay: readonly PlPay[], branch: BranchView, branchNam
     const mine = pay.filter((p) => p.homeBranchId === branch);
     return mine.length ? [line(`${branchName(branch)} staff`, mine)] : [];
   }
-  const ids = [...new Set(pay.map((p) => p.homeBranchId).filter((id): id is number => id !== null))].sort((a, b) => a - b);
-  const lines = ids.map((id) => line(`${branchName(id)} staff`, pay.filter((p) => p.homeBranchId === id)));
+  const ids = [...new Set(pay.map((p) => p.homeBranchId).filter((id): id is number => id !== null))].sort(
+    (a, b) => a - b,
+  );
+  const lines = ids.map((id) =>
+    line(
+      `${branchName(id)} staff`,
+      pay.filter((p) => p.homeBranchId === id),
+    ),
+  );
   const whole = pay.filter((p) => p.homeBranchId === null);
   if (whole.length) lines.push(line("Whole business (no home branch)", whole));
   return lines;
@@ -176,7 +183,10 @@ export function profitAndLoss(input: {
   const deposits = groupByName(input.expenses.filter((e) => isDeposit(e.name)));
   const cashDrawerTotal = sum(expenses);
   const otherExpenses = groupByName(
-    (input.other ?? []).map((e) => ({ name: e.whole ? `${e.name.trim()} (Whole business)` : e.name, amount: e.amount })),
+    (input.other ?? []).map((e) => ({
+      name: e.whole ? `${e.name.trim()} (Whole business)` : e.name,
+      amount: e.amount,
+    })),
   );
   const otherTotal = sum(otherExpenses);
   const otherBySection = groupBySection(input.other ?? [], input.sections ?? [{ id: "other", name: "Other" }]);

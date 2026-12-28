@@ -29,7 +29,8 @@ type LinesInputProps = {
 };
 
 export default function LinesInput({ lines, onChange, disabled }: LinesInputProps) {
-  const update = (i: number, change: Partial<LineDraft>) => onChange(lines.map((l, j) => (j === i ? { ...l, ...change } : l)));
+  const update = (i: number, change: Partial<LineDraft>) =>
+    onChange(lines.map((l, j) => (j === i ? { ...l, ...change } : l)));
 
   return (
     <div className={styles.lines}>

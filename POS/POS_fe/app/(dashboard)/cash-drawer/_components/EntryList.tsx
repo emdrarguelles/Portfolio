@@ -23,7 +23,15 @@ export type EntryRow = {
   history: string[];
 };
 
-export default function EntryList({ rows, managers, empty }: { rows: EntryRow[]; managers: StaffRef[]; empty: string }) {
+export default function EntryList({
+  rows,
+  managers,
+  empty,
+}: {
+  rows: EntryRow[];
+  managers: StaffRef[];
+  empty: string;
+}) {
   if (rows.length === 0) return <p className={styles.formNote}>{empty}</p>;
 
   return (

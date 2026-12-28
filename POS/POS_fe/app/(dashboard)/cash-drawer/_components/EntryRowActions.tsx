@@ -25,7 +25,9 @@ export default function EntryRowActions({ row, managers }: { row: EntryRow; mana
         variant="plain"
         label="Edit"
         title={isExpense ? "Edit expense" : "Edit cash added"}
-        description={<>Change {what}. Someone allowed to approve enters their PIN; the old values and the reason are kept.</>}
+        description={
+          <>Change {what}. Someone allowed to approve enters their PIN; the old values and the reason are kept.</>
+        }
         reasonPlaceholder="e.g. Typed the wrong amount"
         confirmLabel="Save change"
         managers={managers}
@@ -42,7 +44,9 @@ export default function EntryRowActions({ row, managers }: { row: EntryRow; mana
           const result = await editEntryAction(row.id, { amount, name, paidWith }, reason, managerId, pin);
           return result.ok ? { ok: true } : result;
         }}
-        onRequest={(reason, pin) => sendRequestAction({ kind: "drawerEdit", entryId: row.id, values: { amount, name, paidWith } }, reason, pin)}
+        onRequest={(reason, pin) =>
+          sendRequestAction({ kind: "drawerEdit", entryId: row.id, values: { amount, name, paidWith } }, reason, pin)
+        }
       >
         <label className={styles.dialogField}>
           <span className={styles.label}>{isExpense ? "Expense name" : "Remarks"}</span>
@@ -55,7 +59,12 @@ export default function EntryRowActions({ row, managers }: { row: EntryRow; mana
         </label>
         <label className={styles.dialogField}>
           <span className={styles.label}>Amount</span>
-          <input className={styles.input} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <input
+            className={styles.input}
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
         </label>
         {isExpense && (
           <fieldset className={styles.radios}>

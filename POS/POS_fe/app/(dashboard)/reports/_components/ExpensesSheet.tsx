@@ -23,10 +23,21 @@
 //   so rows don't jump while typing. The total is of the rows shown.
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, ListOrdered, Plus, Search, Settings2, Upload } from "lucide-react";
-import SheetTable, { type MoveTarget, type SheetColumn, type SheetRow, type SheetSort } from "@/components/sheet/SheetTable";
+import SheetTable, {
+  type MoveTarget,
+  type SheetColumn,
+  type SheetRow,
+  type SheetSort,
+} from "@/components/sheet/SheetTable";
 import { changedOrder, currentGroups, insertBelow, moveRow, stepRow, type Groups } from "@/lib/expense-order";
 import { formatPeso } from "@/lib/format";
-import { OTHER_NAME_MAX, OTHER_SECTION_ID, WHOLE_BUSINESS, WHOLE_BUSINESS_LABEL, type ExpenseSection } from "@/lib/other-expenses";
+import {
+  OTHER_NAME_MAX,
+  OTHER_SECTION_ID,
+  WHOLE_BUSINESS,
+  WHOLE_BUSINESS_LABEL,
+  type ExpenseSection,
+} from "@/lib/other-expenses";
 import { removeOtherExpenseAction, saveExpenseSheetAction } from "../actions";
 import ManageSections from "./ManageSections";
 import UploadExpenses from "./UploadExpenses";
@@ -100,7 +111,8 @@ export default function ExpensesSheet({
 
   const sectionName = useMemo(() => new Map(sections.map((x) => [x.id, x.name])), [sections]);
   const branchName = useMemo(
-    () => new Map([[WHOLE_BUSINESS, WHOLE_BUSINESS_LABEL], ...branches.map((b) => [b.value, b.label] as [string, string])]),
+    () =>
+      new Map([[WHOLE_BUSINESS, WHOLE_BUSINESS_LABEL], ...branches.map((b) => [b.value, b.label] as [string, string])]),
     [branches],
   );
   const blank = (): Values => ({ section: "other", date: today, branch: defaultBranch, name: "", amount: "", tag: "" });
@@ -133,7 +145,10 @@ export default function ExpensesSheet({
 
   const q = search.trim().toLowerCase();
   const shown = useMemo(
-    () => saved.filter((r) => !q || r.name.toLowerCase().includes(q) || (sectionName.get(r.section) ?? "").toLowerCase().includes(q)),
+    () =>
+      saved.filter(
+        (r) => !q || r.name.toLowerCase().includes(q) || (sectionName.get(r.section) ?? "").toLowerCase().includes(q),
+      ),
     [saved, q, sectionName],
   );
   const total = shown.reduce((t, r) => t + Number(r.amount), 0);
@@ -143,7 +158,11 @@ export default function ExpensesSheet({
     if (!sort) return shown;
     const dir = sort.dir === "asc" ? 1 : -1;
     const text = (r: ExpenseSheetRow, k: string) =>
-      k === "section" ? (sectionName.get(r.section) ?? "") : k === "branch" ? (branchName.get(r.branch) ?? "") : String(r[k as Field] ?? r.by);
+      k === "section"
+        ? (sectionName.get(r.section) ?? "")
+        : k === "branch"
+          ? (branchName.get(r.branch) ?? "")
+          : String(r[k as Field] ?? r.by);
     return [...shown].sort((a, b) =>
       sort.key === "amount"
         ? (Number(a.amount) - Number(b.amount)) * dir
@@ -161,7 +180,11 @@ export default function ExpensesSheet({
     ...newRows.map((r) => ({ key: r.key, section: r.values.section })),
   ];
   const groups = currentGroups(layout, groupRows, sectionOrder);
-  const savedGroups = currentGroups(null, saved.map((r) => ({ key: r.id, section: r.section })), sectionOrder);
+  const savedGroups = currentGroups(
+    null,
+    saved.map((r) => ({ key: r.id, section: r.section })),
+    sectionOrder,
+  );
   /** Moving is on: Super Admin, your own order, no search */
   const canMove = canEdit && !sort && !q;
 
@@ -184,7 +207,10 @@ export default function ExpensesSheet({
     if (!base) return;
     const newKey = `new-${nextNew}`;
     setNextNew((n) => n + 1);
-    setNewRows((prev) => [...prev, { key: newKey, values: { ...blank(), section: base.section, date: base.date, branch: base.branch } }]);
+    setNewRows((prev) => [
+      ...prev,
+      { key: newKey, values: { ...blank(), section: base.section, date: base.date, branch: base.branch } },
+    ]);
     setLayout(insertBelow(groups, key, newKey));
     setInserted((s) => new Set(s).add(newKey));
     setMessage(null);
@@ -205,7 +231,12 @@ export default function ExpensesSheet({
   const show = (v: Values): Record<string, string> =>
     canEdit
       ? v
-      : { ...v, section: sectionName.get(v.section) ?? v.section, branch: branchName.get(v.branch) ?? v.branch, tag: v.tag || "—" };
+      : {
+          ...v,
+          section: sectionName.get(v.section) ?? v.section,
+          branch: branchName.get(v.branch) ?? v.branch,
+          tag: v.tag || "—",
+        };
 
   const newSheetRow = (r: { key: string; values: Values }): SheetRow => ({
     key: r.key,
@@ -273,7 +304,12 @@ export default function ExpensesSheet({
     setNewRows((prev) => [{ key: `new-${nextNew}`, values: blank() }, ...prev]);
     setNextNew((n) => n + 1);
     setMessage(
-      sort ? null : { ok: true, text: `New row added at the end of ${sectionName.get(OTHER_SECTION_ID) ?? "Other"}. Change its section in the row.` },
+      sort
+        ? null
+        : {
+            ok: true,
+            text: `New row added at the end of ${sectionName.get(OTHER_SECTION_ID) ?? "Other"}. Change its section in the row.`,
+          },
     );
   }
 
@@ -418,10 +454,20 @@ export default function ExpensesSheet({
             <span>
               Remove {removing.name} ({formatPeso(Number(removing.amount))})? Why?
             </span>
-            <input className={styles.input} placeholder="e.g. Typed twice" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <input
+              className={styles.input}
+              placeholder="e.g. Typed twice"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
           </label>
           <div className={styles.formButtons}>
-            <button type="button" className={`${styles.buttonPrimary} ${styles.buttonDangerFill}`} disabled={pending} onClick={remove}>
+            <button
+              type="button"
+              className={`${styles.buttonPrimary} ${styles.buttonDangerFill}`}
+              disabled={pending}
+              onClick={remove}
+            >
               {pending ? "Removing…" : "Remove"}
             </button>
             <button type="button" className={styles.button} disabled={pending} onClick={() => setRemoving(null)}>
@@ -482,29 +528,29 @@ export default function ExpensesSheet({
                     </>
                   )}
                   {row.isNew ? (
-                  <button
-                    type="button"
-                    className={styles.rowButton}
-                    onClick={() => {
-                      setNewRows((prev) => prev.filter((r) => r.key !== row.key));
-                      setRowErrors(({ [row.key]: _gone, ...rest }) => rest);
-                    }}
-                  >
-                    Drop
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className={`${styles.rowButton} ${styles.buttonDanger}`}
-                    disabled={pending}
-                    onClick={() => {
-                      setRemoving(saved.find((r) => r.id === row.key) ?? null);
-                      setReason("");
-                      setMessage(null);
-                    }}
-                  >
-                    Remove
-                  </button>
+                    <button
+                      type="button"
+                      className={styles.rowButton}
+                      onClick={() => {
+                        setNewRows((prev) => prev.filter((r) => r.key !== row.key));
+                        setRowErrors(({ [row.key]: _gone, ...rest }) => rest);
+                      }}
+                    >
+                      Drop
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`${styles.rowButton} ${styles.buttonDanger}`}
+                      disabled={pending}
+                      onClick={() => {
+                        setRemoving(saved.find((r) => r.id === row.key) ?? null);
+                        setReason("");
+                        setMessage(null);
+                      }}
+                    >
+                      Remove
+                    </button>
                   )}
                 </div>
               )

@@ -27,7 +27,16 @@ import type { Shift } from "./timeclock";
 
 export const demoPhone = (i: number) => `0900 000 ${String(101 + i).padStart(4, "0")}`;
 
-const WALK_INS = ["Al Passerby", "Bea Passerby", "Carl Visitor", "Dee Visitor", "Ed Onetime", "Fay Onetime", "Gab Nearby", "Hana Nearby"];
+const WALK_INS = [
+  "Al Passerby",
+  "Bea Passerby",
+  "Carl Visitor",
+  "Dee Visitor",
+  "Ed Onetime",
+  "Fay Onetime",
+  "Gab Nearby",
+  "Hana Nearby",
+];
 
 /** Usual weeks (rest: 0 = Sunday) and where each person clocks in */
 export const DEMO_WEEKS: { username: string; branchId: number; start: string; rest: number[] }[] = [
@@ -42,7 +51,14 @@ export const weekDays = (w: { start: string; rest: number[] }): DayPlan[] =>
 
 /** Made-up pay; `position` = the attendants' job title. Alex and Bea have none, like owners who aren't on the payroll */
 export const demoPay = (position: string): Record<string, PayFields> => ({
-  carlo: { fullName: "Carlo Demo Supervisor", position: "Branch Supervisor", monthlyRate: 15000, sss: 750, philhealth: 375, pagibig: 200 },
+  carlo: {
+    fullName: "Carlo Demo Supervisor",
+    position: "Branch Supervisor",
+    monthlyRate: 15000,
+    sss: 750,
+    philhealth: 375,
+    pagibig: 200,
+  },
   dina: { fullName: "Dina Demo Attendant", position, monthlyRate: 12000, sss: 600, philhealth: 300, pagibig: 200 },
   eli: { fullName: "Eli Demo Attendant", position, monthlyRate: 12000, sss: 600, philhealth: 300, pagibig: 200 },
 });
@@ -99,7 +115,7 @@ export function buildDemoHistory(input: DemoHistoryInput): DemoHistory {
   const nowIso = input.now.toISOString();
   const dice = demoDice(20261220);
   const int = (min: number, max: number) => min + Math.floor(dice() * (max - min + 1));
-  const pick = <T,>(list: readonly T[]): T => list[Math.floor(dice() * list.length)];
+  const pick = <T>(list: readonly T[]): T => list[Math.floor(dice() * list.length)];
   const staffNames = Object.values(people).map((p) => p.name);
 
   // Time records, from the schedules. Nothing is later than now.
@@ -133,7 +149,9 @@ export function buildDemoHistory(input: DemoHistoryInput): DemoHistory {
     for (let tries = 0; tries < 12; tries++) {
       const at = shopTime(day, story.minute(dice()));
       if (at > nowIso) continue;
-      const there = shifts.filter((s) => s.branchId === branchId && s.clockIn <= at && (s.clockOut === null || s.clockOut >= at));
+      const there = shifts.filter(
+        (s) => s.branchId === branchId && s.clockIn <= at && (s.clockOut === null || s.clockOut >= at),
+      );
       if (there.length) return { at, by: pick(there).staff };
     }
     return null;
@@ -146,9 +164,17 @@ export function buildDemoHistory(input: DemoHistoryInput): DemoHistory {
       const contact = { name: WALK_INS[i], phone: `0900 111 ${String(201 + i).padStart(4, "0")}` };
       return { walkIn: true, walkInContact: contact, ...contact, tower: false, shop: false };
     }
-    const known = customers.filter((c, i) => c.createdAt <= at && (i < customers.length - DEMO_ARCHIVED || at < archiveFrom));
+    const known = customers.filter(
+      (c, i) => c.createdAt <= at && (i < customers.length - DEMO_ARCHIVED || at < archiveFrom),
+    );
     const c = known[Math.floor(dice() ** 1.6 * known.length)]; // a few regulars, the rest now and then
-    return { customer: customerRef(c), name: c.name, phone: c.phone, tower: /^T\d/.test(c.location), shop: /Arcade/.test(c.location) };
+    return {
+      customer: customerRef(c),
+      name: c.name,
+      phone: c.phone,
+      tower: /^T\d/.test(c.location),
+      shop: /Arcade/.test(c.location),
+    };
   };
 
   const orderFor = (who: Who, staff: string, card: boolean) => story.order(who, staff, card, { roll: dice, int, pick });
@@ -169,7 +195,10 @@ export function buildDemoHistory(input: DemoHistoryInput): DemoHistory {
       : roll < 0.08 && cash > 0
         ? {
             method: "Split",
-            parts: [{ method: "Cash", amount: cash }, { method: pick(["GCash", "Maya"]), amount: Math.round((total - cash) * 100) / 100, paymentRef }],
+            parts: [
+              { method: "Cash", amount: cash },
+              { method: pick(["GCash", "Maya"]), amount: Math.round((total - cash) * 100) / 100, paymentRef },
+            ],
             cashReceived: cash,
           }
         : roll < 0.62

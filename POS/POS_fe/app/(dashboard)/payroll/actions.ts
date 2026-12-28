@@ -9,7 +9,14 @@ import { ADMIN_ONLY_ERROR, staffForAction } from "@/lib/auth";
 import { saveCutoffSetting } from "@/lib/data/cutoff-settings";
 import { savePayInfo } from "@/lib/data/pay-info";
 import { approveOt, closeCutoff, markDay, reopenCutoff, saveExtra } from "@/lib/data/payroll";
-import { addHoliday, addHolidays, removeDayChange, removeHoliday, saveUsualWeek, setDayChange } from "@/lib/data/schedule";
+import {
+  addHoliday,
+  addHolidays,
+  removeDayChange,
+  removeHoliday,
+  saveUsualWeek,
+  setDayChange,
+} from "@/lib/data/schedule";
 
 export type PayrollActionResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -26,7 +33,12 @@ export async function saveUsualWeekAction(staffId: unknown, days: unknown): Prom
   return { ok: true, message: "Usual week saved." };
 }
 
-export async function setDayChangeAction(staffId: unknown, date: unknown, plan: unknown, note: unknown): Promise<PayrollActionResult> {
+export async function setDayChangeAction(
+  staffId: unknown,
+  date: unknown,
+  plan: unknown,
+  note: unknown,
+): Promise<PayrollActionResult> {
   const manager = await staffForAction("admin");
   if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await setDayChange(staffId, date, plan, note, { id: manager.id, name: manager.name });
@@ -123,7 +135,12 @@ export async function savePayInfoAction(staffId: unknown, fields: unknown): Prom
 }
 
 /** Payslip: one typed amount (Allowance, Incentives, Misc.), saved at once (P5c). */
-export async function saveExtraAction(staffId: unknown, from: unknown, field: unknown, raw: unknown): Promise<PayrollActionResult> {
+export async function saveExtraAction(
+  staffId: unknown,
+  from: unknown,
+  field: unknown,
+  raw: unknown,
+): Promise<PayrollActionResult> {
   const manager = await staffForAction("admin");
   if (!manager) return { ok: false, error: ADMIN_ONLY_ERROR };
   const result = await saveExtra(staffId, from, field, raw, { id: manager.id, name: manager.name });

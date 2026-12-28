@@ -7,8 +7,21 @@ import { dataFile } from "@/lib/data/store";
 
 const at = "2026-12-20T02:00:00.000Z";
 const money = { lines: [], subtotal: 100, discount: 0, total: 100, discountRule: null };
-const sale = { ...money, method: "Cash", cashReceived: 100, change: 0, createdAt: at, branchId: 1, branchName: "North" };
-const parked = (branchId = 1): ParkDraft => ({ ...money, branchId, branchName: "North", customer: { name: "Ana Sample", phone: "09000000101" } });
+const sale = {
+  ...money,
+  method: "Cash",
+  cashReceived: 100,
+  change: 0,
+  createdAt: at,
+  branchId: 1,
+  branchName: "North",
+};
+const parked = (branchId = 1): ParkDraft => ({
+  ...money,
+  branchId,
+  branchName: "North",
+  customer: { name: "Ana Sample", phone: "09000000101" },
+});
 
 beforeEach(async () => {
   await rm(dataFile("sales.json"), { force: true });

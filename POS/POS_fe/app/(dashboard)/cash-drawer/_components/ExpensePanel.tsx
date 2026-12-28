@@ -42,8 +42,8 @@ export default function ExpensePanel({ rows, tab, range, addTo, addNote, downloa
         <ExpenseForm branchId={addTo} note={addNote} />
         {downloadHref && (
           <a className={styles.download} href={downloadHref} download>
-            <Download size={16} aria-hidden="true" /> Download {tab === "all" ? "All" : tab === "cash" ? "Cash" : "Non-Cash"}{" "}
-            Expenses
+            <Download size={16} aria-hidden="true" /> Download{" "}
+            {tab === "all" ? "All" : tab === "cash" ? "Cash" : "Non-Cash"} Expenses
           </a>
         )}
         <EntryList rows={rows} managers={managers} empty={EMPTY[tab]} />

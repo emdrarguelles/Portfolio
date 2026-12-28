@@ -15,8 +15,8 @@ export default function CancelParkedButton({ claimNo, total }: { claimNo: number
       title={`Cancel ${formatClaimNo(claimNo)}?`}
       description={
         <>
-          The unpaid order ({formatPeso(total)}) is removed from Saved Park and kept on record as
-          cancelled. It can&apos;t be paid after this.
+          The unpaid order ({formatPeso(total)}) is removed from Saved Park and kept on record as cancelled. It
+          can&apos;t be paid after this.
         </>
       }
       reasonPlaceholder="e.g. Customer never came back"

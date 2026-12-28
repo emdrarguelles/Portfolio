@@ -70,7 +70,11 @@ export const DEFAULT_SECTIONS: ExpenseSection[] = [
 export const sectionOf = (e: Pick<OtherExpense, "sectionId">) => e.sectionId ?? OTHER_SECTION_ID;
 
 /** Why a section name can't be used, or null. `exceptId`: the section being renamed. */
-export function sectionNameProblem(raw: unknown, sections: readonly ExpenseSection[], exceptId?: string): string | null {
+export function sectionNameProblem(
+  raw: unknown,
+  sections: readonly ExpenseSection[],
+  exceptId?: string,
+): string | null {
   const name = tidy(raw);
   if (!name) return "Type the section's name, e.g. Marketing.";
   if (name.length > SECTION_NAME_MAX) return `Keep the name to ${SECTION_NAME_MAX} letters or fewer.`;
@@ -82,7 +86,11 @@ export function sectionNameProblem(raw: unknown, sections: readonly ExpenseSecti
 
 /** A new section's id from its name: "Marketing & ads" → "marketing-ads" (made unique) */
 export function newSectionId(name: string, sections: readonly ExpenseSection[]): string {
-  const base = tidy(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
+  const base =
+    tidy(name)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "section";
   let id = base;
   for (let n = 2; sections.some((x) => x.id === id); n++) id = `${base}-${n}`;
   return id;
@@ -91,7 +99,8 @@ export function newSectionId(name: string, sections: readonly ExpenseSection[]):
 /** Why a section can't be removed, or null. `inUse`: counted expenses in it. */
 export function removeSectionProblem(id: string, inUse: number): string | null {
   if (id === OTHER_SECTION_ID) return "Other can't be removed: expenses without a section go there. You can rename it.";
-  if (inUse > 0) return `${inUse} expense${inUse === 1 ? " is" : "s are"} in this section. Move ${inUse === 1 ? "it" : "them"} to another section first.`;
+  if (inUse > 0)
+    return `${inUse} expense${inUse === 1 ? " is" : "s are"} in this section. Move ${inUse === 1 ? "it" : "them"} to another section first.`;
   return null;
 }
 
@@ -147,7 +156,8 @@ const tidy = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, "
 
 /** "1,500.50" or 1500.5 → 1500.5; null if not pesos with up to 2 decimals */
 function parsePesos(v: unknown): number | null {
-  const text = typeof v === "number" ? String(v) : typeof v === "string" ? v.trim().replace(/,/g, "").replace(/^₱/, "") : "";
+  const text =
+    typeof v === "number" ? String(v) : typeof v === "string" ? v.trim().replace(/,/g, "").replace(/^₱/, "") : "";
   if (!/^\d+(\.\d{1,2})?$/.test(text)) return null;
   return roundMoney(Number(text));
 }
@@ -196,7 +206,12 @@ export function removeReasonProblem(reason: unknown): string | null {
  * branch = its own only (Whole business left out); All = everything.
  * Newest first.
  */
-export function otherExpensesFor(list: readonly OtherExpense[], from: string, to: string, view: BranchView): OtherExpense[] {
+export function otherExpensesFor(
+  list: readonly OtherExpense[],
+  from: string,
+  to: string,
+  view: BranchView,
+): OtherExpense[] {
   return list
     .filter((e) => !e.removed && e.date >= from && e.date <= to)
     .filter((e) => view === "all" || e.branchId === view)

@@ -38,7 +38,13 @@ export function splitNameLocation(raw: string): { name: string; location: string
   const text = raw.trim().replace(/\s+/g, " ");
   const m = /^(.*?)[\s,-]+(?:T|Tower\s*)([1-3])(?:[\s-]+([0-9]{1,3}[A-Za-z]?))?$/i.exec(text);
   if (!m || m[1].trim().length < 2) return { name: text, location: "" };
-  return { name: m[1].trim().replace(/[,-]+$/, "").trim(), location: m[3] ? `T${m[2]} ${m[3].toUpperCase()}` : `T${m[2]}` };
+  return {
+    name: m[1]
+      .trim()
+      .replace(/[,-]+$/, "")
+      .trim(),
+    location: m[3] ? `T${m[2]} ${m[3].toUpperCase()}` : `T${m[2]}`,
+  };
 }
 
 /**
@@ -98,15 +104,25 @@ export function previewCustomerImport(text: string, existing: readonly Existing[
     spent: col("total amount purchase", "total amount purchased", "total spent"),
   };
   if (i.name < 0) {
-    return { ok: false, error: "The first line must name the columns, with at least Customer (like utak's customer export)." };
+    return {
+      ok: false,
+      error: "The first line must name the columns, with at least Customer (like utak's customer export).",
+    };
   }
   if (i.phone < 0) {
-    return { ok: false, error: "The file has no Phone Number column. Every customer needs a phone number; add the column and pick the file again." };
+    return {
+      ok: false,
+      error:
+        "The file has no Phone Number column. Every customer needs a phone number; add the column and pick the file again.",
+    };
   }
   const body = cells.slice(1);
   if (body.length === 0) return { ok: false, error: "The file has column names but no customers under them." };
   if (body.length > CUSTOMER_IMPORT_MAX_ROWS) {
-    return { ok: false, error: `The file has ${body.length} rows. Upload at most ${CUSTOMER_IMPORT_MAX_ROWS} at a time.` };
+    return {
+      ok: false,
+      error: `The file has ${body.length} rows. Upload at most ${CUSTOMER_IMPORT_MAX_ROWS} at a time.`,
+    };
   }
 
   const byPhone = new Map<string, Existing>();
@@ -147,7 +163,8 @@ export function previewCustomerImport(text: string, existing: readonly Existing[
 
     const k = phoneKey(row.phone);
     const first = seenPhone.get(k);
-    if (first !== undefined) return { ...row, status: "problem", problem: `Same phone as line ${first}; only the first one is used.` };
+    if (first !== undefined)
+      return { ...row, status: "problem", problem: `Same phone as line ${first}; only the first one is used.` };
     seenPhone.set(k, row.line);
     const match = byPhone.get(k);
     if (match) return { ...row, status: "update", matchId: match.id, matchName: label(match) };

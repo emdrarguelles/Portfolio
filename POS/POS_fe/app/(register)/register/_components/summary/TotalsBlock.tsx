@@ -25,9 +25,7 @@ export default function TotalsBlock() {
       )}
 
       <dt className={styles.totalsGrand}>Total</dt>
-      <dd className={styles.totalsGrand}>
-        {formatPeso(totals.total)}
-      </dd>
+      <dd className={styles.totalsGrand}>{formatPeso(totals.total)}</dd>
 
       <dt className={styles.totalsMuted}>Cash received</dt>
       <dd>{formatPeso(cash)}</dd>
@@ -35,9 +33,7 @@ export default function TotalsBlock() {
       {cash > 0 && short > 0 ? (
         <>
           <dt className={styles.totalsShort}>Still needed</dt>
-          <dd className={styles.totalsShort}>
-            {formatPeso(short)}
-          </dd>
+          <dd className={styles.totalsShort}>{formatPeso(short)}</dd>
         </>
       ) : (
         <>

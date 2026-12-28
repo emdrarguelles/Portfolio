@@ -55,7 +55,9 @@ export function pickHomeBranch(
   }
   if (currentHomeId !== null && String(raw) === String(currentHomeId)) return { ok: true, id: currentHomeId };
   const branch = branchFromId(branches, raw);
-  return branch ? { ok: true, id: branch.id } : { ok: false, error: "That branch is hidden or gone. Pick another home branch." };
+  return branch
+    ? { ok: true, id: branch.id }
+    : { ok: false, error: "That branch is hidden or gone. Pick another home branch." };
 }
 
 /** A saved file → branches (anything unreadable dropped); null = use the starting list */
@@ -96,7 +98,10 @@ export function checkBranchesDraft(raw: unknown, before: readonly Branch[]): Che
     }
     const name = tidy(r.name);
     if (name.length < BRANCH_NAME_MIN || name.length > BRANCH_NAME_MAX) {
-      return { ok: false, error: `Branch ${i + 1}: type a name of ${BRANCH_NAME_MIN} to ${BRANCH_NAME_MAX} characters.` };
+      return {
+        ok: false,
+        error: `Branch ${i + 1}: type a name of ${BRANCH_NAME_MIN} to ${BRANCH_NAME_MAX} characters.`,
+      };
     }
     if (out.some((b) => b.name.toLowerCase() === name.toLowerCase())) {
       return { ok: false, error: `Two branches are called "${name}". Give each a different name.` };
@@ -107,7 +112,10 @@ export function checkBranchesDraft(raw: unknown, before: readonly Branch[]): Che
     }
     const longLine = address.findIndex((l) => l.length > BRANCH_ADDRESS_LINE_MAX);
     if (longLine !== -1) {
-      return { ok: false, error: `${name}, address line ${longLine + 1}: keep it under ${BRANCH_ADDRESS_LINE_MAX} characters.` };
+      return {
+        ok: false,
+        error: `${name}, address line ${longLine + 1}: keep it under ${BRANCH_ADDRESS_LINE_MAX} characters.`,
+      };
     }
     let id: number;
     if (r.id === null || r.id === undefined) {
@@ -145,7 +153,10 @@ export function branchesChanges(before: readonly Branch[], after: readonly Branc
     if (old.hidden && !b.hidden) out.push(`${b.name} shown again`);
   }
   const oldOrder = before.map((b) => b.id).join(",");
-  const newOrder = after.map((b) => b.id).filter((id) => before.some((b) => b.id === id)).join(",");
+  const newOrder = after
+    .map((b) => b.id)
+    .filter((id) => before.some((b) => b.id === id))
+    .join(",");
   if (oldOrder !== newOrder) out.push("Branches reordered");
   return out;
 }

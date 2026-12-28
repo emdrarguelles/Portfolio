@@ -19,7 +19,18 @@ export function openDialog(dialog: HTMLDialogElement | null) {
   }
 }
 
-const NO_KEYBOARD = new Set(["button", "submit", "reset", "checkbox", "radio", "file", "range", "color", "image", "hidden"]);
+const NO_KEYBOARD = new Set([
+  "button",
+  "submit",
+  "reset",
+  "checkbox",
+  "radio",
+  "file",
+  "range",
+  "color",
+  "image",
+  "hidden",
+]);
 
 /** A box that opens the keyboard when it is tapped */
 export function isTextBox(el: { tagName: string; type?: string } | null | undefined): boolean {

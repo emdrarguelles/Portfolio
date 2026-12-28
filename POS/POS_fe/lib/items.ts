@@ -65,7 +65,11 @@ export const isAddOnsHeader = (label: string) => /\badd[\s-]?ons?\b/i.test(label
 
 /** The headers ticked "Link to products" (after withStepDefaults) */
 export const linkableStepIds = (steps: readonly RegisterStep[]): Set<StepId> =>
-  new Set(withStepDefaults(steps).filter((s) => s.linkable).map((s) => s.id));
+  new Set(
+    withStepDefaults(steps)
+      .filter((s) => s.linkable)
+      .map((s) => s.id),
+  );
 
 /** The step that starts as "one item per order": Options (Drop-Off / Self-Service) */
 export const ONE_PER_ORDER_START_STEP: StepId = 2;
@@ -116,7 +120,11 @@ export function findOption(item: CatalogItem, optionId: string): CatalogOption |
  */
 export function sellableCatalog(catalog: readonly CatalogItem[], steps: readonly RegisterStep[]): CatalogItem[] {
   const shown = new Set(steps.filter((s) => !s.hidden).map((s) => s.id));
-  const single = new Set(withStepDefaults(steps).filter((s) => s.onePerOrder).map((s) => s.id));
+  const single = new Set(
+    withStepDefaults(steps)
+      .filter((s) => s.onePerOrder)
+      .map((s) => s.id),
+  );
   return catalog.map((item) => {
     const sold = shown.has(item.step) || item.hidden ? item : { ...item, hidden: true };
     // Set from the header every time (never from the saved item)
@@ -190,7 +198,11 @@ export function checkItemDraft(
   if (name.length < 2) return { ok: false, error: "Type the item's name (at least 2 letters)." };
   if (name.length > NAME_MAX) return { ok: false, error: `Keep the name under ${NAME_MAX} characters.` };
   const clash = catalog.find((i) => i.id !== editingId && i.name.toLowerCase() === name.toLowerCase());
-  if (clash) return { ok: false, error: `There is already an item called "${clash.name}"${clash.hidden ? " (hidden; show it again instead)" : ""}.` };
+  if (clash)
+    return {
+      ok: false,
+      error: `There is already an item called "${clash.name}"${clash.hidden ? " (hidden; show it again instead)" : ""}.`,
+    };
 
   const step = r.step;
   if (!steps.some((s) => s.id === step)) return { ok: false, error: "Pick the Register header it shows under." };
@@ -205,12 +217,14 @@ export function checkItemDraft(
     const n = i + 1;
     const label = tidy(o.label);
     if (label.length < 1) return { ok: false, error: `Option ${n}: type its name (for example "${words.option}").` };
-    if (label.length > LABEL_MAX) return { ok: false, error: `Option ${n}: keep the name under ${LABEL_MAX} characters.` };
+    if (label.length > LABEL_MAX)
+      return { ok: false, error: `Option ${n}: keep the name under ${LABEL_MAX} characters.` };
     if (options.some((x) => x.label.toLowerCase() === label.toLowerCase())) {
       return { ok: false, error: `Two options are called "${label}". Give each a different name.` };
     }
     const price = readMoney(o.price);
-    if (price === null) return { ok: false, error: `${label}: type the price in pesos, like 120 or 18.50 (0 is fine).` };
+    if (price === null)
+      return { ok: false, error: `${label}: type the price in pesos, like 120 or 18.50 (0 is fine).` };
     if (!UNITS.includes(o.unit as Unit)) return { ok: false, error: `${label}: pick per load, per kilo or each.` };
     if (typeof o.hidden !== "boolean") return { ok: false, error: "Reload the page and try again." };
 
@@ -235,10 +249,23 @@ export function checkItemDraft(
     return { ok: false, error: "Keep at least one option shown, or hide the whole item instead." };
   }
 
-  const id = before ? before.id : uniqueId(name, catalog.map((i) => i.id), "item");
+  const id = before
+    ? before.id
+    : uniqueId(
+        name,
+        catalog.map((i) => i.id),
+        "item",
+      );
   return {
     ok: true,
-    item: { id, name, step: step as StepId, needsStaff: r.needsStaff, options, ...(before?.hidden ? { hidden: true } : {}) },
+    item: {
+      id,
+      name,
+      step: step as StepId,
+      needsStaff: r.needsStaff,
+      options,
+      ...(before?.hidden ? { hidden: true } : {}),
+    },
   };
 }
 
@@ -263,7 +290,8 @@ export function itemChanges(
   }
   const out: string[] = [];
   if (before.name !== after.name) out.push(`Name: ${before.name} → ${after.name}`);
-  if (before.step !== after.step) out.push(`Header: ${stepLabel(steps, before.step)} → ${stepLabel(steps, after.step)}`);
+  if (before.step !== after.step)
+    out.push(`Header: ${stepLabel(steps, before.step)} → ${stepLabel(steps, after.step)}`);
   if (before.needsStaff !== after.needsStaff) {
     out.push(`Asks who handled it: ${yesNo(before.needsStaff)} → ${yesNo(after.needsStaff)}`);
   }
@@ -328,7 +356,8 @@ export function checkStepsDraft(raw: unknown, before: readonly RegisterStep[]): 
     }
     steps.push({ id, label, ...(r.hidden ? { hidden: true } : {}), onePerOrder: r.onePerOrder, linkable: r.linkable });
   }
-  if (before.some((b) => !steps.some((s) => s.id === b.id))) return { ok: false, error: "Reload the page and try again." };
+  if (before.some((b) => !steps.some((s) => s.id === b.id)))
+    return { ok: false, error: "Reload the page and try again." };
   if (!steps.some((s) => !s.hidden)) return { ok: false, error: "Keep at least one header shown on the Register." };
   return { ok: true, steps };
 }
@@ -358,7 +387,9 @@ export function stepsChanges(before: readonly RegisterStep[], after: readonly Re
   const added = after.some((s) => !oldOrder.includes(s.id));
   const moved = newOrder.join(",") !== oldOrder.join(",");
   // A new step placed anywhere but the end also changes the order
-  const newAtEnd = after.slice(before.length).every((s) => !oldOrder.includes(s.id)) && after.slice(0, before.length).every((s) => oldOrder.includes(s.id));
+  const newAtEnd =
+    after.slice(before.length).every((s) => !oldOrder.includes(s.id)) &&
+    after.slice(0, before.length).every((s) => oldOrder.includes(s.id));
   if (moved || (added && !newAtEnd)) out.push(`Order: ${after.map((s) => s.label).join(", ")}`);
   return out;
 }

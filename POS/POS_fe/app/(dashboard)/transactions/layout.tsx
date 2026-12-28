@@ -13,11 +13,7 @@ const TABS = [
   { label: "Monthly", href: "/transactions/monthly" },
 ];
 
-export default function TransactionsLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function TransactionsLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <PageTitle title="Transactions" />

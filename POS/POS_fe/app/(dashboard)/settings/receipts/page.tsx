@@ -15,7 +15,11 @@ export const metadata = { title: "Receipts" };
 
 export default async function ReceiptsPage() {
   await requireAdmin();
-  const [{ settings, history }, { details }, brand] = await Promise.all([readReceiptSettings(), readBusinessDetails(), readBrand()]);
+  const [{ settings, history }, { details }, brand] = await Promise.all([
+    readReceiptSettings(),
+    readBusinessDetails(),
+    readBrand(),
+  ]);
   // Newest first
   const lines = history
     .slice()

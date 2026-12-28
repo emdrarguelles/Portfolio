@@ -9,14 +9,47 @@ import { buildSale } from "@/lib/cart";
 import type { CatalogItem } from "@/lib/items";
 
 const menu: CatalogItem[] = [
-  { id: "wash", name: "Wash", step: 1, needsStaff: true, options: [{ id: "kilo", label: "Per Kilo", price: 75, unit: "kilo" }] },
-  { id: "soap", name: "Soap", step: 3, needsStaff: false, options: [{ id: "sachet", label: "Sachet", price: 15, unit: "each" }] },
-  { id: "drop-off", name: "Drop-Off", step: 2, needsStaff: false, onePerOrder: true, options: [{ id: "regular", label: "Regular", price: 0, unit: "each" }] },
-  { id: "self-service", name: "Self-Service", step: 2, needsStaff: false, onePerOrder: true, options: [{ id: "regular", label: "Regular", price: 0, unit: "each" }] },
+  {
+    id: "wash",
+    name: "Wash",
+    step: 1,
+    needsStaff: true,
+    options: [{ id: "kilo", label: "Per Kilo", price: 75, unit: "kilo" }],
+  },
+  {
+    id: "soap",
+    name: "Soap",
+    step: 3,
+    needsStaff: false,
+    options: [{ id: "sachet", label: "Sachet", price: 15, unit: "each" }],
+  },
+  {
+    id: "drop-off",
+    name: "Drop-Off",
+    step: 2,
+    needsStaff: false,
+    onePerOrder: true,
+    options: [{ id: "regular", label: "Regular", price: 0, unit: "each" }],
+  },
+  {
+    id: "self-service",
+    name: "Self-Service",
+    step: 2,
+    needsStaff: false,
+    onePerOrder: true,
+    options: [{ id: "regular", label: "Regular", price: 0, unit: "each" }],
+  },
 ];
 const wash = (qty: number) => ({ itemId: "wash", optionId: "kilo", qty, staff: "Ana" });
 const soap = (qty: number) => ({ itemId: "soap", optionId: "sachet", qty, staff: null });
-const order = (changes: object) => ({ lines: [wash(3)], discount: null, method: "Cash", cashReceived: 1000, notes: "", ...changes });
+const order = (changes: object) => ({
+  lines: [wash(3)],
+  discount: null,
+  method: "Cash",
+  cashReceived: 1000,
+  notes: "",
+  ...changes,
+});
 
 /** Sells it, or stops the test with the refusal */
 function sell(changes: object) {
@@ -64,8 +97,16 @@ describe("what is refused", () => {
     ["someone who isn't active staff", { lines: [{ ...wash(3), staff: "Zed" }] }, "Pick a staff member from the list."],
     ["two decimals of a kilo", { lines: [wash(6.55)] }, "Kilos can have one decimal, like 6.5."],
     ["half a sachet", { lines: [soap(1.5)] }, "Quantity must be a whole number."],
-    ["an item that isn't on the menu", { lines: [{ itemId: "gone", optionId: "x", qty: 1, staff: null }] }, "This item is no longer on the menu. Remove it from the order."],
-    ["a discount above the subtotal", { discount: { kind: "amount", value: 226 } }, "The discount can't be more than the subtotal."],
+    [
+      "an item that isn't on the menu",
+      { lines: [{ itemId: "gone", optionId: "x", qty: 1, staff: null }] },
+      "This item is no longer on the menu. Remove it from the order.",
+    ],
+    [
+      "a discount above the subtotal",
+      { discount: { kind: "amount", value: 226 } },
+      "The discount can't be more than the subtotal.",
+    ],
     ["a discount above 100%", { discount: { kind: "percent", value: 101 } }, "A discount can't be more than 100%."],
     ["notes that are too long", { notes: "x".repeat(151) }, "Keep the notes under 150 characters."],
   ])("%s", (_name, changes, message) => {
@@ -74,7 +115,9 @@ describe("what is refused", () => {
 
   test("Drop-Off and Self-Service in one order", () => {
     const both = ["drop-off", "self-service"].map((itemId) => ({ itemId, optionId: "regular", qty: 1, staff: null }));
-    expect(refusal({ lines: both })).toBe("Pick only one of Drop-Off or Self-Service. Remove the other from the order.");
+    expect(refusal({ lines: both })).toBe(
+      "Pick only one of Drop-Off or Self-Service. Remove the other from the order.",
+    );
   });
 
   test("an item hidden since the page was opened", () => {

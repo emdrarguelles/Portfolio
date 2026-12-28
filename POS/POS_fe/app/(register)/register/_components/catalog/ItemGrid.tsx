@@ -14,9 +14,7 @@ export default function ItemGrid({ items, query, onPickItem }: ItemGridProps) {
   return (
     <div className={styles.itemGrid}>
       {items.length === 0 ? (
-        <p className={styles.noResults}>
-          {query ? `Nothing matches “${query}”.` : "No items in this step."}
-        </p>
+        <p className={styles.noResults}>{query ? `Nothing matches “${query}”.` : "No items in this step."}</p>
       ) : (
         items.map((item) => <ItemTile key={item.id} item={item} onPick={onPickItem} />)
       )}

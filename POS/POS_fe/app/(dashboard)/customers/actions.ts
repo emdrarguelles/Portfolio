@@ -10,8 +10,7 @@ import type { CustomerChange } from "@/lib/customers";
 import { importCustomers, saveCustomerChanges, setCustomerArchived, setCustomerPrior } from "@/lib/data/customers";
 
 export type SaveCustomersActionResult =
-  | { ok: true; message: string }
-  | { ok: false; error: string; rowErrors?: Record<string, string> };
+  { ok: true; message: string } | { ok: false; error: string; rowErrors?: Record<string, string> };
 
 const MAX_ROWS_PER_SAVE = 500;
 
@@ -69,7 +68,11 @@ export async function archiveCustomerAction(id: unknown, archive: unknown): Prom
  * Edit (above Archive): set a customer's "Before this POS" orders and amount
  * spent, straight away. Orders / Total spent = these + this POS's sales.
  */
-export async function setPriorTotalsAction(id: unknown, orders: unknown, spent: unknown): Promise<SaveCustomersActionResult> {
+export async function setPriorTotalsAction(
+  id: unknown,
+  orders: unknown,
+  spent: unknown,
+): Promise<SaveCustomersActionResult> {
   const me = await staffWithPermission("customers");
   if (!me) return { ok: false, error: NOT_TICKED_ERROR };
   const result = await setCustomerPrior(id, orders, spent, { id: me.id, name: me.name });

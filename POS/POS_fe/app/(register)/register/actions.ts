@@ -19,7 +19,15 @@
 //
 // (A "use server" file may only export async functions; types are fine.)
 import { revalidatePath } from "next/cache";
-import { buildCustomer, buildOrder, buildSale, buildWalkIn, CUSTOMER_REQUIRED, toPositiveInt, type WalkInContact } from "@/lib/cart";
+import {
+  buildCustomer,
+  buildOrder,
+  buildSale,
+  buildWalkIn,
+  CUSTOMER_REQUIRED,
+  toPositiveInt,
+  type WalkInContact,
+} from "@/lib/cart";
 import { cancelParked, parkOrder, type ParkedFail, type ParkedOrder } from "@/lib/data/parked";
 import { getSale, payParkedOrder, saveSale, type Sale } from "@/lib/data/sales";
 import { branchForAction } from "@/lib/data/branches";
@@ -31,7 +39,13 @@ import { listActiveStaff } from "@/lib/data/staff";
 import { readSellableCatalog } from "@/lib/data/items";
 import { readPaymentMethods } from "@/lib/data/payment-methods";
 import { addCustomer, addMissingPhone, getCustomer, searchCustomers } from "@/lib/data/customers";
-import { customerRef, type Customer, type CustomerFields, type CustomerRef, type CustomerWithStats } from "@/lib/customers";
+import {
+  customerRef,
+  type Customer,
+  type CustomerFields,
+  type CustomerRef,
+  type CustomerWithStats,
+} from "@/lib/customers";
 import { formatClaimNo } from "@/lib/format";
 import { otherBranchMessage } from "@/lib/parked-claims";
 
@@ -230,8 +244,7 @@ export async function getReceiptAction(receiptNo: unknown): Promise<ReceiptLooku
 
 export type CustomerSearchResult = { ok: true; customers: CustomerWithStats[] } | { ok: false; error: string };
 export type AddCustomerActionResult =
-  | { ok: true; customer: Customer }
-  | { ok: false; error: string; field?: keyof CustomerFields };
+  { ok: true; customer: Customer } | { ok: false; error: string; field?: keyof CustomerFields };
 
 /** Customer button: search by name or phone (empty = most recently added). Read-only. */
 export async function searchCustomersAction(query: unknown): Promise<CustomerSearchResult> {

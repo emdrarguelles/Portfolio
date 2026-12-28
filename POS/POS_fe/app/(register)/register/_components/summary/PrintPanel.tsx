@@ -29,12 +29,7 @@ export default function PrintPanel({ lastReceiptNo }: { lastReceiptNo: number | 
   return (
     <div>
       {lastReceiptNo !== null ? (
-        <button
-          type="button"
-          className={styles.buttonSecondary}
-          disabled={pending}
-          onClick={() => open(lastReceiptNo)}
-        >
+        <button type="button" className={styles.buttonSecondary} disabled={pending} onClick={() => open(lastReceiptNo)}>
           Reprint last receipt (No. {lastReceiptNo})
         </button>
       ) : (

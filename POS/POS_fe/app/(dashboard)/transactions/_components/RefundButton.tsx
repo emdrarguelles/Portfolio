@@ -24,8 +24,8 @@ export default function RefundButton({ receiptNo, total, managers }: RefundButto
       title={`Refund receipt No. ${receiptNo}?`}
       description={
         <>
-          The whole sale ({formatPeso(total)}) is marked refunded and left out of the totals. Hand the
-          money back separately. A refund made by mistake can be reverted later.
+          The whole sale ({formatPeso(total)}) is marked refunded and left out of the totals. Hand the money back
+          separately. A refund made by mistake can be reverted later.
         </>
       }
       reasonPlaceholder={`e.g. ${words.refundReason}`}
@@ -37,7 +37,15 @@ export default function RefundButton({ receiptNo, total, managers }: RefundButto
   );
 }
 
-export function RevertRefundButton({ receiptNo, refundAt, managers }: { receiptNo: number; refundAt: string; managers: StaffRef[] }) {
+export function RevertRefundButton({
+  receiptNo,
+  refundAt,
+  managers,
+}: {
+  receiptNo: number;
+  refundAt: string;
+  managers: StaffRef[];
+}) {
   return (
     <ManagerActionButton
       variant="plain"

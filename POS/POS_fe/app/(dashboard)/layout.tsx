@@ -46,11 +46,7 @@ async function lowOnStock(staff: StaffMember): Promise<number> {
 }
 import styles from "./layout.module.css";
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
   const brand = await readBrand();
 
@@ -67,7 +63,11 @@ export default async function DashboardLayout({
         <header className={styles.header}>
           <div className={styles.headerLeft}>
             <MenuButton />
-            <Link href={BACK_OFFICE_HOME[staff.role]} className={styles.headerLogo} aria-label={`${brand.name}, back office home`}>
+            <Link
+              href={BACK_OFFICE_HOME[staff.role]}
+              className={styles.headerLogo}
+              aria-label={`${brand.name}, back office home`}
+            >
               <Image src={brand.logo} alt="" width={40} height={40} />
             </Link>
             <Link href="/register" className={styles.registerButton}>

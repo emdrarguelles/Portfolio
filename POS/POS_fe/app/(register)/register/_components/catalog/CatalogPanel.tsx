@@ -29,15 +29,21 @@ export default function CatalogPanel({ onPickItem, onShowOrder }: CatalogPanelPr
   const items = q
     ? shown.filter(
         (item) =>
-          item.name.toLowerCase().includes(q) ||
-          item.options.some((option) => option.label.toLowerCase().includes(q)),
+          item.name.toLowerCase().includes(q) || item.options.some((option) => option.label.toLowerCase().includes(q)),
       )
     : shown.filter((item) => item.step === step);
 
   return (
     <>
       <div className={styles.catalogTop}>
-        <StepTabs steps={tabs} active={q ? null : step} onSelect={(s) => { setStep(s); setQuery(""); }} />
+        <StepTabs
+          steps={tabs}
+          active={q ? null : step}
+          onSelect={(s) => {
+            setStep(s);
+            setQuery("");
+          }}
+        />
         <CatalogSearch value={query} onChange={setQuery} />
       </div>
       <ItemGrid items={items} query={q} onPickItem={onPickItem} />

@@ -77,7 +77,8 @@ export function staffNameProblem(name: string): string | null {
   return null;
 }
 
-export const isRole = (value: unknown): value is Role => value === "admin" || value === "supervisor" || value === "attendant";
+export const isRole = (value: unknown): value is Role =>
+  value === "admin" || value === "supervisor" || value === "attendant";
 
 /**
  * A staff member plus their sign-in username. Only Settings gets this; pages

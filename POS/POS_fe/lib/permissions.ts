@@ -12,14 +12,24 @@ import { ROLE_LABEL, type Role, type StaffMember } from "./staff-rules";
 export const PERMISSIONS = [
   { key: "dashboard", label: "Dashboard" },
   { key: "reports", label: "Reports" },
-  { key: "inventory", label: "Inventory: cost and stock value, used / waste, stock counts, products and Low at, Link Add-ons" },
-  { key: "customers", label: "Customers (edit, archive; everyone can see them and ask for changes; shared by all branches)" },
+  {
+    key: "inventory",
+    label: "Inventory: cost and stock value, used / waste, stock counts, products and Low at, Link Add-ons",
+  },
+  {
+    key: "customers",
+    label: "Customers (edit, archive; everyone can see them and ask for changes; shared by all branches)",
+  },
   { key: "transactionsCsv", label: "Transactions: Download CSV" },
   { key: "linkWalkIns", label: "Transactions: link Walk-in sales to a customer, and undo it" },
   { key: "drawerCsv", label: "Cash Drawer: Download CSVs" },
   { key: "timeRecords", label: "Staff: Time Records (fix, add, remove) and Schedules" },
   { key: "staffHours", label: "Staff: hours over a date range, and Download staff hours CSV" },
-  { key: "approve", label: "Approve with a PIN: refunds, cancelling parked orders, changing or deleting Cash Drawer entries (at their home branch)" },
+  {
+    key: "approve",
+    label:
+      "Approve with a PIN: refunds, cancelling parked orders, changing or deleting Cash Drawer entries (at their home branch)",
+  },
   { key: "help", label: "Help" },
 ] as const;
 
@@ -45,14 +55,18 @@ const tidy = (raw: unknown): Permission[] =>
 
 /** The saved ticks (anything unreadable = none) */
 export function grantsFromFile(raw: unknown): Grants {
-  const g = (raw && typeof raw === "object" ? (raw as { grants?: unknown }).grants : null) as Record<string, unknown> | null;
+  const g = (raw && typeof raw === "object" ? (raw as { grants?: unknown }).grants : null) as Record<
+    string,
+    unknown
+  > | null;
   if (!g || typeof g !== "object") return { supervisor: [], attendant: [] };
   return { supervisor: tidy(g.supervisor), attendant: tidy(g.attendant) };
 }
 
 /** Checks what the page sent: an object with a list per role of known rows only */
 export function checkGrantsDraft(raw: unknown): { ok: true; grants: Grants } | { ok: false; error: string } {
-  if (!raw || typeof raw !== "object") return { ok: false, error: "Something went wrong. Reload the page and try again." };
+  if (!raw || typeof raw !== "object")
+    return { ok: false, error: "Something went wrong. Reload the page and try again." };
   const r = raw as Record<string, unknown>;
   for (const role of GRANTED_ROLES) {
     const list = r[role];
@@ -70,8 +84,12 @@ export function grantsChanges(before: Grants, after: Grants, roleLabel: Record<R
   const lines: string[] = [];
   for (const role of GRANTED_ROLES) {
     // In table order
-    const added = tidy(after[role]).filter((k) => !before[role].includes(k)).map(labelOf);
-    const removed = tidy(before[role]).filter((k) => !after[role].includes(k)).map(labelOf);
+    const added = tidy(after[role])
+      .filter((k) => !before[role].includes(k))
+      .map(labelOf);
+    const removed = tidy(before[role])
+      .filter((k) => !after[role].includes(k))
+      .map(labelOf);
     const parts = [
       ...(added.length ? [`ticked ${added.join(", ")}`] : []),
       ...(removed.length ? [`unticked ${removed.join(", ")}`] : []),
@@ -116,6 +134,7 @@ export function approversFor<T extends Pick<StaffMember, "role" | "active" | "ho
   branchId: number | null,
 ): T[] {
   return staff.filter(
-    (s) => s.active && can(s, grants, "approve") && (s.role === "admin" || branchId === null || s.homeBranchId === branchId),
+    (s) =>
+      s.active && can(s, grants, "approve") && (s.role === "admin" || branchId === null || s.homeBranchId === branchId),
   );
 }

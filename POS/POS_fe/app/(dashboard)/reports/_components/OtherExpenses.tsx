@@ -11,7 +11,12 @@ import { useId, useState, useTransition } from "react";
 import { Plus, Upload } from "lucide-react";
 import { formatPeso } from "@/lib/format";
 import { OTHER_NAME_MAX, WHOLE_BUSINESS, WHOLE_BUSINESS_LABEL } from "@/lib/other-expenses";
-import { addOtherExpenseAction, editOtherExpenseAction, removeOtherExpenseAction, removeOtherImportAction } from "../actions";
+import {
+  addOtherExpenseAction,
+  editOtherExpenseAction,
+  removeOtherExpenseAction,
+  removeOtherImportAction,
+} from "../actions";
 import UploadExpenses from "./UploadExpenses";
 import styles from "./reports.module.css";
 
@@ -101,7 +106,8 @@ export default function OtherExpenses({
 
   const save = () =>
     start(async () => {
-      const result = editing === "new" ? await addOtherExpenseAction(draft) : await editOtherExpenseAction(editing, draft);
+      const result =
+        editing === "new" ? await addOtherExpenseAction(draft) : await editOtherExpenseAction(editing, draft);
       if (result.ok) {
         setEditing(null);
         setMessage({ ok: true, text: result.message });
@@ -132,7 +138,11 @@ export default function OtherExpenses({
       </label>
       <label className={styles.field}>
         <span>Branch</span>
-        <select className={styles.input} value={draft.branch} onChange={(e) => setDraft({ ...draft, branch: e.target.value })}>
+        <select
+          className={styles.input}
+          value={draft.branch}
+          onChange={(e) => setDraft({ ...draft, branch: e.target.value })}
+        >
           <option value={WHOLE_BUSINESS}>{WHOLE_BUSINESS_LABEL}</option>
           {branches.map((b) => (
             <option key={b.value} value={b.value}>
@@ -186,8 +196,8 @@ export default function OtherExpenses({
             Other expenses
           </h2>
           <p className={styles.sub}>
-            Costs that don&apos;t go through Cash Drawer: bookkeeping fee, registration, rent, rice subsidy… They count in
-            the P&amp;L above.
+            Costs that don&apos;t go through Cash Drawer: bookkeeping fee, registration, rent, rice subsidy… They count
+            in the P&amp;L above.
             {!canEdit && " Only a Super Admin can add or change them."}
           </p>
         </div>
@@ -295,7 +305,12 @@ export default function OtherExpenses({
                         >
                           {pending ? "Removing…" : "Remove"}
                         </button>
-                        <button type="button" className={styles.button} disabled={pending} onClick={() => setRemoving(null)}>
+                        <button
+                          type="button"
+                          className={styles.button}
+                          disabled={pending}
+                          onClick={() => setRemoving(null)}
+                        >
                           Cancel
                         </button>
                       </div>
@@ -338,7 +353,12 @@ export default function OtherExpenses({
                       >
                         {pending ? "Removing…" : "Remove upload"}
                       </button>
-                      <button type="button" className={styles.button} disabled={pending} onClick={() => setRemovingUpload(null)}>
+                      <button
+                        type="button"
+                        className={styles.button}
+                        disabled={pending}
+                        onClick={() => setRemovingUpload(null)}
+                      >
                         Cancel
                       </button>
                     </div>

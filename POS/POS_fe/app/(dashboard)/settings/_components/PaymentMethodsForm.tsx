@@ -48,12 +48,15 @@ export default function PaymentMethodsForm({ methods, history }: PaymentMethodsF
     setRows(toRows(methods));
   }
   const changed = !sameRows(rows, saved);
-  const update = (i: number, change: Partial<Row>) => setRows((r) => r.map((row, j) => (j === i ? { ...row, ...change } : row)));
+  const update = (i: number, change: Partial<Row>) =>
+    setRows((r) => r.map((row, j) => (j === i ? { ...row, ...change } : row)));
 
   function save() {
     setMessage(null);
     startTransition(async () => {
-      const result = await savePaymentMethodsAction(rows.map(({ id, name, on, needsRef }) => ({ id, name, on, needsRef })));
+      const result = await savePaymentMethodsAction(
+        rows.map(({ id, name, on, needsRef }) => ({ id, name, on, needsRef })),
+      );
       setMessage(result.ok ? { ok: true, text: result.message } : { ok: false, text: result.error });
     });
   }
@@ -66,11 +69,11 @@ export default function PaymentMethodsForm({ methods, history }: PaymentMethodsF
         <h3 className={styles.formGroup}>Payment Methods</h3>
         <p className={styles.cardHint}>
           The ways customers can pay, for every branch. Each method that is on gets a button on the Register, in this
-          order. Turn one off to take it off the Register; its past sales still show in Transactions, the Cash Drawer and
-          the Dashboard. Methods are never deleted. Renaming a method changes new sales only; older receipts and
-          Transactions keep the name they were paid under. With &quot;Needs a reference number&quot; ticked, the Register
-          asks for the number from the payment screen before the sale is saved. Nothing changes until you press Save
-          payment methods.
+          order. Turn one off to take it off the Register; its past sales still show in Transactions, the Cash Drawer
+          and the Dashboard. Methods are never deleted. Renaming a method changes new sales only; older receipts and
+          Transactions keep the name they were paid under. With &quot;Needs a reference number&quot; ticked, the
+          Register asks for the number from the payment screen before the sale is saved. Nothing changes until you press
+          Save payment methods.
         </p>
 
         <ol className={styles.branchList}>
@@ -147,7 +150,9 @@ export default function PaymentMethodsForm({ methods, history }: PaymentMethodsF
             type="button"
             className={styles.linkButton}
             disabled={pending || rows.length >= METHODS_MAX}
-            onClick={() => setRows((r) => [...r, { key: `new-${nextKey++}`, id: null, name: "", on: true, needsRef: false }])}
+            onClick={() =>
+              setRows((r) => [...r, { key: `new-${nextKey++}`, id: null, name: "", on: true, needsRef: false }])
+            }
           >
             + Add payment method{rows.length >= METHODS_MAX ? ` (${METHODS_MAX} is the most)` : ""}
           </button>
@@ -164,7 +169,12 @@ export default function PaymentMethodsForm({ methods, history }: PaymentMethodsF
 
       {history.length > 0 && (
         <>
-          <button type="button" className={styles.linkButton} aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
+          <button
+            type="button"
+            className={styles.linkButton}
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory((v) => !v)}
+          >
             History ({history.length})
           </button>
           {showHistory && (

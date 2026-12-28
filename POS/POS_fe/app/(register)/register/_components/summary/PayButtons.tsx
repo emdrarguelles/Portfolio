@@ -93,53 +93,60 @@ export default function PayButtons({ changeOpen, onNeedCash }: PayButtonsProps) 
   return (
     <div>
       <div className={styles.payButtons}>
-        {payMethods.map((method) => {
-          const Icon = methodIcon(method.id);
-          const isCash = method.id === CASH_ID;
-          // Cash with the cash received not entered yet: opens Change instead
-          // of paying (it never pays short; the server checks too)
-          const needsCash = isCash && cashShort;
-          const disabled = pending || empty || noCustomer || (needsCash && changeOpen);
-          const reason = disabled ? offReason(needsCash) : null;
-          return (
-            // HoverTip draws the label on top of every panel, so nothing cuts it off
-            <HoverTip key={method.id} className={styles.tipWrap} tip={reason}>
-            <button
-              type="button"
-              className={isCash ? `${styles.payButton} ${styles.payButtonCash}` : styles.payButton}
-              disabled={disabled}
-              onClick={() => {
-                if (needsCash) onNeedCash();
-                else if (isCash) pay(method.id); // cash: the cash received was already entered
-                else setConfirming(method);
-              }}
-            >
-              <Icon size={20} aria-hidden="true" />
-              {method.name}
-              {reason && <span className="sr-only"> ({reason})</span>}
-            </button>
-            </HoverTip>
-          );
-        }).flatMap((button, i) =>
-          // Split sits right after Cash (only with two or more methods on)
-          i === 0 && payMethods.length >= 2
-            ? [
-                button,
-                <HoverTip key="Split" className={styles.tipWrap} tip={pending || empty || noCustomer ? offReason() : null}>
-                  <button
-                    type="button"
-                    className={styles.payButton}
-                    disabled={pending || empty || noCustomer}
-                    onClick={() => setSplitting(true)}
+        {payMethods
+          .map((method) => {
+            const Icon = methodIcon(method.id);
+            const isCash = method.id === CASH_ID;
+            // Cash with the cash received not entered yet: opens Change instead
+            // of paying (it never pays short; the server checks too)
+            const needsCash = isCash && cashShort;
+            const disabled = pending || empty || noCustomer || (needsCash && changeOpen);
+            const reason = disabled ? offReason(needsCash) : null;
+            return (
+              // HoverTip draws the label on top of every panel, so nothing cuts it off
+              <HoverTip key={method.id} className={styles.tipWrap} tip={reason}>
+                <button
+                  type="button"
+                  className={isCash ? `${styles.payButton} ${styles.payButtonCash}` : styles.payButton}
+                  disabled={disabled}
+                  onClick={() => {
+                    if (needsCash) onNeedCash();
+                    else if (isCash)
+                      pay(method.id); // cash: the cash received was already entered
+                    else setConfirming(method);
+                  }}
+                >
+                  <Icon size={20} aria-hidden="true" />
+                  {method.name}
+                  {reason && <span className="sr-only"> ({reason})</span>}
+                </button>
+              </HoverTip>
+            );
+          })
+          .flatMap((button, i) =>
+            // Split sits right after Cash (only with two or more methods on)
+            i === 0 && payMethods.length >= 2
+              ? [
+                  button,
+                  <HoverTip
+                    key="Split"
+                    className={styles.tipWrap}
+                    tip={pending || empty || noCustomer ? offReason() : null}
                   >
-                    <Split size={20} aria-hidden="true" />
-                    Split
-                    {(empty || noCustomer) && <span className="sr-only"> ({offReason()})</span>}
-                  </button>
-                </HoverTip>,
-              ]
-            : [button],
-        )}
+                    <button
+                      type="button"
+                      className={styles.payButton}
+                      disabled={pending || empty || noCustomer}
+                      onClick={() => setSplitting(true)}
+                    >
+                      <Split size={20} aria-hidden="true" />
+                      Split
+                      {(empty || noCustomer) && <span className="sr-only"> ({offReason()})</span>}
+                    </button>
+                  </HoverTip>,
+                ]
+              : [button],
+          )}
       </div>
 
       <HoverTip

@@ -38,7 +38,13 @@ export default function MakeCustomerDialog({ sales, onDone, onClose }: MakeCusto
   const [picked, setPicked] = useState<CustomerWithStats | null>(null);
   const firstNotes = sales.find((s) => s.notes)?.notes ?? "";
   const contact = sales.find((s) => s.contact)?.contact;
-  const [form, setForm] = useState({ name: contact?.name ?? firstNotes.slice(0, CUSTOMER_FIELD_MAX.name), phone: contact?.phone ?? "", location: "", email: "", notes: "" });
+  const [form, setForm] = useState({
+    name: contact?.name ?? firstNotes.slice(0, CUSTOMER_FIELD_MAX.name),
+    phone: contact?.phone ?? "",
+    location: "",
+    email: "",
+    notes: "",
+  });
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -90,7 +96,11 @@ export default function MakeCustomerDialog({ sales, onDone, onClose }: MakeCusto
     });
   }
 
-  const field = (key: "name" | "phone" | "email" | "notes", label: string, extra: Partial<React.InputHTMLAttributes<HTMLInputElement>> = {}) => (
+  const field = (
+    key: "name" | "phone" | "email" | "notes",
+    label: string,
+    extra: Partial<React.InputHTMLAttributes<HTMLInputElement>> = {},
+  ) => (
     <label className={styles.dialogField}>
       <span className={styles.dialogLabel}>{label}</span>
       <input

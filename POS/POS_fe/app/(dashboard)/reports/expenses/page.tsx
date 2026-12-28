@@ -54,7 +54,9 @@ export default async function ExpensesPage({ searchParams }: ExpensesPageProps) 
       ` ${e.added.by.name}, ${formatShortDateTime(e.added.at)}` +
       (e.edited ? ` · edited by ${e.edited.by.name}, ${formatShortDateTime(e.edited.at)}` : ""),
   }));
-  const inUse = Object.fromEntries(sections.map((x) => [x.id, all.filter((e) => !e.removed && sectionOf(e) === x.id).length]));
+  const inUse = Object.fromEntries(
+    sections.map((x) => [x.id, all.filter((e) => !e.removed && sectionOf(e) === x.id).length]),
+  );
 
   return (
     <>

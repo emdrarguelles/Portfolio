@@ -79,7 +79,11 @@ export function checkThirteenthLines(raw: unknown, needOne: boolean): Checked<Th
   if (!Array.isArray(raw)) return { ok: false, error: "Reload the page and try again." };
   // Fully blank rows are ignored
   const rows = raw.filter(
-    (r) => r && typeof r === "object" && (String((r as { rate?: unknown }).rate ?? "").trim() !== "" || String((r as { months?: unknown }).months ?? "").trim() !== ""),
+    (r) =>
+      r &&
+      typeof r === "object" &&
+      (String((r as { rate?: unknown }).rate ?? "").trim() !== "" ||
+        String((r as { months?: unknown }).months ?? "").trim() !== ""),
   ) as { rate: unknown; months: unknown }[];
   if (rows.length > LINES_MAX) return { ok: false, error: `Use at most ${LINES_MAX} lines.` };
   if (needOne && rows.length === 0) return { ok: false, error: "Add at least one line: monthly rate and months." };
@@ -104,14 +108,18 @@ export function checkSilDays(raw: unknown): Checked<number> {
   const text = typeof raw === "string" ? raw.trim() : raw;
   if (text === "" || text === undefined) return { ok: true, value: 0 };
   const days = readSmall(text, SIL_DAYS_MAX);
-  return days === null ? { ok: false, error: `Unused SIL: type the days, from 0 to ${SIL_DAYS_MAX} (like 5 or 2.5).` } : { ok: true, value: days };
+  return days === null
+    ? { ok: false, error: `Unused SIL: type the days, from 0 to ${SIL_DAYS_MAX} (like 5 or 2.5).` }
+    : { ok: true, value: days };
 }
 
 export function checkMoneyOrZero(raw: unknown, label: string): Checked<number> {
   const text = typeof raw === "string" ? raw.trim() : raw;
   if (text === "" || text === undefined) return { ok: true, value: 0 };
   const n = readMoney(text);
-  return n === null ? { ok: false, error: `${label}: type an amount in pesos, like 500 or 500.50.` } : { ok: true, value: centavos(n) };
+  return n === null
+    ? { ok: false, error: `${label}: type an amount in pesos, like 500 or 500.50.` }
+    : { ok: true, value: centavos(n) };
 }
 
 // ---------- Numbers for the shared payslip layout ----------
@@ -147,10 +155,24 @@ function finish(n: Omit<DocPayslipNumbers, "totalEarnings" | "totalDeductions" |
   return { ...n, totalEarnings, totalDeductions, totalPay: centavos(totalEarnings - totalDeductions) };
 }
 
-const ZERO = { basic: 0, overtime: 0, holidayRegular: 0, holidaySpecial: 0, sss: 0, pagibig: 0, philhealth: 0, absences: 0, tardiness: 0, miscDeduction: 0 };
+const ZERO = {
+  basic: 0,
+  overtime: 0,
+  holidayRegular: 0,
+  holidaySpecial: 0,
+  sss: 0,
+  pagibig: 0,
+  philhealth: 0,
+  absences: 0,
+  tardiness: 0,
+  miscDeduction: 0,
+};
 
 export function thirteenthNumbers(lines: ThirteenthLine[], peso: (n: number) => string): DocPayslipNumbers {
-  return finish({ ...ZERO, other: lines.map((l) => ({ label: thirteenthLabel(l, peso), amount: thirteenthAmount(l) })) });
+  return finish({
+    ...ZERO,
+    other: lines.map((l) => ({ label: thirteenthLabel(l, peso), amount: thirteenthAmount(l) })),
+  });
 }
 
 /**
@@ -173,7 +195,10 @@ export function finalPayNumbers(
   }
   for (const l of doc.lines) other.push({ label: thirteenthLabel(l, peso), amount: thirteenthAmount(l) });
   if (doc.silDays > 0) {
-    other.push({ label: `${doc.silDays} ${doc.silDays === 1 ? "day" : "days"} SIL`, amount: silAmount(doc.silDays, silMonthly) });
+    other.push({
+      label: `${doc.silDays} ${doc.silDays === 1 ? "day" : "days"} SIL`,
+      amount: silAmount(doc.silDays, silMonthly),
+    });
   }
   return finish({
     perMonth: cutoff?.perMonth,

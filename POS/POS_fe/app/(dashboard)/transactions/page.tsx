@@ -50,10 +50,14 @@ export default async function TransactionsPage({ searchParams }: PageProps) {
     <>
       <div className={styles.toolbar}>
         <div className={styles.filters}>
-          {picksBranch(me) && <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />}
+          {picksBranch(me) && (
+            <BranchPicker value={String(branch)} options={branchViewOptions(shown.branches, shown.tabletBranchId)} />
+          )}
           <DateRangePicker from={filters.from} to={filters.to} max={today} />
         </div>
-        {can(me, grants, "transactionsCsv") && <DownloadButton tab="details" branch={String(branch)} filters={filters} />}
+        {can(me, grants, "transactionsCsv") && (
+          <DownloadButton tab="details" branch={String(branch)} filters={filters} />
+        )}
       </div>
       {/* Receipts opened from a row use the current receipt header */}
       <ReceiptHeaderProvider header={receiptHeader}>

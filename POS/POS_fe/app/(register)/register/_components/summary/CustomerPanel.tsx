@@ -160,8 +160,8 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
           }}
         >
           <p className={styles.panelNote} style={{ margin: 0 }}>
-            <strong>{missing.name}</strong> has no phone number yet. Ask for it, so the shop can call them. It is saved to
-            their customer details.
+            <strong>{missing.name}</strong> has no phone number yet. Ask for it, so the shop can call them. It is saved
+            to their customer details.
           </p>
           <FormField
             name="phone"
@@ -254,11 +254,7 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
             />
           </div>
           <div className={styles.customerNew}>
-            <button
-              type="button"
-              className={styles.buttonSecondary}
-              onClick={() => show({ name: "walkIn" })}
-            >
+            <button type="button" className={styles.buttonSecondary} onClick={() => show({ name: "walkIn" })}>
               <Footprints size={16} aria-hidden="true" />
               Walk-in
             </button>
@@ -287,7 +283,9 @@ export default function CustomerPanel({ onShowItems }: { onShowItems: () => void
             <p className={styles.emptyCart}>Loading…</p>
           ) : results.length === 0 ? (
             <p className={styles.emptyCart}>
-              {query.trim() ? `No customer matches “${query.trim()}”. Use New customer to add them.` : "No customers yet. Use New customer to add one."}
+              {query.trim()
+                ? `No customer matches “${query.trim()}”. Use New customer to add them.`
+                : "No customers yet. Use New customer to add one."}
             </p>
           ) : (
             <ul className={styles.parkList}>

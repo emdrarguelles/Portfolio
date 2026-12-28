@@ -26,8 +26,9 @@ export default function ResetDemo({ now, shops }: { now: DemoShopType; shops: Sh
     <section className={styles.card}>
       <h2 className={styles.sectionTitle}>Reset demo data</h2>
       <p className={styles.sectionHint}>
-        Starts the demo over as the type of shop you pick, with its sample staff, branches, items and products. Everything else in the demo is
-        deleted, and everyone is signed out. Sign in again with the same usernames and PIN.
+        Starts the demo over as the type of shop you pick, with its sample staff, branches, items and products.
+        Everything else in the demo is deleted, and everyone is signed out. Sign in again with the same usernames and
+        PIN.
       </p>
       <fieldset className={styles.choices} disabled={pending}>
         <legend>Type of shop</legend>
@@ -45,7 +46,12 @@ export default function ResetDemo({ now, shops }: { now: DemoShopType; shops: Sh
       <fieldset className={styles.choices} disabled={pending}>
         <legend>Start with</legend>
         <label>
-          <input type="radio" name="startWith" checked={startWith === "testData"} onChange={() => setStartWith("testData")} />
+          <input
+            type="radio"
+            name="startWith"
+            checked={startWith === "testData"}
+            onChange={() => setStartWith("testData")}
+          />
           <span>
             Test data
             <small>About two months of made-up sales, customers, clock-ins and requests, up to today.</small>
@@ -65,7 +71,10 @@ export default function ResetDemo({ now, shops }: { now: DemoShopType; shops: Sh
         </button>
       ) : (
         <div className={styles.branchActions}>
-          <p className={styles.warning}>Delete everything in the demo and start again as a {shop.label.toLowerCase()}, {startWith === "empty" ? "empty" : "with test data"}?</p>
+          <p className={styles.warning}>
+            Delete everything in the demo and start again as a {shop.label.toLowerCase()},{" "}
+            {startWith === "empty" ? "empty" : "with test data"}?
+          </p>
           <button
             type="button"
             className={styles.buttonDanger}

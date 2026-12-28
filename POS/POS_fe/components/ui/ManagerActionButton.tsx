@@ -221,7 +221,11 @@ export default function ManagerActionButton({
         <button type="button" className={styles.cancel} onClick={() => dialogRef.current?.close()}>
           Cancel
         </button>
-        <button type="submit" className={asking ? `${styles.confirm} ${styles.confirmRequest}` : styles.confirm} disabled={pending}>
+        <button
+          type="submit"
+          className={asking ? `${styles.confirm} ${styles.confirmRequest}` : styles.confirm}
+          disabled={pending}
+        >
           {pending ? "Checking…" : asking ? "Send request" : confirmLabel}
         </button>
       </div>

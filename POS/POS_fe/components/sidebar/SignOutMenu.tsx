@@ -54,7 +54,11 @@ export default function SignOutMenu({ others }: { others: StaffMember[] }) {
       >
         <LogOut size={20} aria-hidden="true" />
         <span className={styles.label}>Sign out</span>
-        <ChevronUp size={16} aria-hidden="true" className={`${styles.label} ${styles.chevron} ${open ? "" : styles.chevronDown}`} />
+        <ChevronUp
+          size={16}
+          aria-hidden="true"
+          className={`${styles.label} ${styles.chevron} ${open ? "" : styles.chevronDown}`}
+        />
       </button>
       {changing && <ChangeUserDialog others={others} onClose={() => setChanging(false)} />}
     </div>

@@ -36,7 +36,12 @@ type DocPayslipDialogProps = {
 export default function DocPayslipDialog({ data, company, printNow, onClose }: DocPayslipDialogProps) {
   const n = data.numbers;
   return (
-    <DocumentDialog label={`Payslip: ${data.fullName}`} printBlocked={data.printBlocked} printNow={printNow} onClose={onClose}>
+    <DocumentDialog
+      label={`Payslip: ${data.fullName}`}
+      printBlocked={data.printBlocked}
+      printNow={printNow}
+      onClose={onClose}
+    >
       {data.notes.map((note) => (
         <p key={note} className={`${styles.notFinal} no-print`}>
           {note}

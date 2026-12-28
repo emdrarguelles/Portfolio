@@ -149,7 +149,6 @@
    slide-out menu below, always with full labels) ----- */
 
 @media (min-width: 900px) {
-
   :global(html[data-sidebar="collapsed"]) .sidebar {
     width: var(--sidebar-width-collapsed);
   }
@@ -274,7 +273,9 @@
     height: 100%;
     transform: translateX(-100%);
     visibility: hidden;
-    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    transition:
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
   }
 
   :global(html[data-menu="open"]) .sidebar {

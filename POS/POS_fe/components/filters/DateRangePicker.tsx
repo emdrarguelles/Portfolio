@@ -18,12 +18,7 @@ type DateRangePickerProps = {
   legend?: string;
 };
 
-export default function DateRangePicker({
-  from,
-  to,
-  max,
-  legend = "Date Filter",
-}: DateRangePickerProps) {
+export default function DateRangePicker({ from, to, max, legend = "Date Filter" }: DateRangePickerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

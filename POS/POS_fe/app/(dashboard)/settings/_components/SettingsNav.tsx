@@ -53,6 +53,7 @@ export default function SettingsNav({ demo = false }: { demo?: boolean }) {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 
   // A new page closes the dropped-down list
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- closing on a page change is the point
   useEffect(() => setOpenGroup(null), [pathname]);
 
   const shown = groups.find((g) => g.title === openGroup);
@@ -106,27 +107,27 @@ export default function SettingsNav({ demo = false }: { demo?: boolean }) {
         )}
       </nav>
       <nav className={styles.nav} aria-label="Settings sections">
-      {groups.map((group) => (
-        <div key={group.title}>
-          <p className={styles.group}>{group.title}</p>
-          <ul className={styles.links}>
-            {group.links.map((link) => {
-              const active = pathname === link.href;
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={active ? `${styles.link} ${styles.linkActive}` : styles.link}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+        {groups.map((group) => (
+          <div key={group.title}>
+            <p className={styles.group}>{group.title}</p>
+            <ul className={styles.links}>
+              {group.links.map((link) => {
+                const active = pathname === link.href;
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className={active ? `${styles.link} ${styles.linkActive}` : styles.link}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
     </>
   );

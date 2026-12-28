@@ -35,7 +35,15 @@ export default function TabNav({ tabs, keepParams, action }: TabNavProps) {
   );
 }
 
-function TabsKeepingParams({ tabs, keepParams, action }: { tabs: Tab[]; keepParams: string[]; action?: React.ReactNode }) {
+function TabsKeepingParams({
+  tabs,
+  keepParams,
+  action,
+}: {
+  tabs: Tab[];
+  keepParams: string[];
+  action?: React.ReactNode;
+}) {
   const searchParams = useSearchParams();
   const kept = new URLSearchParams();
   for (const key of keepParams) {
@@ -52,19 +60,19 @@ function TabLinks({ tabs, query, action }: { tabs: Tab[]; query: string; action?
   return (
     <nav className={styles.tabs} aria-label="Section tabs">
       <div className={styles.tabList}>
-      {tabs.map((tab) => {
-        const active = pathname === tab.href;
-        return (
-          <Link
-            key={tab.href}
-            href={`${tab.href}${query}`}
-            aria-current={active ? "page" : undefined}
-            className={active ? `${styles.tab} ${styles.active}` : styles.tab}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
+        {tabs.map((tab) => {
+          const active = pathname === tab.href;
+          return (
+            <Link
+              key={tab.href}
+              href={`${tab.href}${query}`}
+              aria-current={active ? "page" : undefined}
+              className={active ? `${styles.tab} ${styles.active}` : styles.tab}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
       </div>
       {action && <div className={styles.action}>{action}</div>}
     </nav>
