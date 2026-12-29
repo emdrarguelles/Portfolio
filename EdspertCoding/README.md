@@ -1,6 +1,6 @@
 # EdspertCoding (2026)
 
-A coding practice app that runs on my own PC. It teaches mostly with real code from my own projects: read a piece of it, write it yourself, then explain it in your own words.
+A coding practice app that runs on your own PC. Lessons start from zero and use everyday examples. Later ones build up to real code from my own projects: read a piece of it, write it yourself, then explain it in your own words.
 
 The full code is private because many lessons quote my [Laundry POS](../Laundry%20POS/README.md), which is built for a real business. The people and progress in the screenshots are made up.
 
@@ -8,16 +8,23 @@ The full code is private because many lessons quote my [Laundry POS](../Laundry%
 
 ## Why I made it
 
-I learn best by repetition, and I wanted to understand the code in my own projects well enough to write and explain it without help. General exercises teach the syntax, but not why my own project is written the way it is. So I made an app that teaches from that code.
+I learn best by repetition, and I wanted to understand the code in my own projects well enough to write and explain it without help. General exercises teach the syntax, but not why my own project is written the way it is. So I made an app that starts with the basics and works up to that code.
+
+It is also installed on a friend's laptop, in a version without the code from my projects.
 
 ## What it does
 
-* **79 lessons, from zero:** HTML and CSS, JavaScript and TypeScript, React, Next.js, backend, SQL, Python, Git, publishing, working with AI, and interviews
+* **149 lessons, from zero:** HTML and CSS, JavaScript and TypeScript, React, Next.js, APIs, SQL, Python, Git, publishing, working with AI, and interviews
+* **One idea at a time:** an intro, an explanation, a first exercise, a harder one, and a short review
+* **Practice lessons:** a new task with nothing new explained, to be written from memory
+* **Lessons open in order:** each one builds on those before it
 * **Code that runs in the lesson:** each step runs what you wrote and checks the result
 * **A real terminal:** Git lessons use Git Bash in a practice folder
 * **Skill levels:** Aware, Practiced, and Proficient, based only on finished lessons
 * **Your record:** every finished try, with its date and whether help was used
 * **Profiles:** several people can learn on one PC, each with their own progress
+* **Search and filters:** find a topic, or show only the most essential lessons
+* **Pomodoro timer:** 25 minutes of focus, then a break
 
 | Home | Skills |
 |---|---|
@@ -26,6 +33,8 @@ I learn best by repetition, and I wanted to understand the code in my own projec
 | ![A Git lesson in the terminal](screenshots/lesson-terminal.png) | ![Your record](screenshots/record.png) |
 | **Profiles** | **Dark mode** |
 | ![Who is learning?](screenshots/profiles.png) | ![Home in dark mode](screenshots/home-dark.png) |
+
+![The lessons page, with a search box and the roads](screenshots/lessons.png)
 
 The layout also adjusts to tablet and phone sizes:
 
@@ -39,13 +48,14 @@ I built it to close that gap: the next step is to take the lessons from the star
 
 ## Decisions I made
 
-1. **Lessons come from real code.** They show where a piece of code is used and what problem it solves, not only its syntax.
-2. **Finishing once isn't enough.** Proficient means doing the whole lesson again on a later day, without hints or answers.
-3. **A percentage, not points.** Points show activity. I wanted to see how far I am in each skill.
-4. **Practicing again is an option, not a reminder.** The app never sends reminders or counts streaks.
-5. **One short page at a time.** The first version had everything on one page, and it was too much. Home now shows the next lesson and two small cards.
-6. **Current code only.** Lessons teach what is recommended today. Older ways that are still common at work are listed separately, so I can recognize them.
-7. **Profiles without passwords.** It runs on one PC, among people who know each other. Each person only needs their own progress.
+1. **Explain first, then ask.** The first lessons felt rushed: they asked for code before explaining it. I had them all rewritten, so that nothing is asked before it has been explained.
+2. **Real code comes last.** Lessons use everyday examples until the reader knows every part. Then they show where such code is used in a real project.
+3. **Finishing once isn't enough.** Proficient means doing the whole lesson again on a later day, without hints or answers.
+4. **A percentage, not points.** Points show activity. I wanted to see how far I am in each skill.
+5. **Practicing again is an option, not a reminder.** The app never sends reminders or counts streaks.
+6. **One short page at a time.** The first version had everything on one page, and it was too much. Home now shows the next lesson and two small cards.
+7. **Current code only.** Lessons teach what is recommended today. Older ways that are still common at work are listed separately, so I can recognize them.
+8. **Profiles without passwords.** It runs on one PC, among people who know each other. Each person only needs their own progress.
 
 ## Code samples
 
@@ -91,4 +101,4 @@ A real terminal can run any command, so other websites must not reach it. A conn
 
 Next.js · React · TypeScript · CSS Modules · Monaco Editor · xterm.js · Pyodide · SQLite
 
-Over 200 automated tests check the lessons, the levels, and the terminal rules. Progress is saved in files on the PC, so there are no accounts and no hosting.
+Over 380 automated tests check the lessons, the levels, and the terminal rules. Progress is saved in files on the PC, so there are no accounts and no hosting.
