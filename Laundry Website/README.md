@@ -3,6 +3,37 @@
 The public website of The Laundry Butler, a laundry shop in Cebu City. One page, in the order of the
 shop's printed brochure. Next.js (App Router), React, TypeScript and CSS Modules.
 
+**Live site:** [thelaundrybutlerinc.com](https://thelaundrybutlerinc.com)
+
+![The top of the page: the shop's photo, the call and message buttons, and the Google rating](screenshots/home.png)
+
+## Screenshots
+
+| About us: a washing machine that spins                            | Why us: napkins that unfold                             |
+| ----------------------------------------------------------------- | ------------------------------------------------------- |
+| ![About us, inside a washing machine door](screenshots/about.png) | ![Why us, with one napkin open](screenshots/why-us.png) |
+
+| Prices                                    | Things to do while you wait                  |
+| ----------------------------------------- | -------------------------------------------- |
+| ![The price list](screenshots/prices.png) | ![The map of the block](screenshots/map.png) |
+
+On a phone:
+
+<img src="screenshots/phone-home.png" alt="The top of the page on a phone" width="260"> <img src="screenshots/phone-about.png" alt="About us on a phone" width="260"> <img src="screenshots/phone-map.png" alt="The map on a phone" width="260">
+
+## Lighthouse scores
+
+Google's test of the live site on 29 December 2026 ([full report](https://pagespeed.web.dev/analysis/https-thelaundrybutlerinc-com/f8w8v13vf2xmf4i69crj03?form_factor=mobile)).
+The phone's Performance score moves between 98 and 100 from one run to the next.
+
+**Phone**
+
+<img src="screenshots/lighthouse-phone.png" alt="Phone: Performance 100, Accessibility 100, Best Practices 100, SEO 100" width="512">
+
+**Laptop**
+
+<img src="screenshots/lighthouse-laptop.png" alt="Laptop: Performance 100, Accessibility 100, Best Practices 100, SEO 100" width="512">
+
 ## Run it
 
 ```bash

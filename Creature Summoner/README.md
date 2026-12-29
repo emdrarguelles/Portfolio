@@ -2,6 +2,8 @@
 
 A simple JavaScript console-based summoning simulator that generates a random mythical creature with unique attributes like color, element, rarity, and power level—complete with dramatic delays for immersive storytelling.
 
+![A finished summoning in the terminal: a legendary Golden Dragon with a power level of 137](screenshots/summoning.png)
+
 ---
 
 ## ✨ Features
