@@ -139,11 +139,12 @@
   height: 100%;
   border: 0.45rem solid #29282c; /* the rubber seal */
   border-radius: 50%;
-  object-fit: cover;
-  object-position: 61% 50%; /* the aisle: machines on one side, tables on the other */
+  padding: 6%; /* keeps the whole logo inside the circle */
+  background: radial-gradient(#eaf8fe, #a9def6);
+  object-fit: contain;
 }
 
-/* Behind the same glass: the photo when the washer is off, the wash when it is on */
+/* Behind the same glass: the butler when the washer is off, the wash when it is on */
 .wash {
   position: absolute;
   inset: calc(var(--ring) + 0.45rem);

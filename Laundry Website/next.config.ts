@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     loaderFile: "./lib/image-loader.ts",
     // Every width in lib/photo-sizes.json
     imageSizes: [48, 96, 256, 376, 384],
-    deviceSizes: [640, 1080, 1920],
+    deviceSizes: [640, 750, 1080, 1320, 1920],
   },
 };
 
