@@ -85,7 +85,14 @@ export function MenuBoard({ catalog }: { catalog: Catalog }) {
       </div>
 
       <div className={styles.contacts}>
-        <Image src="/logo.webp" alt="" width={661} height={720} sizes="14rem" className={styles.logo} />
+        <Image
+          src="/logo.webp"
+          alt=""
+          width={658}
+          height={720}
+          sizes="(min-width: 48rem) 14rem, min(45.5vw, 14rem)" // on phones the same as at the top, so nothing more loads
+          className={styles.logo}
+        />
         <ul>
           <li>
             <a href={callLink}>

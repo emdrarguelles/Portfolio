@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   output: "export",
   // This folder is the whole app: stops Next.js from picking a folder further up
   turbopack: { root: import.meta.dirname },
+  // The styles come inside the page, so a phone draws it without waiting for more files. Suits a one-page site.
+  experimental: { inlineCss: true },
   images: {
     loader: "custom",
     loaderFile: "./lib/image-loader.ts",

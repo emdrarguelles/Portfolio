@@ -11,7 +11,7 @@ export function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.layout}`}>
-        <Image src="/logo.webp" alt="" width={661} height={720} sizes="5rem" className={styles.logo} />
+        <Image src="/logo.webp" alt="" width={658} height={720} sizes="5rem" className={styles.logo} />
         <div>
           <p className={styles.motto}>Everyone deserves a butler.</p>
           <p className={styles.copyright}>

@@ -99,7 +99,7 @@
   line-height: 1.3;
 }
 
-.display h3 {
+.display h2 {
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -311,7 +311,7 @@
     font-size: calc(var(--words) * 1.55);
   }
 
-  .display h3 {
+  .display h2 {
     font-size: 1rem;
   }
 

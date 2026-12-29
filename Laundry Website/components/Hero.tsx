@@ -22,9 +22,9 @@ export function Hero({ catalog }: { catalog: Catalog }) {
           className={styles.logo}
           src="/logo.webp"
           alt="The Laundry Butler logo: a butler in a bow tie carrying a tray of folded laundry"
-          width={661}
+          width={658}
           height={720}
-          sizes="(min-width: 48rem) 26rem, 14rem"
+          sizes="(min-width: 48rem) 26rem, min(45.5vw, 14rem)"
           preload
           decoding="sync" // drawn together with the words; without it the logo sometimes appeared late
         />
