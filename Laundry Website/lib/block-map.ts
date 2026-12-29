@@ -1,9 +1,12 @@
+import narrow from "./phone-map.json";
+
 // Where things are on public/map/block.webp, in the picture's own pixels (one tile is 16). scripts/make-map.mjs draws
 // it, so a building that moves there must move here too.
 
-export const mapSize = { width: 944, height: 480 };
+const mapSize = { width: 944, height: 480 };
 
 export type Point = { x: number; y: number };
+type Box = Point & { width: number; height: number };
 
 /** A corner on the way. `inside`: the customer goes there behind the front of the department store. */
 export type Step = Point & { inside?: boolean };
@@ -21,16 +24,16 @@ type Spot = {
 const pavement = 394;
 
 /** Our own shop. A click on it sends the customer back inside. */
-export const shop = { x: 433, y: 298, width: 143, height: 70 };
+const shop = { x: 433, y: 298, width: 143, height: 70 };
 
 /** Where the customer starts: just inside our doors, out of sight */
-export const shopDoor: Point = { x: 505, y: 365 };
+const shopDoor: Point = { x: 505, y: 365 };
 
 /** Over the head of the owner, who stands beside our doors: where "Welcome back!" comes from */
-export const greeting: Point = { x: 475, y: 349 };
+const greeting: Point = { x: 475, y: 349 };
 
 /** The first step outside */
-export const doorstep: Point = { x: 505, y: pavement };
+const doorstep: Point = { x: 505, y: pavement };
 
 /** In front of the department store's doors. The way to the hotel goes through them. */
 const storeDoors: Step[] = [
@@ -39,7 +42,7 @@ const storeDoors: Step[] = [
 ];
 
 /** Doors that slide open when the customer is this close to the threshold. The pavement is just out of reach. */
-export const doors = [
+const doors = [
   { picture: "/map/doors-shop.webp", box: { x: 482, y: 325, width: 45, height: 41 }, threshold: shopDoor, reach: 26 },
   {
     picture: "/map/doors-store.webp",
@@ -56,9 +59,9 @@ export const doors = [
 ];
 
 /** The part of the department store that the customer passes behind on the way up to the hotel */
-export const hall = { x: 674, y: 190, width: 84, height: 178 };
+const hall = { x: 674, y: 190, width: 84, height: 178 };
 
-export const spots: Record<"water" | "store" | "mall" | "hotel" | "gas", Spot> = {
+const spots: Record<"water" | "store" | "mall" | "hotel" | "gas", Spot> = {
   water: {
     box: { x: 374, y: 298, width: 60, height: 70 },
     label: { x: 404, y: 312 },
@@ -93,18 +96,98 @@ export const spots: Record<"water" | "store" | "mall" | "hotel" | "gas", Spot> =
 export type SpotId = keyof typeof spots;
 
 /** Where "You are here" goes: under our shop */
-export const youAreHere: Point = { x: 505, y: 412 };
+const youAreHere: Point = { x: 505, y: 412 };
 
 /** Names that are only there to find your way */
-export const signs = [
+const signs = [
   { text: "Tower 1", x: 341, y: 86 },
   { text: "Tower 2", x: 445, y: 128 },
   { text: "Tower 3", x: 532, y: 170 },
 ];
 
-export const streets = [
+const streets = [
   { text: "Osmeña Blvd", x: 658, y: 424 },
   { text: "Benedicto Ave", x: 564, y: 24 },
   { text: "Industry St", x: 248, y: 256, upright: true },
   { text: "Gen. Maxilom Ave", x: 888, y: 160, upright: true },
 ];
+
+export type BlockMap = {
+  size: { width: number; height: number };
+  picture: string;
+  /** What stands in front of the buildings */
+  front: string;
+  shop: Box;
+  shopDoor: Point;
+  greeting: Point;
+  doorstep: Point;
+  doors: { picture: string; box: Box; threshold: Point; reach: number }[];
+  hall: Box;
+  spots: Record<SpotId, Spot>;
+  youAreHere: Point;
+  signs: (Point & { text: string })[];
+  streets: (Point & { text: string; upright?: boolean })[];
+};
+
+/** Laptops and tablets */
+export const wideMap: BlockMap = {
+  size: mapSize,
+  picture: "/map/block.webp",
+  front: "/map/front.webp",
+  shop,
+  shopDoor,
+  greeting,
+  doorstep,
+  doors,
+  hall,
+  spots,
+  youAreHere,
+  signs,
+  streets,
+};
+
+// Phones: the same block with its buildings moved together, so all of it shows at once. lib/phone-map.json says which
+// strips are left out and how much taller the buildings are. scripts/make-map.mjs draws the picture from the same file.
+const cutBefore = (x: number) =>
+  narrow.cuts.reduce((total, [from, to]) => total + Math.min(Math.max(x - from, 0), to - from), 0);
+const movePoint = <T extends Point>(point: T): T => ({
+  ...point,
+  x: point.x - cutBefore(point.x),
+  y: point.y < narrow.tallerBelow ? point.y : point.y + narrow.taller,
+});
+const moveBox = (box: Box): Box => {
+  const from = movePoint(box);
+  const to = movePoint({ x: box.x + box.width, y: box.y + box.height });
+  return { ...from, width: to.x - from.x, height: to.y - from.y };
+};
+const moveSpot = ({ box, label, path }: Spot): Spot => ({
+  box: moveBox(box),
+  label: label && movePoint(label),
+  path: path.map(movePoint),
+});
+
+export const phoneMap: BlockMap = {
+  size: { width: narrow.width - cutBefore(narrow.width), height: mapSize.height + narrow.taller },
+  picture: "/map/block-phone.webp",
+  front: "/map/front-phone.webp",
+  shop: moveBox(shop),
+  shopDoor: movePoint(shopDoor),
+  greeting: movePoint(greeting),
+  doorstep: movePoint(doorstep),
+  doors: doors.map((door) => ({ ...door, box: moveBox(door.box), threshold: movePoint(door.threshold) })),
+  hall: moveBox(hall),
+  spots: {
+    water: moveSpot(spots.water),
+    store: moveSpot(spots.store),
+    mall: { ...moveSpot(spots.mall), label: { x: 616, y: 397 } },
+    hotel: { ...moveSpot(spots.hotel), label: { x: 616, y: 231 } },
+    gas: { ...moveSpot(spots.gas), label: { x: 56, y: 425 } },
+  },
+  youAreHere: movePoint(youAreHere),
+  signs: signs.map((sign) => ({ ...sign, x: sign.x - cutBefore(sign.x) })),
+  streets: [
+    { text: "Osmeña Blvd", x: 590, y: 544 },
+    { text: "Benedicto Ave", x: 470, y: 24 },
+    { text: "Industry St", x: 196, y: 260, upright: true },
+  ],
+};

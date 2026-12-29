@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { OutsideLink } from "./OutsideLink";
-import { Walker } from "./Walker";
-import { mapSize, shop, shopDoor, signs, spots, streets, youAreHere, type Step } from "@/lib/block-map";
+import { placing, Walker } from "./Walker";
+import { phoneMap, wideMap, type SpotId, type Step } from "@/lib/block-map";
 import type { Suggestion } from "@/lib/nearby";
 import { todayInCebu } from "@/lib/today";
 import styles from "./Nearby.module.css";
@@ -11,9 +11,17 @@ import styles from "./Nearby.module.css";
 /** No corners to pass: just outside our doors */
 const outsideTheShop: Step[] = [];
 const neverChanges = () => () => {};
-const anyOf = <T,>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
-const across = (pixels: number) => `${(pixels / mapSize.width) * 100}%`;
-const down = (pixels: number) => `${(pixels / mapSize.height) * 100}%`;
+
+/** "Surprise me" makes this round, in this order: out to the left, back past us to the right, then home again */
+const tour: (SpotId | "home")[] = ["water", "store", "gas", "mall", "hotel", "home"];
+
+const PHONE = "(max-width: 47.99rem) and (orientation: portrait)";
+const onPhone = () => matchMedia(PHONE).matches;
+const whenPhoneChanges = (tell: () => void) => {
+  const screen = matchMedia(PHONE);
+  screen.addEventListener("change", tell);
+  return () => screen.removeEventListener("change", tell);
+};
 
 // The shop's front desk: a map of our block with things to do while the laundry is being done. A click
 // anywhere on the map brings a customer out of our doors, and they walk to the place that is picked. A click on our
@@ -24,27 +32,21 @@ const down = (pixels: number) => `${(pixels / mapSize.height) * 100}%`;
 export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; builtOn: string }) {
   const [picked, setPicked] = useState<Suggestion | null>(null);
   const [outside, setOutside] = useState(false);
-  const view = useRef<HTMLDivElement>(null);
+  const nextStop = useRef(0);
+  const phone = useSyncExternalStore(whenPhoneChanges, onPhone, () => false);
   const today = useSyncExternalStore(neverChanges, todayInCebu, () => builtOn);
 
   const current = suggestions.filter((item) => !item.ends || item.ends >= today);
 
-  /** On phones the map is wider than the screen: this brings a part of it to the middle */
-  function lookAt(x: number, behavior: ScrollBehavior) {
-    const box = view.current;
-    box?.scrollTo({ left: (x / mapSize.width) * box.scrollWidth - box.clientWidth / 2, behavior });
-  }
-
-  useEffect(() => lookAt(shopDoor.x, "instant"), []);
-
   if (current.length === 0) return null;
 
+  const map = phone ? phoneMap : wideMap;
+  const { shop, signs, spots, streets, youAreHere } = map;
+  const { place, fit } = placing(map.size);
+
   function pick(item: Suggestion) {
-    const { x, width } = spots[item.spot].box;
-    const lessMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setPicked(item);
     setOutside(true);
-    lookAt(x + width / 2, lessMotion ? "instant" : "smooth");
   }
 
   /** A click on our own shop: back inside, or out again */
@@ -54,8 +56,16 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
   }
 
   function surprise() {
-    const other = anyOf(current.filter((item) => item !== picked));
-    if (other) pick(other);
+    for (let i = 0; i < tour.length; i++) {
+      const stop = (nextStop.current + i) % tour.length;
+      const item = current.find((one) => one.spot === tour[stop]);
+      const goingHome = tour[stop] === "home" && outside;
+      if (!goingHome && (!item || item === picked)) continue;
+      nextStop.current = stop + 1;
+      if (item) pick(item);
+      else visitShop();
+      return;
+    }
   }
 
   return (
@@ -70,35 +80,37 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
           Surprise me
         </button>
 
-        <div ref={view} className={styles.view}>
-          <div className={styles.map} role="group" aria-label="Map of our block" onClick={() => setOutside(true)}>
+        <div className={styles.view}>
+          <div
+            className={styles.map}
+            style={{ aspectRatio: `${map.size.width} / ${map.size.height}`, backgroundImage: `url("${map.picture}")` }}
+            data-phone={phone}
+            role="group"
+            aria-label="Map of our block"
+            onClick={() => setOutside(true)}
+          >
             {streets.map((street) => (
               <span
                 key={street.text}
                 className={`${styles.street} ${street.upright ? styles.upright : ""}`}
-                style={{ left: across(street.x), top: down(street.y) }}
+                style={place(street)}
                 aria-hidden="true"
               >
                 {street.text}
               </span>
             ))}
             {signs.map((sign) => (
-              <span
-                key={sign.text}
-                className={styles.sign}
-                style={{ left: across(sign.x), top: down(sign.y) }}
-                aria-hidden="true"
-              >
+              <span key={sign.text} className={styles.sign} style={place(sign)} aria-hidden="true">
                 {sign.text}
               </span>
             ))}
-            <span className={styles.here} style={{ left: across(youAreHere.x), top: down(youAreHere.y) }}>
+            <span className={styles.here} style={place(youAreHere)}>
               You are here
             </span>
             <button
               type="button"
               className={styles.spot}
-              style={{ left: across(shop.x), top: down(shop.y), width: across(shop.width), height: down(shop.height) }}
+              style={fit(shop)}
               aria-label={outside ? "The Laundry Butler: go back inside" : "The Laundry Butler: step outside"}
               onClick={(event) => {
                 event.stopPropagation(); // the map itself would send them out again
@@ -112,7 +124,7 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
                   key={item.spot}
                   type="button"
                   className={styles.spot}
-                  style={{ left: across(box.x), top: down(box.y), width: across(box.width), height: down(box.height) }}
+                  style={fit(box)}
                   aria-pressed={item === picked}
                   onClick={() => pick(item)}
                 >
@@ -127,8 +139,12 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
                 </button>
               );
             })}
-            <span className={styles.front} aria-hidden="true" />
-            <Walker path={picked ? spots[picked.spot].path : outside ? outsideTheShop : null} />
+            <span className={styles.front} style={{ backgroundImage: `url("${map.front}")` }} aria-hidden="true" />
+            <Walker
+              key={map.picture}
+              map={map}
+              path={picked ? spots[picked.spot].path : outside ? outsideTheShop : null}
+            />
           </div>
         </div>
 

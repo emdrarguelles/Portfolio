@@ -1,7 +1,7 @@
 // `npm run map`: draws the map of the block from the sprites in assets/map, into public/map.
 // Run it after changing a building here. The places a visitor can tap are in lib/block-map.ts: move both together.
 // Everything is measured in the sprites' own pixels, and most of it in tiles of 16. sharp comes with Next.js.
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -531,6 +531,9 @@ planter(197, 371, 20);
 drawOn(map);
 
 startAt(OUR_BLOCK);
+// The phone map starts from here: the buildings, before anything that stands or drives in front of them
+const buildings = { map: Buffer.from(map.data), front: Buffer.from(front.data) };
+
 // The bus stop in front of the mall, trees, and cars
 drawOn(front);
 tile(6, 6, 43.6, 22.9);
@@ -551,7 +554,8 @@ car(20, 16, 45.1, 16, 1);
 
 // People who stay where they are. `row` picks the customer, and `frame` the way they face.
 const person = (sheet, row, frame, x, feet) =>
-  draw(front, sheet, x - 16, feet - 30, { x: frame * 32, y: row * 32, width: 32, height: 32 });
+  draw(canvas, sheet, x - 16, feet - 30, { x: frame * 32, y: row * 32, width: 32, height: 32 });
+drawOn(front);
 person(owner, 0, 0, shop.x + 42, 382); // beside our door
 person(customers, 5, 18, 470, 388);
 person(customers, 3, 0, 650, 388);
@@ -560,22 +564,84 @@ person(customers, 6, 0, -32, 388); // outside the store
 
 await mkdir(path.join(site, "public/map"), { recursive: true });
 const signWords = ["The", "Laundry", "Butler"].map((word, i) => `<text x="36" y="${27 + i * 14}">${word}</text>`);
-await save(
-  map,
-  "block.webp",
+/** The logo and the words on our round sign, for our shop at this place */
+const shopDetails = (x, y) => [
   [
-    { name: "sign.png", x: shop.x + 60, y: shop.y + 3, width: 24 },
-    { name: "logo.png", x: shop.x + 58, y: shop.y + 29, width: 28 },
+    { name: "sign.png", x: x + 60, y: y + 3, width: 24 },
+    { name: "logo.png", x: x + 58, y: y + 29, width: 28 },
   ],
   {
-    x: shop.x + 60,
-    y: shop.y + 3,
+    x: x + 60,
+    y: y + 3,
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="#f0ebe6" font-family="Arial, sans-serif"
       font-size="13" font-weight="700" text-anchor="middle">${signWords.join("")}</svg>`,
   },
-);
-
+];
+await save(map, "block.webp", ...shopDetails(shop.x, shop.y));
 await save(front, "front.webp");
+
+// The phone map: the same buildings, moved together so the whole block fits a narrow screen. Strips of the gas station,
+// the street, and the mall are left out, and the towers and the hotel get more floors. lib/phone-map.json has the
+// strips, and lib/block-map.ts moves the places a visitor can tap in the same way.
+const narrow = JSON.parse(await readFile(path.join(site, "lib/phone-map.json"), "utf8"));
+const columns = [...Array(narrow.width).keys()].filter((x) => !narrow.cuts.some(([from, to]) => x >= from && x < to));
+/** Where a column of the wide map is on the phone map */
+const moved = (x) => columns.filter((column) => column < x).length;
+// Each part grows by repeating its own rows, from the first up to the second: whole floors, or a stretch of street
+const growing = [
+  { until: 224, rows: [64, 80] }, // the gas station's side
+  { until: 272, rows: [64, 96] }, // Industry Street
+  { until: 277, rows: [64, 80] },
+  { until: 402, rows: [78, 118] }, // Tower 1
+  { until: 490, rows: [118, 158] }, // Tower 2
+  { until: 576, rows: [158, 198] }, // Tower 3
+  { until: narrow.width, rows: [67, 97], plain: 3 }, // the hotel, without repeating the trim under its roof
+];
+
+function forPhones(data) {
+  const picture = blank(columns.length, ROWS * TILE + narrow.taller);
+  columns.forEach((x, toX) => {
+    const {
+      rows: [from, to],
+      plain = 0,
+    } = growing.find(({ until }) => x < until);
+    for (let toY = 0; toY < picture.height; toY++) {
+      let y = toY;
+      if (toY >= to + narrow.taller) y = toY - narrow.taller;
+      else if (toY >= to) y = from + ((toY - to) % (to - from));
+      if (toY >= to && y < from + plain) y = to - 4;
+      const source = (y * map.width + x) * 4;
+      data.copy(picture.data, (toY * picture.width + toX) * 4, source, source + 4);
+    }
+  });
+  return picture;
+}
+
+const phoneMap = forPhones(buildings.map);
+const phoneFront = forPhones(buildings.front);
+drawOn(phoneMap);
+fill(8, 54, 164, 298, "aaa8bd"); // behind the gas station
+block(10, 58, 158, 116, 18);
+block(10, 186, 158, 116, 18);
+[14, 76, 138].forEach((x) => tree(x, 348));
+[-8, 108, 224, 340, 456, 572, 688].forEach((x) => tree(x, 598));
+car(21, 17, 2, 34.1, 2, 1);
+car(15, 14, 15.5, 32.9, 2);
+car(15, 16, 41.4, 32.4, 2);
+car(21, 17, 21, 0.4, 2, 1);
+car(17, 14, 11.2, 9, 1);
+car(17, 16, 12.2, 20, 1);
+for (const x of [520, 706]) fill(x, 411, 6, 75, "f0e4cf"); // what was left of the mall's outer windows
+for (const x of [520, 711]) fill(x, 328, 1, 30, INK); // the ends of its upper windows
+drawOn(phoneFront);
+const phoneShop = { x: moved(shop.x + OUR_BLOCK), y: shop.y + narrow.taller };
+person(owner, 0, 0, phoneShop.x + 42, 502);
+person(customers, 5, 18, 560, 508);
+person(customers, 3, 0, 694, 508);
+person(customers, 6, 0, 94, 508);
+drawOn(map);
+await save(phoneMap, "block-phone.webp", ...shopDetails(phoneShop.x - OUR_BLOCK, phoneShop.y));
+await save(phoneFront, "front-phone.webp");
 
 // The doors that open, cut out of the finished map so what is on the glass parts with them. Six pictures side by side,
 // from closed to open: each half slides behind what is next to it. Their places are in lib/block-map.ts too.

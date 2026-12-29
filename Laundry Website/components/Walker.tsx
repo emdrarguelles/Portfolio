@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { doors, doorstep, greeting, hall, mapSize, shopDoor, type Point, type Step } from "@/lib/block-map";
+import type { BlockMap, Point, Step } from "@/lib/block-map";
 import styles from "./Nearby.module.css";
 
 const PIXELS_PER_SECOND = 130;
@@ -14,14 +14,16 @@ const DOORS_OPEN_MS = 350;
 /** The picture has four sets of steps, in this order */
 const side = { front: 0, right: 1, back: 2, left: 3 };
 
-const across = (pixels: number) => `${(pixels / mapSize.width) * 100}%`;
-const down = (pixels: number) => `${(pixels / mapSize.height) * 100}%`;
-const place = ({ x, y }: Point) => ({ left: across(x), top: down(y) });
-const fit = (box: Point & { width: number; height: number }) => ({
-  ...place(box),
-  width: across(box.width),
-  height: down(box.height),
-});
+/** Places things on the map by their share of it, so they stay put at any size */
+export const placing = ({ width, height }: BlockMap["size"]) => {
+  const place = ({ x, y }: Point) => ({ left: `${(x / width) * 100}%`, top: `${(y / height) * 100}%` });
+  const fit = (box: Point & { width: number; height: number }) => ({
+    ...place(box),
+    width: `${(box.width / width) * 100}%`,
+    height: `${(box.height / height) * 100}%`,
+  });
+  return { place, fit };
+};
 const same = (a: Point | undefined, b: Point | undefined) => a !== undefined && a.x === b?.x && a.y === b.y;
 
 function sideFacing(from: Point, to: Point) {
@@ -32,7 +34,9 @@ function sideFacing(from: Point, to: Point) {
 // The customer on the map, and the doors that open for them. Given a new path, they walk back along their own
 // trail to where the two ways part, then on to the new place, so they never cut through a building. An empty
 // path is right outside our doors, and null is inside the shop, out of sight.
-export function Walker({ path }: { path: Step[] | null }) {
+export function Walker({ map, path }: { map: BlockMap; path: Step[] | null }) {
+  const { doors, greeting, hall, shopDoor } = map;
+  const { place, fit } = placing(map.size);
   const person = useRef<HTMLSpanElement>(null);
   const entrances = useRef<(HTMLSpanElement | null)[]>([]);
   const hallFront = useRef<HTMLSpanElement>(null);
@@ -43,6 +47,8 @@ export function Walker({ path }: { path: Step[] | null }) {
   const heading = useRef<Step | null>(null);
 
   useEffect(() => {
+    const { doors, doorstep, shopDoor } = map;
+    const { place } = placing(map.size);
     const element = person.current;
     const cover = hallFront.current;
     const hello = welcome.current;
@@ -159,7 +165,7 @@ export function Walker({ path }: { path: Step[] | null }) {
     element.dataset.walking = "true";
     frame = requestAnimationFrame(walk);
     return () => cancelAnimationFrame(frame);
-  }, [path]);
+  }, [map, path]);
 
   return (
     <>
@@ -174,7 +180,13 @@ export function Walker({ path }: { path: Step[] | null }) {
           aria-hidden="true"
         />
       ))}
-      <span ref={person} className={styles.walker} style={place(shopDoor)} data-home="true" aria-hidden="true" />
+      <span
+        ref={person}
+        className={styles.walker}
+        style={{ ...place(shopDoor), width: `${(32 / map.size.width) * 100}%` }}
+        data-home="true"
+        aria-hidden="true"
+      />
       <span ref={hallFront} className={styles.hallFront} style={fit(hall)} aria-hidden="true" />
       <span ref={welcome} className={styles.welcome} style={place(greeting)} aria-hidden="true">
         Welcome back!
