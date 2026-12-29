@@ -1,7 +1,7 @@
 // `npm run map`: draws the map of the block from the sprites in assets/map, into public/map.
 // Run it after changing a building here. The places a visitor can tap are in lib/block-map.ts: move both together.
 // Everything is measured in the sprites' own pixels, and most of it in tiles of 16. sharp comes with Next.js.
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -25,14 +25,14 @@ async function load(name) {
 const OUR_BLOCK = 9 * TILE;
 
 let start = 0;
-/** From here on, the map's left edge is counted from this pixel */
+/** From here on, the left edge of the wide pictures is counted from this pixel */
 const startAt = (x) => (start = x);
 
 /** Copies part of a picture onto another one, and leaves out what falls outside it */
 function draw(to, from, left, top, part = { x: 0, y: 0, width: from.width, height: from.height }) {
   for (let y = 0; y < part.height; y++) {
     for (let x = 0; x < part.width; x++) {
-      const toX = Math.round(left) + x + (to.width === COLUMNS * TILE ? start : 0);
+      const toX = Math.round(left) + x + (to.wide ? start : 0);
       const toY = Math.round(top) + y;
       if (toX < 0 || toY < 0 || toX >= to.width || toY >= to.height) continue;
       const source = ((part.y + y) * from.width + part.x + x) * 4;
@@ -76,9 +76,9 @@ async function save(picture, name, details = [], words = null) {
 const [tiles, street, customers, owner] = await Promise.all(
   ["city-tiles", "street", "customers", "shop-owner"].map((name) => load(`${name}.png`)),
 );
-const map = blank(COLUMNS * TILE, ROWS * TILE);
+const map = { ...blank(COLUMNS * TILE, ROWS * TILE), wide: true };
 /** What stands in front of the buildings: a picture of its own, so the outline of a picked place goes behind it */
-const front = blank(COLUMNS * TILE, ROWS * TILE);
+const front = { ...blank(COLUMNS * TILE, ROWS * TILE), wide: true };
 let canvas = map;
 /** From here on, `tile` and `fill` draw on this picture */
 const drawOn = (picture) => (canvas = picture);
@@ -237,12 +237,13 @@ function glassDoor(x) {
   glass(x, 325, 16, 43);
   fill(x + 3, 344, 2, 10, "f3f1ec"); // the handle
 }
-function shopSign(x, width, color) {
-  box(x, 303, width, 18, color);
-  fill(x + 2, 305, width - 4, 1, "d9a441");
-  fill(x + 2, 318, width - 4, 1, "d9a441");
-  fill(x + 2, 305, 1, 14, "d9a441");
-  fill(x + width - 3, 305, 1, 14, "d9a441");
+/** A sign with a thin gold line inside its edge */
+function sign(x, y, width, height, color) {
+  box(x, y, width, height, color);
+  fill(x + 2, y + 2, width - 4, 1, "d9a441");
+  fill(x + 2, y + height - 3, width - 4, 1, "d9a441");
+  fill(x + 2, y + 2, 1, height - 4, "d9a441");
+  fill(x + width - 3, y + 2, 1, height - 4, "d9a441");
 }
 
 storefront(136, 84, "b9bdc9"); // snacks: a window on each side of the doors
@@ -252,11 +253,11 @@ glass(164, 325, 29, 43, 2);
 fill(178, 325, 1, 43, INK);
 fill(174, 344, 2, 10, "f3f1ec"); // the handles
 fill(181, 344, 2, 10, "f3f1ec");
-shopSign(140, 76, "1f4a3c");
+sign(140, 303, 76, 18, "1f4a3c");
 storefront(230, 60, "b9bdc9"); // the water station
 glass(233, 325, 35, 36, 2);
 glassDoor(271);
-shopSign(231, 58, "14406b");
+sign(231, 303, 58, 18, "14406b");
 
 box(219, 298, 12, 70, "7f8596"); // the pillar between them
 fill(221, 299, 2, 68, "a3a8b7");
@@ -307,11 +308,7 @@ for (const y of [72, 134]) {
     fill(x - 2, y + 15, 16, 2, "f1dfbd");
   }
 }
-box(524, 97, 96, 28, "3a1420"); // the sign
-fill(526, 99, 92, 1, "d9a441");
-fill(526, 122, 92, 1, "d9a441");
-fill(526, 99, 1, 24, "d9a441");
-fill(617, 99, 1, 24, "d9a441");
+sign(524, 97, 96, 28, "3a1420");
 box(556, 146, 32, 32, "ffd98a"); // the lobby
 fill(571, 147, 2, 31, INK);
 fill(559, 150, 4, 20, "fff1c9");
@@ -531,51 +528,168 @@ planter(197, 371, 20);
 drawOn(map);
 
 startAt(OUR_BLOCK);
-// The bus stop in front of the mall, trees, and cars
-drawOn(front);
-tile(6, 6, 43.6, 22.9);
-tile(6, 7, 43.6, 23.9);
-drawOn(map);
-[-114, 30, 190, 350, 510, 656, 780].forEach((x) => tree(x, 478));
+// Both maps start from here: the buildings, before anything that stands or drives in front of them
+const buildings = { map: Buffer.from(map.data), front: Buffer.from(front.data) };
+
 const car = (column, row, x, y, width, height = 2) => {
   for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) tile(column + i, row + j, x + i, y + j);
 };
-car(15, 14, 8.6, 25.4, 2);
-car(15, 16, 37.5, 24.9, 2);
-car(21, 17, 45.6, 26.6, 2, 1);
-car(21, 17, -7, 26.6, 2, 1);
-car(21, 17, 16, 0.4, 2, 1);
-car(17, 14, 5.1, 6, 1);
-car(17, 16, 7, 12, 1);
-car(20, 16, 45.1, 16, 1);
-
 // People who stay where they are. `row` picks the customer, and `frame` the way they face.
 const person = (sheet, row, frame, x, feet) =>
-  draw(front, sheet, x - 16, feet - 30, { x: frame * 32, y: row * 32, width: 32, height: 32 });
-person(owner, 0, 0, shop.x + 42, 382); // beside our door
-person(customers, 5, 18, 470, 388);
-person(customers, 3, 0, 650, 388);
-person(customers, 7, 6, 784, 388);
-person(customers, 6, 0, -32, 388); // outside the store
-
+  draw(canvas, sheet, x - 16, feet - 30, { x: frame * 32, y: row * 32, width: 32, height: 32 });
 await mkdir(path.join(site, "public/map"), { recursive: true });
 const signWords = ["The", "Laundry", "Butler"].map((word, i) => `<text x="36" y="${27 + i * 14}">${word}</text>`);
-await save(
-  map,
-  "block.webp",
+/** The logo and the words on our round sign, for our shop at this place */
+const shopDetails = (x, y) => [
   [
-    { name: "sign.png", x: shop.x + 60, y: shop.y + 3, width: 24 },
-    { name: "logo.png", x: shop.x + 58, y: shop.y + 29, width: 28 },
+    { name: "sign.png", x: x + 60, y: y + 3, width: 24 },
+    { name: "logo.png", x: x + 58, y: y + 29, width: 28 },
   ],
   {
-    x: shop.x + 60,
-    y: shop.y + 3,
+    x: x + 60,
+    y: y + 3,
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="#f0ebe6" font-family="Arial, sans-serif"
       font-size="13" font-weight="700" text-anchor="middle">${signWords.join("")}</svg>`,
   },
-);
+];
+// The towers and the hotel get more floors, and the mall loses a strip on each side, so it is as wide as the hotel. The
+// phone map also leaves out strips of the gas station and the street, so the whole block fits a narrow screen. lib/map-layouts.json has the numbers for each map, and
+// lib/block-map.ts moves the places a visitor can tap in the same way.
+const layouts = JSON.parse(await readFile(path.join(site, "lib/map-layouts.json"), "utf8"));
+// Each part grows by repeating its own rows, from the first up to the second: whole floors, or a stretch of street
+const growing = [
+  { until: 224, rows: [64, 80] }, // the gas station's side
+  { until: 272, rows: [64, 96] }, // Industry Street
+  { until: 277, rows: [64, 80] },
+  { until: 402, rows: [78, 118] }, // Tower 1
+  { until: 490, rows: [118, 158] }, // Tower 2
+  { until: 576, rows: [158, 198] }, // Tower 3
+  { until: 864, rows: [67, 97], plain: 3 }, // the hotel, without repeating the trim under its roof
+  { until: 912, rows: [64, 96] }, // Gen. Maxilom Avenue
+  { until: 944, rows: [90, 110] }, // the neighbor across it
+];
 
-await save(front, "front.webp");
+function layOut(data, { width, cuts, taller, below = 0 }) {
+  const columns = [...Array(width).keys()].filter((x) => !cuts.some(([from, to]) => x >= from && x < to));
+  const picture = blank(columns.length, ROWS * TILE + taller + below);
+  columns.forEach((x, toX) => {
+    const {
+      rows: [from, to],
+      plain = 0,
+    } = growing.find(({ until }) => x < until);
+    for (let toY = 0; toY < picture.height; toY++) {
+      let y = toY;
+      if (toY >= to + taller) y = toY - taller;
+      else if (toY >= to) y = from + ((toY - to) % (to - from));
+      if (toY >= to && y < from + plain) y = to - 4;
+      y = Math.min(y, ROWS * TILE - 1); // more pavement below
+      const source = (y * map.width + x) * 4;
+      data.copy(picture.data, (toY * picture.width + toX) * 4, source, source + 4);
+    }
+  });
+  return picture;
+}
+
+/** Where a column of the block is on one of the maps */
+const moved = (x, { cuts }) => cuts.reduce((to, [from, end]) => to - Math.min(Math.max(x - from, 0), end - from), x);
+
+// Laptops and tablets: the bus stop in front of the mall, trees, cars, and people
+const { taller } = layouts.wide;
+const wideMap = { ...layOut(buildings.map, layouts.wide), wide: true };
+const wideFront = { ...layOut(buildings.front, layouts.wide), wide: true };
+const lower = taller / TILE;
+drawOn(wideMap);
+for (const x of [436, 622]) fill(x, 291 + taller, 6, 75, "f0e4cf"); // where the strips were: what is left of the windows
+for (const x of [436, 627]) fill(x, 208 + taller, 1, 30, INK);
+[-114, 30, 190, 350, 510, 670].forEach((x) => tree(x, 478 + taller));
+car(15, 14, 8.6, 25.4 + lower, 2);
+car(15, 16, 35, 24.9 + lower, 2);
+car(21, 17, 40.6, 26.6 + lower, 2, 1);
+car(21, 17, -7, 26.6 + lower, 2, 1);
+car(21, 17, 16, 0.4, 2, 1);
+car(17, 14, 5.1, 6, 1);
+car(17, 16, 7, 12 + lower, 1);
+car(20, 16, 40.1, 16 + lower, 1);
+drawOn(wideFront);
+tile(6, 6, 38.6, 22.9 + lower);
+tile(6, 7, 38.6, 23.9 + lower);
+person(owner, 0, 0, shop.x + 42, 382 + taller); // beside our door
+person(customers, 5, 18, 476, 388 + taller);
+person(customers, 3, 0, 596, 388 + taller);
+person(customers, 7, 6, 704, 388 + taller);
+person(customers, 6, 0, -32, 388 + taller); // outside the store
+await save(wideMap, "block.webp", ...shopDetails(shop.x, shop.y + taller));
+await save(wideFront, "front.webp");
+
+// Phones: zoomed in on the shops, with one map for each height. On a tall screen, more of the block across Osmeña
+// Boulevard shows below, and on a very short one the trees there make way.
+for (const [i, height] of layouts.phone.heights.entries()) {
+  const layout = { ...layouts.phone, ...height };
+  const { taller, below } = layout;
+  const at = (x) => moved(x, layout);
+  const lower = taller / TILE;
+  const phoneMap = layOut(buildings.map, layout);
+  const phoneFront = layOut(buildings.front, layout);
+  drawOn(phoneMap);
+
+  // Behind the gas station: gray neighbors and trees
+  fill(4, 54, 102, 178 + taller, "aaa8bd");
+  const neighbors = taller > 100 ? 2 : 1;
+  const each = (136 + taller) / neighbors;
+  for (let j = 0; j < neighbors; j++) block(7, 58 + j * each, 95, each - 12, 18);
+  [8, 43, 78].forEach((x) => tree(x, 228 + taller));
+
+  fill(at(365), 298 + taller, 1, 70, INK); // the left edge of the pillar
+  sign(at(284), 303 + taller, 52, 18, "1f4a3c");
+  fill(at(284) + 52, 303 + taller, 1, 18, "b9bdc9");
+  fill(101, 312 + taller, 1, 63, INK); // and the right edge of the pump's canopy post
+  sign(at(674) - 1, 97 + taller, 86, 28, "3a1420"); // the hotel's
+  for (const x of [at(792), at(792) + 1, at(792) + 2, at(792) + 3, at(792) + 4]) {
+    draw(phoneMap, phoneMap, x, 42, { x: at(804), y: 42, width: 1, height: 6 }); // the end of a flag
+  }
+
+  // The sides of the department store, drawn again for their new width: a window upstairs, and a shop below
+  for (const [x, clothes, color] of [
+    [at(576) + 1, "2f86cf", "e0a53c"],
+    [at(758), "e0a53c", "3a9d5d"],
+  ]) {
+    fill(x, 206 + taller, 23, 36, "f0e4cf");
+    glass(x + 2, 208 + taller, 19, 30);
+    fill(x + 2, 238 + taller, 19, 3, "c9b594");
+    fill(x + 10, 217 + taller, 4, 4, "8a5a33");
+    fill(x + 8, 221 + taller, 8, 9, clothes);
+    fill(x + 9, 230 + taller, 6, 6, "3a3f52");
+    fill(x, 293 + taller, 23, 74, "f0e4cf");
+    glass(x + 2, 304 + taller, 19, 50);
+    fill(x + 3, 338 + taller, 17, 15, "b27a48");
+    fill(x + 3, 338 + taller, 17, 2, "e3b27f");
+    for (const left of [x + 4, x + 12]) {
+      fill(left, 332 + taller, 7, 5, color === "e0a53c" ? "d18b3f" : "dd5a4a");
+      fill(left + 1, 332 + taller, color === "e0a53c" ? 5 : 2, 2, color === "e0a53c" ? "f3c67c" : "ffffff");
+    }
+    stripes(x + 2, 293 + taller, 18, color);
+    planter(x + 4, 360 + taller, 15);
+  }
+
+  if (below > 0) for (const x of [-60, 154, 368]) block(x, 492 + taller, 200, below + 40);
+  if (below >= 0) [-8, 108, 224, 340, 456].forEach((x) => tree(x, 478 + taller));
+  car(21, 17, 2, 26.6 + lower, 2, 1);
+  car(15, 14, 13.5, 25.4 + lower, 2);
+  car(15, 16, 7, 24.9 + lower, 2);
+  car(21, 17, 14, 0.4, 2, 1);
+  car(17, 14, 7.1, 4, 1);
+  car(17, 16, 7.1, 12.8 + lower, 1);
+
+  drawOn(phoneFront);
+  const shopX = at(shop.x + OUR_BLOCK);
+  person(owner, 0, 0, shopX + 42, 382 + taller);
+  person(customers, 5, 18, at(576) + 12, 388 + taller);
+  person(customers, 3, 0, at(758) + 12, 388 + taller);
+  person(customers, 6, 0, 74, 388 + taller);
+  drawOn(map);
+  await save(phoneMap, `block-phone-${i}.webp`, ...shopDetails(shopX - OUR_BLOCK, shop.y + taller));
+  await save(phoneFront, `front-phone-${i}.webp`);
+}
 
 // The doors that open, cut out of the finished map so what is on the glass parts with them. Six pictures side by side,
 // from closed to open: each half slides behind what is next to it. Their places are in lib/block-map.ts too.
@@ -592,8 +706,8 @@ async function slidingDoors(name, { x, y, width, height }, drawInside) {
   const cut = (left, part) =>
     sharp(path.join(site, "public/map/block.webp"))
       .extract({
-        left: (x + OUR_BLOCK + left) * SCALE,
-        top: y * SCALE,
+        left: (moved(x + OUR_BLOCK, layouts.wide) + left) * SCALE,
+        top: (y + taller) * SCALE,
         width: part * SCALE,
         height: height * SCALE,
       })

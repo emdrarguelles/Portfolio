@@ -15,6 +15,8 @@ export type Suggestion = {
   /** How to find it from the shop */
   where: string;
   text: string;
+  /** One more sentence where there is room for it. Phones leave it out, to keep the box small. */
+  more?: string;
   /** How to book, call, or get there: https:// or tel: addresses */
   actions?: { label: string; href: string }[];
   /** Only for something that ends, such as a weekend market: the last day it shows, as "2027-01-31" */
@@ -57,10 +59,11 @@ const suggestions: Suggestion[] = [
   {
     spot: "mall",
     label: "Department Store",
-    title: "Run errands, have a meal, or watch a movie",
+    title: "Run errands, or watch a movie",
     place: "Department store",
     where: "Next to our building",
-    text: "Government offices, restaurants, and a grocery, all under one roof. Take your time and explore.",
+    text: "Government offices, restaurants, and a grocery, all under one roof.",
+    more: "Take your time and explore.",
     actions: [directions(10.303108, 123.911772)],
   },
   {
