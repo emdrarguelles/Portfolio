@@ -59,7 +59,6 @@ const catalog: Catalog = {
   cutOffs: { sameDay: "4:00 PM", selfService: "6:00 PM" },
 };
 
-/** Async already, though nothing is waited for yet: a backend call will be. */
 export async function getCatalog(): Promise<Catalog> {
   return catalog;
 }

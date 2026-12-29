@@ -38,7 +38,7 @@ I set the requirements and business rules, and test each part. The code is writt
 * Inventory, expenses, and sales reports
 * Staff schedules, time records, and payroll
 * Multiple branches, with access by role
-* Data is saved in files for now, with a database planned for a later phase
+* Data is saved in files
 
 See the [screenshots, decisions, and code samples](Laundry%20POS/README.md). The full code is private because the system is built for a real business.
 
@@ -128,6 +128,5 @@ This project demonstrates advanced React patterns, structured state coordination
 
 * This portfolio reflects my transition into full-stack development.
 * Projects are intentionally iterative—focusing on clarity, structure, and continuous improvement rather than complexity alone.
-* Next: a database and backend API for the POS, then customer sign-in and pick-up orders on the laundry website.
 
 ---

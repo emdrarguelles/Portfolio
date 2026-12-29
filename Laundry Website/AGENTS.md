@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## iPhone, iPad, and Messenger
+
+Before changing a layout, read `SCREEN-CHECKS.md`. Before publishing, run `npm run build` and `npm run check:screens`, and
+look at the pictures in `.screens/`. When a new screen bug is found, add it to both the table there and the script.

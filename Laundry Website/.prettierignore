@@ -1,6 +1,7 @@
 node_modules
 .next
 out
+.screens
 package-lock.json
 next-env.d.ts
 

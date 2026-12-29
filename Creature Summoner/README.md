@@ -70,16 +70,6 @@ What an epic summon! Congratulations!
 
 ---
 
-## 🔧 Future Improvements (Ideas)
-
-* Add multiple summons (batch mode)
-* Track summon history
-* Introduce abilities or stats (HP, attack, defense)
-* Build a simple battle system
-* Convert into a browser-based or UI app
-
----
-
 ## 🎯 Purpose
 
 This project is a hands-on exercise in:
