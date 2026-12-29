@@ -121,10 +121,11 @@
 
 .door {
   --ring: 4.5%;
+  --size: min(100cqw - 2.5rem, 100cqh - 1.3rem);
 
   position: relative;
-  width: min(100cqw - 2.5rem, 100cqh - 1.3rem);
-  aspect-ratio: 1;
+  width: var(--size);
+  height: var(--size); /* not aspect-ratio: Safari then adds the padding to the height, and the door turns oval */
   padding: var(--ring);
   border-radius: 50%;
   background: conic-gradient(from 30deg, #f4f5f7, #a9acb3, #eceef1, #8d9097, #f4f5f7, #a9acb3, #f4f5f7);
