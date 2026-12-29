@@ -15,10 +15,12 @@ I led the design, wording, testing, and launch, including the domain, hosting, a
 **Key Features:**
 
 * Mobile-first layout where each section fits one phone screen
-* About section built as a washing machine, with a door that spins at the press of a button
+* About section built as a washing machine that spins at the press of a button, and shows the shop's other logo when it stops
+* Illustrated map of the block, with things to do while the laundry is being done
 * Reasons to choose the shop on napkins that unfold when tapped, using only HTML and CSS
 * Prices kept in one file, so a change updates the whole site
 * Structured data, a sitemap, and a share image for search engines and social media
+* Google Lighthouse scores of 100 on laptop, and 98 to 100 on phone (December 2026)
 
 **Stack:** Next.js · React · TypeScript · CSS Modules · Cloudflare Workers
 
