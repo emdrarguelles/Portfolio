@@ -42,7 +42,9 @@ npm install
 npm run dev        # http://localhost:3100
 ```
 
-Before a pull request: `npm run format`, `npm run typecheck`, `npm run lint`, `npm run build`.
+Before a pull request: `npm run format`, `npm run typecheck`, `npm run lint`, `npm run build`,
+`npm run check:screens`. The last one needs Chrome. [SCREEN-CHECKS.md](SCREEN-CHECKS.md) says what to look at on a real iPhone
+and iPad.
 
 ## Change something
 
@@ -86,16 +88,6 @@ In Cloudflare, the project's root directory is `Laundry Website`, the build comm
 
 Until the build variable `SITE_LIVE` is `true`, every page asks search engines not to list it, so a test address stays
 out of Google. The settings are explained in `.env.example`.
-
-## Later: the backend, sign-in and pick-up orders
-
-None of this is built yet.
-
-- **Prices from the backend:** change the inside of `getCatalog()` in `lib/catalog.ts` to a `fetch`. The page
-  already waits for it, so no component changes.
-- **Customer sign-in:** a new page in `app/account/`, linked at the end of the menu in `components/SiteMenu.tsx`.
-- **Pick-up orders:** a new page in `app/order/`, linked from `components/WaysToWash.tsx`. The shop picks up only at
-  Galleria Residences Cebu and Summit Galleria Cebu, so the form must ask for one of those.
 
 ## Licenses
 

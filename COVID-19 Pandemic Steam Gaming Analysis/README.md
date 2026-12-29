@@ -132,12 +132,6 @@ jupyter notebook
 - Navigate to `analysis_notebook.ipynb`
 - Run all cells to reproduce the analysis
 
-### Future Work
-- Compare 2021 trends with pre-pandemic years (2019-2020)
-- Analyze 2022-2023 post-pandemic gaming trends
-- Deep dive into specific genre subcategories
-- Incorporate player demographics and geographic data
-- Predictive modeling for game success factors
 
 ---
 

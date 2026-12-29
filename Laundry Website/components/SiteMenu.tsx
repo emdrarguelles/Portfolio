@@ -5,7 +5,7 @@ import styles from "./SiteMenu.module.css";
 
 const MENU_ID = "site-menu";
 
-// Links to the parts of this page, in the order they come. Customer sign-in will get its place after them (see README.md).
+// Links to the parts of this page, in the order they come.
 const links = [
   { href: "#about", label: "About us" },
   { href: "#why-us", label: "Why us" },

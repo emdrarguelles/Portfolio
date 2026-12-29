@@ -118,16 +118,6 @@ npm run build
 
 ---
 
-## 📈 Future Improvements
-
-* Register a Reddit OAuth app and wire up authenticated fetches for live data
-* Re-enable real-time subreddit data once OAuth credentials are available
-* Add infinite scroll / pagination to the feed
-* Add loading skeletons instead of plain "Loading..." text
-* Clear stale search results automatically when the search input is emptied
-
----
-
 ## 👤 Author
 
 Ed Arguelles

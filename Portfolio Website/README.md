@@ -105,15 +105,6 @@ emailjs.sendForm('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', form);
 
 ---
 
-## 📈 Future Improvements
-
-* Add backend (Node.js / Express) for custom form handling
-* Convert to React for component-based architecture
-* Add project detail pages
-* Improve accessibility (ARIA, semantic enhancements)
-
----
-
 ## 👤 Author
 
 Ed Arguelles

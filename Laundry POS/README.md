@@ -96,4 +96,4 @@ This is one of the automated tests. It clocks in a made-up person, tries to chan
 
 Next.js · React · TypeScript · Server Actions · CSS Modules · Recharts · Vitest · GitHub Actions
 
-Data is saved in files for now. The next phase is a separate backend with NestJS and PostgreSQL.
+Data is saved in files.
