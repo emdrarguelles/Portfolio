@@ -177,8 +177,9 @@ function layOut({ width, cuts, taller, below = 0 }: Layout): Omit<BlockMap, "pic
 /** Laptops and tablets */
 export const wideMap: BlockMap = {
   ...layOut(layouts.wide),
-  picture: "/map/block.webp",
-  front: "/map/front.webp",
+  // "?v=2" makes browsers that saved the older picture get this one
+  picture: "/map/block.webp?v=2",
+  front: "/map/front.webp?v=2",
 };
 
 /** Phones: zoomed in on the shops, with the buildings closer together, so the whole block still shows at once. From the shortest map to the tallest. */
