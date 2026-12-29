@@ -1,0 +1,428 @@
+.nearby {
+  --bubble: 255 255 255;
+
+  padding-block: 1.25rem;
+  background: #d9f0fb;
+}
+
+/* Exactly one screen, so the whole map shows at once */
+@media (min-width: 62rem) {
+  .nearby {
+    --room: clamp(40rem, 100svh - var(--header), 54rem);
+
+    min-height: var(--room);
+  }
+}
+
+/* Laptops: the map on the left, as large as the screen allows, and everything else beside it. This section is wider
+   than the others for that. */
+.layout {
+  --side: 19rem;
+  --tallest: calc(var(--room) - 5rem); /* without the padding and the line under the map */
+
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--tallest) * 944 / 480)) var(--side);
+  grid-template-rows: 1fr repeat(3, auto) 1fr auto;
+  align-content: center;
+  justify-content: center;
+  gap: 0.7rem 2rem;
+  max-width: none;
+  padding-inline: clamp(1.25rem, 2.5vw, 3rem);
+}
+
+.words h2 {
+  font-size: 2.125rem;
+}
+
+.words {
+  grid-area: 2 / 2;
+}
+
+.words p {
+  margin-top: 0.6rem;
+}
+
+.view {
+  grid-area: 1 / 1 / 6 / 2;
+  align-self: center;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border: 3px solid var(--navy);
+  border-radius: var(--radius);
+}
+
+.map {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  aspect-ratio: 944 / 480;
+  background: url("/map/block.webp") 0 0 / 100% 100%;
+}
+
+.surprise {
+  grid-area: 3 / 2;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--navy);
+  border-radius: 999px;
+  color: var(--navy);
+  background: var(--sky);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.surprise:hover {
+  background: #9adaf5;
+}
+
+/* Everything written on the map: game letters with a dark outline, so they need no box behind them */
+.sign,
+.street,
+.here,
+.spot span {
+  position: absolute;
+  color: var(--white);
+  font-family: var(--font-pixel), var(--font-outfit), sans-serif;
+  font-size: clamp(0.75rem, 1.6cqw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow:
+    -2px 0 var(--navy),
+    2px 0 var(--navy),
+    0 -2px var(--navy),
+    0 2px var(--navy),
+    -2px -2px var(--navy),
+    2px -2px var(--navy),
+    -2px 2px var(--navy),
+    2px 2px var(--navy),
+    0 4px var(--navy);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.sign {
+  font-size: clamp(0.625rem, 1.3cqw, 1.125rem);
+}
+
+.street {
+  padding-inline: 0.5rem;
+  color: #d9d6ee;
+  background: #5d6277; /* the road, so its line doesn't run through the name */
+  font-size: clamp(0.625rem, 1.3cqw, 1.125rem);
+  text-shadow: none;
+}
+
+.upright {
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.here {
+  color: #8fdcff;
+}
+
+/* Gold for the places a visitor can pick */
+.spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.spot span {
+  z-index: 2; /* over the front of the department store */
+  width: min-content;
+  min-width: 80%;
+  color: #ffd34d;
+  white-space: normal;
+  transition: transform 0.2s;
+}
+
+.spot:hover:enabled {
+  background: rgb(255 255 255 / 22%);
+}
+
+.spot:hover:enabled span {
+  transform: translate(-50%, -65%);
+}
+
+.spot[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px #ffd34d;
+}
+
+/* No time for this one */
+/* People and things that stand in front of the buildings. Over the places, so the yellow outline goes behind them. */
+.front {
+  position: absolute;
+  inset: 0;
+  background: url("/map/front.webp") 0 0 / 100% 100%;
+  pointer-events: none;
+}
+
+/* Doors: six pictures side by side, from closed to open */
+.doors {
+  position: absolute;
+  background: 0 0 / 600% 100%;
+  transition: background-position 0.35s steps(5);
+  pointer-events: none;
+}
+
+.doors[data-open="true"] {
+  background-position-x: 100%;
+}
+
+/* The customer: 32 pixels square on the map, with the feet 2 above its lower edge. --side is the way they face. */
+.walker {
+  --side: 0;
+  --first: calc(var(--side) * 6 * 100% / 23);
+
+  position: absolute;
+  width: calc(32 / 944 * 100%);
+  aspect-ratio: 1;
+  background: url("/map/walker.webp") var(--first) 0 / 2400% 100%;
+  transform: translate(-50%, -94%);
+  pointer-events: none;
+}
+
+.walker[data-home="true"] {
+  opacity: 0;
+}
+
+/* On the way up to the hotel, the front of the department store covers the customer */
+.hallFront {
+  position: absolute;
+  z-index: 1;
+  background: url("/map/hall-front.webp") 0 0 / 100% 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.hallFront[data-shown="true"] {
+  visibility: visible;
+}
+
+.walker[data-walking="true"] {
+  animation: steps 0.6s steps(6) infinite;
+}
+
+@keyframes steps {
+  from {
+    background-position-x: var(--first);
+  }
+
+  to {
+    background-position-x: calc(var(--first) + 6 * 100% / 23);
+  }
+}
+
+/* The owner greets a customer who comes back in */
+.welcome {
+  position: absolute;
+  z-index: 3;
+  padding: 0.2em 0.55em 0.25em;
+  border: 2px solid var(--navy);
+  border-radius: 0.4em;
+  color: var(--navy);
+  background: var(--white);
+  font-size: clamp(0.6875rem, 1.1cqw, 0.9375rem);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 0.5em));
+  pointer-events: none;
+}
+
+.welcome::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 0.3em);
+  left: 50%;
+  width: 0.55em;
+  height: 0.55em;
+  border: solid var(--navy);
+  border-width: 0 2px 2px 0;
+  background: var(--white);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.welcome[data-shown="true"] {
+  animation: hello 3.5s;
+}
+
+@keyframes hello {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.6);
+  }
+
+  7%,
+  90% {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 0.5em)) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 0.5em)) scale(1);
+  }
+}
+
+/* What the picked place offers. The height stays put, so nothing jumps between places. */
+.bubble {
+  grid-area: 4 / 2;
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  min-height: 14rem;
+  padding: 1rem 1.2rem;
+  border: 3px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--white);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.bubble h3 {
+  font-size: 1.25rem;
+}
+
+.place {
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.place span {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--navy);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* The padding makes the link easy to tap without moving the line */
+.reminder a {
+  padding-block: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.note {
+  grid-area: 6 / 1;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* Phones and tablets: one under the other */
+@media (max-width: 61.99rem) {
+  .nearby {
+    padding-block: var(--section);
+  }
+
+  .layout {
+    grid-template: none / minmax(0, 1fr);
+    justify-content: normal;
+    gap: 0.8rem;
+    padding-inline: var(--gutter);
+  }
+
+  .words h2 {
+    font-size: clamp(1.5rem, 3.4vw, 2rem);
+  }
+
+  .words p {
+    margin-top: 0.3rem;
+  }
+
+  .words,
+  .surprise,
+  .view,
+  .bubble,
+  .note {
+    grid-area: auto;
+  }
+
+  .bubble {
+    min-height: 9.5rem;
+  }
+}
+
+/* Phones: the map is wider than the screen. A swipe moves it, and so does picking a place. */
+@media (max-width: 47.99rem) {
+  .nearby {
+    padding-block: 0.6rem;
+  }
+
+  .layout {
+    gap: 0.6rem;
+  }
+
+  .view {
+    margin-inline: calc(-1 * var(--gutter));
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  .map {
+    width: max(100%, 37.5rem, 36svh * 944 / 480);
+  }
+
+  .bubble {
+    min-height: 14.3rem;
+    padding: 0.7rem 0.9rem;
+    gap: 0.25rem;
+  }
+
+  /* The place and how to find it share a line when they fit */
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
+  }
+
+  .note {
+    padding-right: 3.5rem; /* the back-to-top arrow */
+  }
+}
+
+/* Short phones, or the browser's bars showing: a smaller map and less space around things, so it still fits one
+   screen. Any smaller, and the names on the map would touch. */
+@media (max-width: 47.99rem) and (max-height: 47rem) {
+  .nearby {
+    padding-block: 0.3rem;
+  }
+
+  .layout {
+    gap: 0.35rem;
+  }
+
+  .map {
+    width: max(100%, 33.5rem);
+  }
+
+  .bubble {
+    min-height: 14rem;
+    padding-block: 0.45rem;
+  }
+}

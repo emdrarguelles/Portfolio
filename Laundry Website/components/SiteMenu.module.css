@@ -117,7 +117,7 @@
 
   .menu ul {
     display: flex;
-    gap: clamp(0.25rem, 1.5vw, 1rem);
+    gap: clamp(0rem, 4vw - 2.4rem, 1rem); /* closer together on a narrow laptop, so the shop's name has room */
   }
 
   .menu a {
