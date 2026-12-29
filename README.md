@@ -46,18 +46,19 @@ See the [screenshots, decisions, and code samples](Laundry%20POS/README.md). The
 
 ---
 
-### 🎓 EdspertCoding (2026, in progress)
+### 🎓 EdspertCoding (2026)
 
-A coding practice app that teaches mostly with real code from my own projects. You read a piece of code, write it yourself, and explain it in your own words. I made it to understand my own projects well enough to write and explain them without help.
+A coding practice app that starts from zero. Each lesson explains one idea, lets you write it yourself, and asks you to explain it in your own words. Later lessons build up to real code from my own projects. I made it to understand those projects well enough to write and explain them without help.
 
 I set how it teaches and what gets built, and review each part. The code and lessons are written with AI assistance.
 
 **Key Features:**
 
-* 79 lessons, from HTML and CSS to React, SQL, Python, and Git
+* 149 lessons, from HTML and CSS to React, SQL, Python, and Git, with practice lessons that repeat earlier topics from memory
 * Code that runs and is checked inside the lesson, with a real terminal for Git
 * Skill levels based only on finished lessons, with a record of every try
 * Profiles, so several people can learn on one PC
+* A second version without my project code, installed on a friend's laptop
 * Layouts for phone, tablet, laptop, and full HD screens
 
 See the [screenshots, decisions, and code samples](EdspertCoding/README.md). The full code is private because many lessons quote the Laundry POS.
