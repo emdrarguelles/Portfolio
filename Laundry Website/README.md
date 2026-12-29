@@ -31,12 +31,14 @@ plain text. If those change, search the folder for the old words.
 
 A map of our block. `lib/nearby.ts` holds the words, and `lib/block-map.ts` says where each building is.
 
-- The places belong to other businesses. Each one is marked `draft: true` until its owner has agreed to the words.
+- Places have plain names, such as "Hotel". Before using a business's own name, logo, or offers, ask its owner, and mark
+  the entry `draft: true` until they agree.
 - Drafts are left out when `SITE_LIVE` is `true`. With nothing to show, the whole section is hidden.
 - One with an `ends` date comes down by itself after that day.
 
 The map itself is drawn by `scripts/make-map.mjs` from the sprites in `assets/map/`. After changing a building there,
-run `npm run map`, then move its place in `lib/block-map.ts` too.
+run `npm run map`, then move its place in `lib/block-map.ts` too. The opening doors and the people in front are
+pictures of their own, and the same command makes them.
 
 ## Photos
 

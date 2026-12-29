@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { OutsideLink } from "./OutsideLink";
 import { Walker } from "./Walker";
-import { mapSize, shopDoor, signs, spots, streets, youAreHere, type Step } from "@/lib/block-map";
+import { mapSize, shop, shopDoor, signs, spots, streets, youAreHere, type Step } from "@/lib/block-map";
 import type { Suggestion } from "@/lib/nearby";
 import { todayInCebu } from "@/lib/today";
 import styles from "./Nearby.module.css";
@@ -14,19 +14,22 @@ const times = [
   { label: "All afternoon", minutes: Infinity },
 ];
 
-const atTheShop: Step[] = [];
+/** No corners to pass: just outside our doors */
+const outsideTheShop: Step[] = [];
 const neverChanges = () => () => {};
 const anyOf = <T,>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
 const across = (pixels: number) => `${(pixels / mapSize.width) * 100}%`;
 const down = (pixels: number) => `${(pixels / mapSize.height) * 100}%`;
 
-// The shop's front desk: a map of our block with things to do while the laundry is being done. Pick a place, and a
-// customer walks there from our door.
+// The shop's front desk: a map of our block with things to do while the laundry is being done. A click
+// anywhere on the map brings a customer out of our doors, and they walk to the place that is picked. A click on our
+// own shop sends them back in.
 //
 // The site is plain files, made once. The visitor's browser compares the dates again, so a finished event comes down
 // without a new release. `builtOn` is the date in those files: React needs the same first drawing in both places.
 export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; builtOn: string }) {
   const [picked, setPicked] = useState<Suggestion | null>(null);
+  const [outside, setOutside] = useState(false);
   const [minutes, setMinutes] = useState(Infinity);
   const view = useRef<HTMLDivElement>(null);
   const today = useSyncExternalStore(neverChanges, todayInCebu, () => builtOn);
@@ -48,7 +51,14 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
     const { x, width } = spots[item.spot].box;
     const lessMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setPicked(item);
+    setOutside(true);
     lookAt(x + width / 2, lessMotion ? "instant" : "smooth");
+  }
+
+  /** A click on our own shop: back inside, or out again */
+  function visitShop() {
+    setPicked(null);
+    setOutside(!outside);
   }
 
   function haveTime(most: number) {
@@ -65,8 +75,8 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
     <section id="nearby" className={`bubbles ${styles.nearby}`}>
       <div className={`container ${styles.layout}`}>
         <div className={styles.words}>
-          <h2>Things to do while you wait</h2>
-          <p>Pick a place on the map, and let’s take a walk.</p>
+          <h2>Dropped off your laundry?</h2>
+          <p>Here are some things to do while you wait. Pick a place on the map, and let’s take a walk.</p>
         </div>
 
         <div className={styles.times} role="group" aria-label="How much time do you have?">
@@ -87,7 +97,7 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
         </div>
 
         <div ref={view} className={styles.view}>
-          <div className={styles.map} role="group" aria-label="Map of our block">
+          <div className={styles.map} role="group" aria-label="Map of our block" onClick={() => setOutside(true)}>
             {streets.map((street) => (
               <span
                 key={street.text}
@@ -111,6 +121,16 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
             <span className={styles.here} style={{ left: across(youAreHere.x), top: down(youAreHere.y) }}>
               You are here
             </span>
+            <button
+              type="button"
+              className={styles.spot}
+              style={{ left: across(shop.x), top: down(shop.y), width: across(shop.width), height: down(shop.height) }}
+              aria-label={outside ? "The Laundry Butler: go back inside" : "The Laundry Butler: step outside"}
+              onClick={(event) => {
+                event.stopPropagation(); // the map itself would send them out again
+                visitShop();
+              }}
+            />
             {current.map((item) => {
               const { box, label = { x: box.x + box.width / 2, y: box.y + box.height / 2 } } = spots[item.spot];
               return (
@@ -134,7 +154,8 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
                 </button>
               );
             })}
-            <Walker path={picked ? spots[picked.spot].path : atTheShop} />
+            <span className={styles.front} aria-hidden="true" />
+            <Walker path={picked ? spots[picked.spot].path : outside ? outsideTheShop : null} />
           </div>
         </div>
 
@@ -166,7 +187,7 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
         </div>
 
         <p className={styles.note}>
-          Our neighbors run these places, so please check times and prices with them. Not drawn to scale. Map data ©{" "}
+          Please check times and prices with each place. Not to scale. Map data ©{" "}
           <OutsideLink href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</OutsideLink>
         </p>
       </div>

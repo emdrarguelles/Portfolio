@@ -32,13 +32,17 @@ const startAt = (x) => (start = x);
 function draw(to, from, left, top, part = { x: 0, y: 0, width: from.width, height: from.height }) {
   for (let y = 0; y < part.height; y++) {
     for (let x = 0; x < part.width; x++) {
-      const toX = Math.round(left) + x + (to === map ? start : 0);
+      const toX = Math.round(left) + x + (to.width === COLUMNS * TILE ? start : 0);
       const toY = Math.round(top) + y;
       if (toX < 0 || toY < 0 || toX >= to.width || toY >= to.height) continue;
       const source = ((part.y + y) * from.width + part.x + x) * 4;
       const target = (toY * to.width + toX) * 4;
       const alpha = from.data[source + 3] / 255;
       if (alpha === 0) continue;
+      if (to.data[target + 3] === 0) {
+        from.data.copy(to.data, target, source, source + 4); // nothing under it yet, so keep it see-through
+        continue;
+      }
       for (let i = 0; i < 3; i++) {
         to.data[target + i] = Math.round(from.data[source + i] * alpha + to.data[target + i] * (1 - alpha));
       }
@@ -73,17 +77,22 @@ const [tiles, street, basket, customers, owner] = await Promise.all(
   ["city-tiles", "street", "basket", "customers", "shop-owner"].map((name) => load(`${name}.png`)),
 );
 const map = blank(COLUMNS * TILE, ROWS * TILE);
+/** What stands in front of the buildings: a picture of its own, so the outline of a picked place goes behind it */
+const front = blank(COLUMNS * TILE, ROWS * TILE);
+let canvas = map;
+/** From here on, `tile` and `fill` draw on this picture */
+const drawOn = (picture) => (canvas = picture);
 
 /** One tile of the city sheet, by its column and row there. The place on the map is in tiles too. */
 const tile = (column, row, x, y) =>
-  draw(map, tiles, x * TILE, y * TILE, { x: column * TILE, y: row * TILE, width: TILE, height: TILE });
+  draw(canvas, tiles, x * TILE, y * TILE, { x: column * TILE, y: row * TILE, width: TILE, height: TILE });
 
 /** A plain rectangle, in pixels */
 function fill(x, y, width, height, color) {
   const box = blank(width, height);
   const rgb = color.match(/\w\w/g).map((part) => parseInt(part, 16));
   for (let i = 0; i < box.data.length; i += 4) box.data.set([...rgb, 255], i);
-  draw(map, box, x, y);
+  draw(canvas, box, x, y);
 }
 
 const third = (i, length) => (i === 0 ? 0 : i === length - 1 ? 2 : 1);
@@ -218,13 +227,41 @@ tower(344, 142, 88, 299, "6b7280", true);
 tower(256, 100, 90, 299, "5f6673", true);
 tower(136, 58, 122, 299, "545a66");
 
-// The shops along its foot: Tower 1's entrance, Uncle John's left and right, and the water station, all plain gray
-[
-  [136, 22],
-  [157, 41],
-  [197, 41],
-  [237, 53],
-].forEach(([x, width]) => block(x, 298, width, 70, 14));
+// The shops along its foot, simpler than ours: a sign, windows, and glass doors with handles
+function storefront(x, width, wall) {
+  box(x, 298, width, 70, wall);
+  fill(x + 1, 299, width - 2, 2, "eceef3");
+  fill(x + 1, 364, width - 2, 3, "7f8393");
+}
+function glassDoor(x) {
+  glass(x, 325, 16, 43);
+  fill(x + 3, 344, 2, 10, "f3f1ec"); // the handle
+}
+function shopSign(x, width, color) {
+  box(x, 303, width, 18, color);
+  fill(x + 2, 305, width - 4, 1, "d9a441");
+  fill(x + 2, 318, width - 4, 1, "d9a441");
+  fill(x + 2, 305, 1, 14, "d9a441");
+  fill(x + width - 3, 305, 1, 14, "d9a441");
+}
+
+storefront(136, 84, "b9bdc9"); // snacks: a window on each side of the doors
+glass(140, 325, 22, 36);
+glass(194, 325, 22, 36);
+glass(164, 325, 29, 43, 2);
+fill(178, 325, 1, 43, INK);
+fill(174, 344, 2, 10, "f3f1ec"); // the handles
+fill(181, 344, 2, 10, "f3f1ec");
+shopSign(140, 76, "1f4a3c");
+storefront(230, 60, "b9bdc9"); // the water station
+glass(233, 325, 35, 36, 2);
+glassDoor(271);
+shopSign(231, 58, "14406b");
+
+box(219, 298, 12, 70, "7f8596"); // the pillar between them
+fill(221, 299, 2, 68, "a3a8b7");
+box(217, 298, 16, 5, "9a9fae");
+box(217, 362, 16, 6, "5c6078");
 
 // The Laundry Butler: the only real shopfront in the row
 const shop = { x: 289, y: 298 };
@@ -243,7 +280,7 @@ for (const [x, y, width] of [
 ]) {
   fill(shop.x + x, shop.y + y, width, 2, "2b3a63");
 }
-draw(map, basket, shop.x + 118, shop.y + 59);
+draw(front, basket, shop.x + 118, shop.y + 59);
 
 // Right half, at the back: Summit Galleria, on the mall's roof garden
 box(432, 150, 280, 42, "d8cdb8");
@@ -363,8 +400,10 @@ fill(576, 330, 2, 14, "f0e4cf");
 fill(550, 366, 44, 3, "7a5bb5"); // the doormat
 
 // The glass bridge between the condo and the mall
+drawOn(front);
 box(418, 222, 28, 24, "c9b594");
 glass(418, 225, 28, 16, 3);
+drawOn(map);
 
 // Across Gen. Maxilom Avenue
 block(772, 80, 68, 90, 12);
@@ -494,12 +533,16 @@ fill(199, 284, 19, 4, YELLOW);
   fill(209, 294 + i * 12, 7, 5, "2b303c"); // its price
   fill(210, 296 + i * 12, 5, 1, YELLOW);
 });
+drawOn(front);
 planter(197, 371, 20);
+drawOn(map);
 
 startAt(OUR_BLOCK);
 // The bus stop in front of the mall, trees, and cars
+drawOn(front);
 tile(6, 6, 43.6, 22.9);
 tile(6, 7, 43.6, 23.9);
+drawOn(map);
 [-114, 30, 190, 350, 510, 656, 780].forEach((x) => tree(x, 478));
 const car = (column, row, x, y, width, height = 2) => {
   for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) tile(column + i, row + j, x + i, y + j);
@@ -515,7 +558,7 @@ car(20, 16, 45.1, 16, 1);
 
 // People who stay where they are. `row` picks the customer, and `frame` the way they face.
 const person = (sheet, row, frame, x, feet) =>
-  draw(map, sheet, x - 16, feet - 30, { x: frame * 32, y: row * 32, width: 32, height: 32 });
+  draw(front, sheet, x - 16, feet - 30, { x: frame * 32, y: row * 32, width: 32, height: 32 });
 person(owner, 0, 0, shop.x + 42, 382); // beside our door
 person(customers, 5, 18, 470, 388);
 person(customers, 3, 0, 650, 388);
@@ -539,7 +582,101 @@ await save(
   },
 );
 
+await save(front, "front.webp");
+
+// The doors that open, cut out of the finished map so what is on the glass parts with them. Six pictures side by side,
+// from closed to open: each half slides behind what is next to it. Their places are in lib/block-map.ts too.
+const FRAMES = 6;
+
+async function slidingDoors(name, { x, y, width, height }, drawInside) {
+  const half = Math.ceil(width / 2);
+  const widest = Math.floor(width / 2) - 4; // a little of each half stays in view
+  const picture = blank(width, height);
+  drawOn(picture);
+  drawInside();
+  drawOn(map);
+
+  const cut = (left, part) =>
+    sharp(path.join(site, "public/map/block.webp"))
+      .extract({
+        left: (x + OUR_BLOCK + left) * SCALE,
+        top: y * SCALE,
+        width: part * SCALE,
+        height: height * SCALE,
+      })
+      .png()
+      .toBuffer();
+  const room = await sharp(picture.data, { raw: { width, height, channels: 4 } })
+    .resize(width * SCALE, height * SCALE, { kernel: "nearest" })
+    .png()
+    .toBuffer();
+
+  const slides = [];
+  for (let i = 0; i < FRAMES; i++) {
+    const left = i * width * SCALE;
+    const open = Math.round((i / (FRAMES - 1)) * widest);
+    slides.push(
+      { input: room, left, top: 0 },
+      { input: await cut(open, half - open), left, top: 0 },
+      { input: await cut(half, width - half - open), left: left + (half + open) * SCALE, top: 0 },
+    );
+  }
+  const size = { width: FRAMES * width * SCALE, height: height * SCALE, channels: 4, background: "#000" };
+  await sharp({ create: size })
+    .composite(slides)
+    .webp({ lossless: true })
+    .toFile(path.join(site, "public/map", name));
+}
+
+await slidingDoors("doors-shop.webp", { x: shop.x + 49, y: shop.y + 27, width: 45, height: 41 }, () => {
+  fill(0, 0, 45, 41, "6b6157");
+  fill(0, 0, 45, 3, "fff1c9"); // the ceiling light
+  for (const x of [1, 16, 31]) {
+    box(x, 11, 13, 19, "f3f1ec"); // washers
+    fill(x + 2, 13, 9, 2, "2f86cf");
+    box(x + 2, 17, 9, 9, "8cc7e2");
+    fill(x + 4, 19, 2, 2, "dff2fb");
+  }
+  fill(0, 30, 45, 11, "b0a89d");
+});
+await slidingDoors("doors-store.webp", { x: 554, y: 299, width: 36, height: 67 }, () => {
+  fill(0, 0, 36, 67, "f7e6c4");
+  fill(0, 0, 36, 4, "fff8ea");
+  fill(0, 50, 36, 17, "d9c7a6");
+  for (let i = 0; i < 12; i++) fill(4 + i * 2, 50 - i * 4, 8, 4, i % 2 ? "8d8fa3" : "6f7288"); // the escalator
+});
+await slidingDoors("doors-hotel.webp", { x: 557, y: 147, width: 30, height: 30 }, () => {
+  fill(0, 0, 30, 30, "fff1c9");
+  fill(14, 0, 2, 5, "d9a441"); // the chandelier
+  fill(9, 5, 12, 3, "d9a441");
+  fill(0, 22, 30, 8, "b14d5e");
+  box(5, 14, 20, 9, "8a5a33"); // the front desk
+});
+
+// The front of the department store's glass hall, drawn over the customer on the way up to the hotel: the walls hide
+// them, and the windows let them show
+const hall = { x: 530, y: 190, width: 84, height: 178 };
+const windows = [
+  { x: 536, y: 212, width: 72, height: 46 },
+  { x: 536, y: 298, width: 72, height: 70 },
+];
+const hallFront = blank(hall.width, hall.height);
+for (let y = 0; y < hall.height; y++) {
+  for (let x = 0; x < hall.width; x++) {
+    const from = ((hall.y + y) * map.width + hall.x + OUR_BLOCK + x) * 4;
+    const to = (y * hall.width + x) * 4;
+    map.data.copy(hallFront.data, to, from, from + 4);
+    const [red, green, blue] = map.data.subarray(from, from + 3);
+    const isGlass = windows.some(
+      (one) =>
+        hall.x + x >= one.x && hall.x + x < one.x + one.width && hall.y + y >= one.y && hall.y + y < one.y + one.height,
+    );
+    if (isGlass && blue > red + 30 && green > red) hallFront.data[to + 3] = 90;
+  }
+}
+await save(hallFront, "hall-front.webp");
+
 // The customer who walks to the place that was picked: 6 steps each, facing us, right, away, and left
 const walker = blank(24 * 32, 32);
-draw(walker, customers, 0, 0, { x: 0, y: 32, width: 24 * 32, height: 32 });
+draw(walker, customers, 0, 0, { x: 0, y: 4 * 32, width: 24 * 32, height: 32 });
 await save(walker, "walker.webp");

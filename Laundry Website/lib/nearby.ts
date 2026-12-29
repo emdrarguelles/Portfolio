@@ -1,6 +1,6 @@
 // Things to do while the laundry is being done, like the activities brochure at a resort's front desk, shown on a
-// map of our block. The places belong to other businesses, so each one starts as a draft: take `draft` out only after
-// its owner has agreed to the words.
+// map of our block. Plain names only, such as "Hotel": saying what is near us needs nobody's permission. A business's
+// own name, logo, or offers do, so mark that entry `draft` until its owner has agreed.
 
 import type { SpotId } from "./block-map";
 import { siteIsLive } from "./site";
@@ -39,17 +39,15 @@ const suggestions: Suggestion[] = [
     where: "Right beside us",
     text: "Bring your empty containers along with your laundry, and take care of both in one trip.",
     minutes: 15,
-    draft: true,
   },
   {
     spot: "store",
     label: "Snacks",
     title: "Grab a snack",
-    place: "Uncle John’s",
+    place: "Convenience store",
     where: "Past the water station, beside the Tower 1 entrance",
     text: "Pick up something to eat or drink, then come back and watch your laundry spin.",
     minutes: 15,
-    draft: true,
   },
   {
     spot: "gas",
@@ -60,7 +58,6 @@ const suggestions: Suggestion[] = [
     text: "Fill the tank, pick up something from the store, or have a meal at the restaurant upstairs.",
     minutes: 20,
     actions: [directions(10.302622, 123.910954)],
-    draft: true,
   },
   {
     spot: "mall",
@@ -71,18 +68,16 @@ const suggestions: Suggestion[] = [
     text: "Have a meal, do your groceries, or tick off that errand you have been putting off.",
     minutes: 60,
     actions: [directions(10.303108, 123.911772)],
-    draft: true,
   },
   {
     spot: "hotel",
     label: "Hotel",
     title: "Enjoy a buffet, or book a room",
     place: "Hotel",
-    where: "Walk through the mall, all the way to the back",
+    where: "Up through the department store",
     text: "Take your time over a good meal, or stay the night and wake up to clean clothes.",
     minutes: 120,
     actions: [directions(10.304888, 123.9105)],
-    draft: true,
   },
 ];
 

@@ -11,7 +11,7 @@ customers.png, shop-owner.png
 
 ../fonts/KenPixel-MiniSquare.woff2
   KenPixel Mini Square, by Kenney (www.kenney.nl), from https://opengameart.org/content/kenney-fonts
-  Licence: CC0 1.0. Changed: saved as woff2.
+  Licence: CC0 1.0. Changed: saved as woff2, with its letter table rebuilt, because browsers refused the original.
 
 street.png, basket.png
   Drawn by AI (Claude) for Ed's game Laundry Sim. The shopfront is modelled on a photo of the shop, and the towers

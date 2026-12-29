@@ -1,55 +1,101 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { mapSize, shopDoor, type Point, type Step } from "@/lib/block-map";
+import { doors, doorstep, hall, mapSize, shopDoor, type Point, type Step } from "@/lib/block-map";
 import styles from "./Nearby.module.css";
 
 const PIXELS_PER_SECOND = 130;
+/** Slower through a door, so there is time to see it open */
+const THROUGH_A_DOOR = 55;
+/** On the way up behind the glass */
+const GOING_UP = 80;
+const DOORS_OPEN_MS = 350;
 
 /** The picture has four sets of steps, in this order */
 const side = { front: 0, right: 1, back: 2, left: 3 };
 
-const place = ({ x, y }: Point) => ({ left: `${(x / mapSize.width) * 100}%`, top: `${(y / mapSize.height) * 100}%` });
+const across = (pixels: number) => `${(pixels / mapSize.width) * 100}%`;
+const down = (pixels: number) => `${(pixels / mapSize.height) * 100}%`;
+const place = ({ x, y }: Point) => ({ left: across(x), top: down(y) });
+const fit = (box: Point & { width: number; height: number }) => ({
+  ...place(box),
+  width: across(box.width),
+  height: down(box.height),
+});
+const same = (a: Point | undefined, b: Point | undefined) => a !== undefined && a.x === b?.x && a.y === b.y;
 
 function sideFacing(from: Point, to: Point) {
   if (Math.abs(to.x - from.x) > Math.abs(to.y - from.y)) return to.x > from.x ? side.right : side.left;
   return to.y > from.y ? side.front : side.back;
 }
 
-// The customer on the map. Given a new path, they walk back along their own trail to where the two ways part, then on
-// to the new place, so they never cut through a building.
-export function Walker({ path }: { path: Step[] }) {
+// The customer on the map, and the doors that open for them. Given a new path, they walk back along their own
+// trail to where the two ways part, then on to the new place, so they never cut through a building. An empty
+// path is right outside our doors, and null is inside the shop, out of sight.
+export function Walker({ path }: { path: Step[] | null }) {
   const person = useRef<HTMLSpanElement>(null);
-  /** The corners passed since the door. The last point is the customer, and moves with them. */
+  const entrances = useRef<(HTMLSpanElement | null)[]>([]);
+  const hallFront = useRef<HTMLSpanElement>(null);
+  /** The corners passed since the shop. The last point is the customer, and moves with them. */
   const trail = useRef<Step[]>([{ ...shopDoor }]);
+  /** The corner they are on their way to, or null when they stand still or walk back */
+  const heading = useRef<Step | null>(null);
 
   useEffect(() => {
     const element = person.current;
-    if (!element) return;
+    const cover = hallFront.current;
+    if (!element || !cover) return;
 
-    const way: Step[] = [shopDoor, ...path];
+    const way: Step[] = path ? [shopDoor, doorstep, ...path] : [shopDoor];
     const stand = (point: Point) => Object.assign(element.style, place(point));
+    /** Opens the doors close to this point, closes the others, and says whether one is open */
+    const openDoors = (point: Point) =>
+      doors
+        .map(({ threshold, reach }, i) => {
+          const open = Math.hypot(point.x - threshold.x, point.y - threshold.y) < reach;
+          const entrance = entrances.current[i];
+          if (entrance) entrance.dataset.open = String(open);
+          return open;
+        })
+        .includes(true);
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       trail.current = way.map((point) => ({ ...point }));
+      element.dataset.home = String(path === null);
       stand(way[way.length - 1]);
       return;
     }
 
     const steps = trail.current;
     let shared = 0;
-    while (shared < steps.length && steps[shared].x === way[shared]?.x && steps[shared].y === way[shared]?.y) shared++;
-    let cornersBack = Math.max(0, steps.length - Math.max(1, shared));
-    const ahead = way.slice(Math.max(1, shared));
+    while (shared < steps.length && same(steps[shared], way[shared])) shared++;
+    shared = Math.max(1, shared);
+
+    // Already on the way to the next corner: keep going, instead of going back to the last one first
+    let moving = shared === steps.length - 1 && same(heading.current ?? undefined, way[shared]);
+    let cornersBack = moving ? 0 : steps.length - shared;
+    const ahead = way.slice(shared);
+    if (cornersBack === 0 && ahead.length === 0) return;
 
     let frame = 0;
     let before = performance.now();
+    let wait = steps.length === 1 ? DOORS_OPEN_MS : 0;
 
     function walk(now: number) {
-      if (!element) return;
-      let left = (Math.min(now - before, 50) / 1000) * PIXELS_PER_SECOND;
+      if (!element || !cover) return;
+      const time = Math.min(now - before, 50);
       before = now;
 
+      const here = steps[steps.length - 1];
+      const atADoor = openDoors(here);
+      if (wait > 0) {
+        wait -= time;
+        frame = requestAnimationFrame(walk);
+        return;
+      }
+      element.dataset.home = "false";
+
+      let left = (time / 1000) * (atADoor ? THROUGH_A_DOOR : here.inside ? GOING_UP : PIXELS_PER_SECOND);
       while (left > 0) {
         const goingBack = cornersBack > 0;
         // A corner ahead: leave the last one behind in the trail and move a copy of it
@@ -58,17 +104,20 @@ export function Walker({ path }: { path: Step[] }) {
           moving = true;
         }
         const goal = goingBack ? steps[steps.length - 2] : ahead[0];
+        heading.current = goingBack ? null : (goal ?? null);
         if (!goal) {
           stand(steps[steps.length - 1]);
+          if (steps.length === 1) entrances.current[0]?.setAttribute("data-open", "false"); // home: close our doors
+          element.dataset.home = String(steps.length === 1);
           element.dataset.walking = "false";
-          element.dataset.inside = "false";
+          cover.dataset.shown = "false";
           element.style.setProperty("--side", String(side.front));
           return;
         }
 
         const me = steps[steps.length - 1];
         const distance = Math.hypot(goal.x - me.x, goal.y - me.y);
-        element.dataset.inside = String(me.inside === true);
+        cover.dataset.shown = String(me.inside === true);
         if (distance > 0) element.style.setProperty("--side", String(sideFacing(me, goal)));
 
         if (distance > left) {
@@ -93,11 +142,26 @@ export function Walker({ path }: { path: Step[] }) {
       frame = requestAnimationFrame(walk);
     }
 
-    let moving = false;
     element.dataset.walking = "true";
     frame = requestAnimationFrame(walk);
     return () => cancelAnimationFrame(frame);
   }, [path]);
 
-  return <span ref={person} className={styles.walker} style={place(shopDoor)} aria-hidden="true" />;
+  return (
+    <>
+      {doors.map((door, i) => (
+        <span
+          key={door.picture}
+          ref={(element) => {
+            entrances.current[i] = element;
+          }}
+          className={styles.doors}
+          style={{ ...fit(door.box), backgroundImage: `url("${door.picture}")` }}
+          aria-hidden="true"
+        />
+      ))}
+      <span ref={person} className={styles.walker} style={place(shopDoor)} data-home="true" aria-hidden="true" />
+      <span ref={hallFront} className={styles.hallFront} style={fit(hall)} aria-hidden="true" />
+    </>
+  );
 }
