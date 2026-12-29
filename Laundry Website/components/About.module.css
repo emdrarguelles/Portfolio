@@ -144,7 +144,32 @@
   object-fit: contain;
 }
 
-/* Behind the same glass: the butler when the washer is off, the wash when it is on */
+/* The other logo waits, and trades places with the butler each time the washer stops (SpinSwitch.tsx). It is already
+   there, unseen, during a spin, so that it has loaded by the time the water clears. */
+.door .round {
+  position: absolute;
+  inset: var(--ring);
+  display: none;
+  width: calc(100% - 2 * var(--ring));
+  height: calc(100% - 2 * var(--ring));
+  padding: 3%;
+  visibility: hidden;
+}
+
+.about:has(.power :checked) .round,
+.about:has([data-logo="round"]) .round {
+  display: block;
+}
+
+.about:has([data-logo="round"]) .round {
+  visibility: visible;
+}
+
+.about:has([data-logo="round"]) .door img:not(.round) {
+  visibility: hidden;
+}
+
+/* Behind the same glass: a logo when the washer is off, the wash when it is on */
 .wash {
   position: absolute;
   inset: calc(var(--ring) + 0.45rem);

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SpinSwitch } from "./SpinSwitch";
 import { WashDrum } from "./WashDrum";
 import { business } from "@/lib/business";
 import styles from "./About.module.css";
@@ -10,17 +11,7 @@ export function About() {
     <section id="about" className={styles.about}>
       <div className={styles.controls}>
         <span className={styles.drawer} aria-hidden="true" />
-        {/* A checkbox, so the browser remembers whether it is on and no script is needed. The styles do the rest. */}
-        <label className={styles.power}>
-          <input type="checkbox" role="switch" className="screenReaderOnly" aria-label="Spin the washing machine" />
-          <span className={styles.dial} aria-hidden="true" />
-          <span className={styles.spin} aria-hidden="true">
-            Spin
-          </span>
-          <span className={styles.stop} aria-hidden="true">
-            Stop
-          </span>
-        </label>
+        <SpinSwitch />
         <div className={styles.display}>
           <h2>Operating hours</h2>
           <p>
@@ -36,6 +27,15 @@ export function About() {
             width={658}
             height={720}
             sizes="(min-width: 48rem) 28rem, min(80vw, 38vh)"
+          />
+          {/* The other logo, there after every second spin. Not downloaded until the first spin starts. */}
+          <Image
+            src="/logo-round.webp"
+            alt="The Laundry Butler round logo: the name in white inside a dark bubble"
+            width={1080}
+            height={1080}
+            sizes="(min-width: 48rem) 28rem, min(80vw, 38vh)"
+            className={styles.round}
           />
           <WashDrum className={styles.wash} />
         </div>
