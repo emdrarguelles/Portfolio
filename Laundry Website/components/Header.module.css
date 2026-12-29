@@ -61,3 +61,11 @@
 .skip:focus {
   top: 0.5rem;
 }
+
+/* Laptops and monitors: the logo stands above the words of the first section */
+@media (min-width: 62rem) {
+  .header {
+    --width: 100vw;
+    --gutter: var(--edge);
+  }
+}
