@@ -21,6 +21,18 @@
   --curve-down: ellipse(71% 345% at 50% -245%);
 }
 
+/* The first section on laptops and monitors: a blue side with the words in its middle, and the photo on the rest.
+   --edge is the blue left of the words, about the same as right of them. The header uses it too. */
+@media (min-width: 62rem) {
+  :root {
+    --words: 29rem;
+    --blue-side: max(42vw, var(--words) + 2 * var(--gutter));
+    --edge: calc(
+      (var(--blue-side) - var(--words)) / 2 + 0.8rem
+    ); /* 0.8rem: the photo's curve leaves more blue above and below its middle */
+  }
+}
+
 *,
 *::before,
 *::after {
