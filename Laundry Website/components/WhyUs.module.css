@@ -342,6 +342,7 @@ li:nth-child(3) .beside span:last-child {
   }
 
   .reasons li {
+    container-type: inline-size;
     position: relative;
   }
 
@@ -420,8 +421,9 @@ li:nth-child(3) .beside span:last-child {
     height: 100%;
     padding: 0.8rem 1.1rem 0.8rem 1rem;
     background: linear-gradient(90deg, rgb(17 36 72 / 14%), transparent 0.7rem), var(--cloth);
-    font-size: min(1.4vw, var(--reading) * 0.9);
-    line-height: 1.4;
+    font-size: min(4.6cqi, var(--reading) * 0.9); /* a share of the column's width, so the words stay on the sheet */
+    line-height: 1.35;
+    text-wrap: wrap; /* not pretty: Safari then breaks the lines early, and they run off the sheet */
   }
 
   .napkin p::before {

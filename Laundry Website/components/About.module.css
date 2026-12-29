@@ -120,8 +120,8 @@
 }
 
 .door {
-  --ring: 4.5%;
   --size: min(100cqw - 2.5rem, 100cqh - 1.3rem);
+  --ring: calc(var(--size) * 0.053); /* not a %: padding would take it from the wider box around the door */
 
   position: relative;
   width: var(--size);
@@ -171,10 +171,12 @@
 
 /* Behind the same glass: a logo when the washer is off, the wash when it is on */
 .wash {
+  --in: calc(var(--ring) + 0.45rem);
+
   position: absolute;
-  inset: calc(var(--ring) + 0.45rem);
-  width: auto;
-  height: auto;
+  inset: var(--in);
+  width: calc(100% - 2 * var(--in)); /* not auto: Safari then draws it as large as the whole door */
+  height: calc(100% - 2 * var(--in));
   border-radius: 50%;
   opacity: 0;
   visibility: hidden;
@@ -263,7 +265,7 @@
   }
 
   .door {
-    --ring: 3.5%;
+    --ring: calc(var(--size) * 0.043);
   }
 
   .extra {
