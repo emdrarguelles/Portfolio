@@ -22,7 +22,7 @@ export function About() {
           </span>
         </label>
         <div className={styles.display}>
-          <h3>Operating hours</h3>
+          <h2>Operating hours</h2>
           <p>
             {business.hours.days} <strong>{business.hours.shown}</strong>
           </p>
@@ -35,7 +35,7 @@ export function About() {
             alt="Inside The Laundry Butler: stacked washers and dryers along one wall, folding tables and white chairs along the other"
             width={1920}
             height={1081}
-            sizes="(min-width: 48rem) 80vw, 160vw" // wider than its box: the door crops a wide photo to a circle
+            sizes="(min-width: 48rem) 80vw, min(150vw, 73vh)" // wider than its box: the door crops a wide photo to a circle
           />
           <WashDrum className={styles.wash} />
         </div>
