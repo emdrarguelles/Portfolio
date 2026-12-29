@@ -3,7 +3,7 @@ import { WashDrum } from "./WashDrum";
 import { business } from "@/lib/business";
 import styles from "./About.module.css";
 
-// The brochure's About Us panel as the front of a washing machine: the hours on its display, the shop behind its round
+// The brochure's About Us panel as the front of a washing machine: the hours on its display, the butler behind its round
 // door, and the story on its grey side, with the brochure's curve along the foot. The words are Ed's.
 export function About() {
   return (
@@ -31,11 +31,11 @@ export function About() {
       <div className={styles.front}>
         <div className={styles.door}>
           <Image
-            src="/shop-inside.jpg"
-            alt="Inside The Laundry Butler: stacked washers and dryers along one wall, folding tables and white chairs along the other"
-            width={1920}
-            height={1081}
-            sizes="(min-width: 48rem) 80vw, min(150vw, 73vh)" // wider than its box: the door crops a wide photo to a circle
+            src="/logo.webp"
+            alt="The Laundry Butler logo: a butler in a bow tie carrying a tray of folded laundry"
+            width={658}
+            height={720}
+            sizes="(min-width: 48rem) 28rem, min(80vw, 38vh)"
           />
           <WashDrum className={styles.wash} />
         </div>

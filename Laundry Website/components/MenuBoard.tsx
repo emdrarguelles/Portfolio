@@ -90,7 +90,7 @@ export function MenuBoard({ catalog }: { catalog: Catalog }) {
           alt=""
           width={658}
           height={720}
-          sizes="(min-width: 48rem) 14rem, min(45.5vw, 14rem)" // on phones the same as at the top, so nothing more loads
+          sizes="(min-width: 48rem) 14rem, 5rem"
           className={styles.logo}
         />
         <ul>

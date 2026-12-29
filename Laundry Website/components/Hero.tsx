@@ -7,7 +7,7 @@ import { business, callLink } from "@/lib/business";
 import type { Catalog } from "@/lib/catalog";
 import styles from "./Hero.module.css";
 
-// The brochure's cover: the logo on the sky-to-blue fade, with both services and their times along its foot.
+// The brochure's cover: the shop itself on the sky-to-blue fade, with both services and their times along its foot.
 export function Hero({ catalog }: { catalog: Catalog }) {
   const { hours, links } = business;
 
@@ -18,16 +18,18 @@ export function Hero({ catalog }: { catalog: Catalog }) {
         <path d="M0 0h520C400 150 220 130 0 290Z" />
       </svg>
       <div className={`container ${styles.layout}`}>
-        <Image
-          className={styles.logo}
-          src="/logo.webp"
-          alt="The Laundry Butler logo: a butler in a bow tie carrying a tray of folded laundry"
-          width={658}
-          height={720}
-          sizes="(min-width: 48rem) 26rem, min(45.5vw, 14rem)"
-          preload
-          decoding="sync" // drawn together with the words; without it the logo sometimes appeared late
-        />
+        <div className={styles.photo}>
+          <Image
+            src="/shop-inside.jpg"
+            alt="Inside The Laundry Butler: stacked washers and dryers along one wall, folding tables and white chairs along the other"
+            width={1920}
+            height={1081}
+            sizes="(min-width: 75rem) 68vw, 100vw" // wider than its box, which crops the photo
+            preload
+            fetchPriority="high"
+            decoding="sync" // drawn together with the words
+          />
+        </div>
         <div className={styles.words}>
           <h1>Leave the laundry to&nbsp;us, Cebu City</h1>
           <p className={styles.lead}>
