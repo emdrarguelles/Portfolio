@@ -26,6 +26,9 @@ export const shop = { x: 433, y: 298, width: 143, height: 70 };
 /** Where the customer starts: just inside our doors, out of sight */
 export const shopDoor: Point = { x: 505, y: 365 };
 
+/** Over the head of the owner, who stands beside our doors: where "Welcome back!" comes from */
+export const greeting: Point = { x: 475, y: 349 };
+
 /** The first step outside */
 export const doorstep: Point = { x: 505, y: pavement };
 
@@ -100,7 +103,7 @@ export const signs = [
 ];
 
 export const streets = [
-  { text: "Osmeña Blvd", x: 632, y: 424 },
+  { text: "Osmeña Blvd", x: 658, y: 424 },
   { text: "Benedicto Ave", x: 564, y: 24 },
   { text: "Industry St", x: 248, y: 256, upright: true },
   { text: "Gen. Maxilom Ave", x: 888, y: 160, upright: true },

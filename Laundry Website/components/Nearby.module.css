@@ -60,21 +60,15 @@
   background: url("/map/block.webp") 0 0 / 100% 100%;
 }
 
-.times {
+.surprise {
   grid-area: 3 / 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.times button {
+  justify-self: start;
   min-height: 44px;
   padding: 0.4rem 0.9rem;
   border: 2px solid var(--navy);
   border-radius: 999px;
   color: var(--navy);
-  background: var(--white);
+  background: var(--sky);
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -82,20 +76,7 @@
   cursor: pointer;
 }
 
-.times button:hover {
-  background: var(--mist);
-}
-
-.times button[aria-pressed="true"] {
-  color: var(--white);
-  background: var(--navy);
-}
-
-.times .surprise {
-  background: var(--sky);
-}
-
-.times .surprise:hover {
+.surprise:hover {
   background: #9adaf5;
 }
 
@@ -178,15 +159,6 @@
 }
 
 /* No time for this one */
-.spot:disabled {
-  background: rgb(93 98 119 / 45%);
-  cursor: default;
-}
-
-.spot:disabled span {
-  color: #c3c1d3;
-}
-
 /* People and things that stand in front of the buildings. Over the places, so the yellow outline goes behind them. */
 .front {
   position: absolute;
@@ -251,6 +223,59 @@
   }
 }
 
+/* The owner greets a customer who comes back in */
+.welcome {
+  position: absolute;
+  z-index: 3;
+  padding: 0.2em 0.55em 0.25em;
+  border: 2px solid var(--navy);
+  border-radius: 0.4em;
+  color: var(--navy);
+  background: var(--white);
+  font-size: clamp(0.6875rem, 1.1cqw, 0.9375rem);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 0.5em));
+  pointer-events: none;
+}
+
+.welcome::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 0.3em);
+  left: 50%;
+  width: 0.55em;
+  height: 0.55em;
+  border: solid var(--navy);
+  border-width: 0 2px 2px 0;
+  background: var(--white);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.welcome[data-shown="true"] {
+  animation: hello 3.5s;
+}
+
+@keyframes hello {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.6);
+  }
+
+  7%,
+  90% {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 0.5em)) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 0.5em)) scale(1);
+  }
+}
+
 /* What the picked place offers. The height stays put, so nothing jumps between places. */
 .bubble {
   grid-area: 4 / 2;
@@ -295,6 +320,13 @@
   font-weight: 600;
 }
 
+/* The padding makes the link easy to tap without moving the line */
+.reminder a {
+  padding-block: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .note {
   grid-area: 6 / 1;
   font-size: 0.8125rem;
@@ -323,7 +355,7 @@
   }
 
   .words,
-  .times,
+  .surprise,
   .view,
   .bubble,
   .note {
@@ -352,29 +384,45 @@
   }
 
   .map {
-    width: max(100%, 40rem, 36svh * 944 / 480);
-  }
-
-  .times {
-    gap: 0.35rem;
-  }
-
-  .times > span {
-    display: none;
-  }
-
-  .times button {
-    padding-inline: 0.6rem;
-    font-size: 0.875rem;
+    width: max(100%, 37.5rem, 36svh * 944 / 480);
   }
 
   .bubble {
-    min-height: 13rem;
+    min-height: 14.3rem;
     padding: 0.7rem 0.9rem;
     gap: 0.25rem;
   }
 
+  /* The place and how to find it share a line when they fit */
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
+  }
+
   .note {
     padding-right: 3.5rem; /* the back-to-top arrow */
+  }
+}
+
+/* Short phones, or the browser's bars showing: a smaller map and less space around things, so it still fits one
+   screen. Any smaller, and the names on the map would touch. */
+@media (max-width: 47.99rem) and (max-height: 47rem) {
+  .nearby {
+    padding-block: 0.3rem;
+  }
+
+  .layout {
+    gap: 0.35rem;
+  }
+
+  .map {
+    width: max(100%, 33.5rem);
+  }
+
+  .bubble {
+    min-height: 14rem;
+    padding-block: 0.45rem;
   }
 }

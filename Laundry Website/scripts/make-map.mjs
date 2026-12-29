@@ -73,8 +73,8 @@ async function save(picture, name, details = [], words = null) {
   console.log(name, `${Math.round(size / 1024)} KB`);
 }
 
-const [tiles, street, basket, customers, owner] = await Promise.all(
-  ["city-tiles", "street", "basket", "customers", "shop-owner"].map((name) => load(`${name}.png`)),
+const [tiles, street, customers, owner] = await Promise.all(
+  ["city-tiles", "street", "customers", "shop-owner"].map((name) => load(`${name}.png`)),
 );
 const map = blank(COLUMNS * TILE, ROWS * TILE);
 /** What stands in front of the buildings: a picture of its own, so the outline of a picked place goes behind it */
@@ -280,7 +280,6 @@ for (const [x, y, width] of [
 ]) {
   fill(shop.x + x, shop.y + y, width, 2, "2b3a63");
 }
-draw(front, basket, shop.x + 118, shop.y + 59);
 
 // Right half, at the back: Summit Galleria, on the mall's roof garden
 box(432, 150, 280, 42, "d8cdb8");
@@ -398,12 +397,6 @@ fill(571, 298, 2, 70, INK);
 fill(566, 330, 2, 14, "f0e4cf");
 fill(576, 330, 2, 14, "f0e4cf");
 fill(550, 366, 44, 3, "7a5bb5"); // the doormat
-
-// The glass bridge between the condo and the mall
-drawOn(front);
-box(418, 222, 28, 24, "c9b594");
-glass(418, 225, 28, 16, 3);
-drawOn(map);
 
 // Across Gen. Maxilom Avenue
 block(772, 80, 68, 90, 12);
@@ -548,7 +541,7 @@ const car = (column, row, x, y, width, height = 2) => {
   for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) tile(column + i, row + j, x + i, y + j);
 };
 car(15, 14, 8.6, 25.4, 2);
-car(15, 16, 34, 24.9, 2);
+car(15, 16, 37.5, 24.9, 2);
 car(21, 17, 45.6, 26.6, 2, 1);
 car(21, 17, -7, 26.6, 2, 1);
 car(21, 17, 16, 0.4, 2, 1);

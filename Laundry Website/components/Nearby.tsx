@@ -8,12 +8,6 @@ import type { Suggestion } from "@/lib/nearby";
 import { todayInCebu } from "@/lib/today";
 import styles from "./Nearby.module.css";
 
-const times = [
-  { label: "30 minutes", minutes: 30 },
-  { label: "1 hour", minutes: 60 },
-  { label: "All afternoon", minutes: Infinity },
-];
-
 /** No corners to pass: just outside our doors */
 const outsideTheShop: Step[] = [];
 const neverChanges = () => () => {};
@@ -30,12 +24,10 @@ const down = (pixels: number) => `${(pixels / mapSize.height) * 100}%`;
 export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; builtOn: string }) {
   const [picked, setPicked] = useState<Suggestion | null>(null);
   const [outside, setOutside] = useState(false);
-  const [minutes, setMinutes] = useState(Infinity);
   const view = useRef<HTMLDivElement>(null);
   const today = useSyncExternalStore(neverChanges, todayInCebu, () => builtOn);
 
   const current = suggestions.filter((item) => !item.ends || item.ends >= today);
-  const inTime = current.filter((item) => item.minutes <= minutes);
 
   /** On phones the map is wider than the screen: this brings a part of it to the middle */
   function lookAt(x: number, behavior: ScrollBehavior) {
@@ -61,13 +53,8 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
     setOutside(!outside);
   }
 
-  function haveTime(most: number) {
-    setMinutes(most);
-    if (picked && picked.minutes > most) setPicked(null);
-  }
-
   function surprise() {
-    const other = anyOf(inTime.filter((item) => item !== picked));
+    const other = anyOf(current.filter((item) => item !== picked));
     if (other) pick(other);
   }
 
@@ -79,22 +66,9 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
           <p>Here are some things to do while you wait. Pick a place on the map, and let’s take a walk.</p>
         </div>
 
-        <div className={styles.times} role="group" aria-label="How much time do you have?">
-          <span aria-hidden="true">I have</span>
-          {times.map((time) => (
-            <button
-              key={time.label}
-              type="button"
-              aria-pressed={minutes === time.minutes}
-              onClick={() => haveTime(time.minutes)}
-            >
-              {time.label}
-            </button>
-          ))}
-          <button type="button" className={styles.surprise} onClick={surprise}>
-            Surprise me
-          </button>
-        </div>
+        <button type="button" className={styles.surprise} onClick={surprise}>
+          Surprise me
+        </button>
 
         <div ref={view} className={styles.view}>
           <div className={styles.map} role="group" aria-label="Map of our block" onClick={() => setOutside(true)}>
@@ -140,7 +114,6 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
                   className={styles.spot}
                   style={{ left: across(box.x), top: down(box.y), width: across(box.width), height: down(box.height) }}
                   aria-pressed={item === picked}
-                  disabled={item.minutes > minutes}
                   onClick={() => pick(item)}
                 >
                   <span
@@ -181,7 +154,10 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
           ) : (
             <>
               <h3>Where to?</h3>
-              <p>Tell us how much time you have, or tap “Surprise me” and we’ll choose for you.</p>
+              <p>Tap any place on the map, or tap “Surprise me” and we’ll choose for you.</p>
+              <p className={styles.reminder}>
+                Need a reminder of what we offer? <a href="#prices">See our menu</a>
+              </p>
             </>
           )}
         </div>

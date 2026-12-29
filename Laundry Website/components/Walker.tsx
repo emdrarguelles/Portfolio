@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { doors, doorstep, hall, mapSize, shopDoor, type Point, type Step } from "@/lib/block-map";
+import { doors, doorstep, greeting, hall, mapSize, shopDoor, type Point, type Step } from "@/lib/block-map";
 import styles from "./Nearby.module.css";
 
 const PIXELS_PER_SECOND = 130;
@@ -36,6 +36,7 @@ export function Walker({ path }: { path: Step[] | null }) {
   const person = useRef<HTMLSpanElement>(null);
   const entrances = useRef<(HTMLSpanElement | null)[]>([]);
   const hallFront = useRef<HTMLSpanElement>(null);
+  const welcome = useRef<HTMLSpanElement>(null);
   /** The corners passed since the shop. The last point is the customer, and moves with them. */
   const trail = useRef<Step[]>([{ ...shopDoor }]);
   /** The corner they are on their way to, or null when they stand still or walk back */
@@ -44,7 +45,8 @@ export function Walker({ path }: { path: Step[] | null }) {
   useEffect(() => {
     const element = person.current;
     const cover = hallFront.current;
-    if (!element || !cover) return;
+    const hello = welcome.current;
+    if (!element || !cover || !hello) return;
 
     const way: Step[] = path ? [shopDoor, doorstep, ...path] : [shopDoor];
     const stand = (point: Point) => Object.assign(element.style, place(point));
@@ -75,6 +77,14 @@ export function Walker({ path }: { path: Step[] | null }) {
     let moving = shared === steps.length - 1 && same(heading.current ?? undefined, way[shared]);
     let cornersBack = moving ? 0 : steps.length - shared;
     const ahead = way.slice(shared);
+
+    // From one place to another: every path turns off the same pavement, so go back only as far as the pavement, then
+    // straight along it, and not to our door first. The third point of the trail is where they are on the pavement.
+    const alongThePavement = shared === 2 && steps.length > 2 && way.length > 2;
+    if (alongThePavement) {
+      cornersBack = steps.length - 3;
+      moving = cornersBack === 0;
+    }
     if (cornersBack === 0 && ahead.length === 0) return;
 
     let frame = 0;
@@ -82,12 +92,13 @@ export function Walker({ path }: { path: Step[] | null }) {
     let wait = steps.length === 1 ? DOORS_OPEN_MS : 0;
 
     function walk(now: number) {
-      if (!element || !cover) return;
+      if (!element || !cover || !hello) return;
       const time = Math.min(now - before, 50);
       before = now;
 
       const here = steps[steps.length - 1];
       const atADoor = openDoors(here);
+      hello.dataset.shown = String(path === null && steps.length <= 2 && atADoor);
       if (wait > 0) {
         wait -= time;
         frame = requestAnimationFrame(walk);
@@ -100,7 +111,10 @@ export function Walker({ path }: { path: Step[] | null }) {
         const goingBack = cornersBack > 0;
         // A corner ahead: leave the last one behind in the trail and move a copy of it
         if (!goingBack && ahead.length > 0 && !moving) {
-          steps.push({ ...steps[steps.length - 1], inside: ahead[0].inside });
+          // Along the pavement there is no corner to leave behind: only the point itself moves
+          if (!alongThePavement || ahead.length < way.length - 2) {
+            steps.push({ ...steps[steps.length - 1], inside: ahead[0].inside });
+          }
           moving = true;
         }
         const goal = goingBack ? steps[steps.length - 2] : ahead[0];
@@ -162,6 +176,9 @@ export function Walker({ path }: { path: Step[] | null }) {
       ))}
       <span ref={person} className={styles.walker} style={place(shopDoor)} data-home="true" aria-hidden="true" />
       <span ref={hallFront} className={styles.hallFront} style={fit(hall)} aria-hidden="true" />
+      <span ref={welcome} className={styles.welcome} style={place(greeting)} aria-hidden="true">
+        Welcome back!
+      </span>
     </>
   );
 }

@@ -15,8 +15,6 @@ export type Suggestion = {
   /** How to find it from the shop */
   where: string;
   text: string;
-  /** Our guess at the time it takes, there and back included, for "I have 30 minutes" */
-  minutes: number;
   /** How to book, call, or get there: https:// or tel: addresses */
   actions?: { label: string; href: string }[];
   /** Only for something that ends, such as a weekend market: the last day it shows, as "2027-01-31" */
@@ -37,8 +35,7 @@ const suggestions: Suggestion[] = [
     title: "Refill your water",
     place: "Water refilling station",
     where: "Right beside us",
-    text: "Bring your empty containers along with your laundry, and take care of both in one trip.",
-    minutes: 15,
+    text: "Bring your empty containers along with your laundry, or ask them about having your water delivered.",
   },
   {
     spot: "store",
@@ -47,7 +44,6 @@ const suggestions: Suggestion[] = [
     place: "Convenience store",
     where: "Past the water station, beside the Tower 1 entrance",
     text: "Pick up something to eat or drink, then come back and watch your laundry spin.",
-    minutes: 15,
   },
   {
     spot: "gas",
@@ -55,18 +51,16 @@ const suggestions: Suggestion[] = [
     title: "Fuel up, or take a break",
     place: "Gas station",
     where: "Across Industry Street",
-    text: "Fill the tank, pick up something from the store, or have a meal at the restaurant upstairs.",
-    minutes: 20,
+    text: "Fill up the tank, pick up something from the store, or check out the meal options upstairs.",
     actions: [directions(10.302622, 123.910954)],
   },
   {
     spot: "mall",
     label: "Department Store",
-    title: "Shop, eat, and run errands",
+    title: "Run errands, have a meal, or watch a movie",
     place: "Department store",
-    where: "Connected to our building",
-    text: "Have a meal, do your groceries, or tick off that errand you have been putting off.",
-    minutes: 60,
+    where: "Next to our building",
+    text: "Government offices, restaurants, and a grocery, all under one roof. Take your time and explore.",
     actions: [directions(10.303108, 123.911772)],
   },
   {
@@ -75,8 +69,7 @@ const suggestions: Suggestion[] = [
     title: "Enjoy a buffet, or book a room",
     place: "Hotel",
     where: "Up through the department store",
-    text: "Take your time over a good meal, or stay the night and wake up to clean clothes.",
-    minutes: 120,
+    text: "Sit down to a good meal, or stay the night and wake up to clean clothes.",
     actions: [directions(10.304888, 123.9105)],
   },
 ];
