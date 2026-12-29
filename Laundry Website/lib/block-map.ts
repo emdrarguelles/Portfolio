@@ -1,7 +1,7 @@
-import narrow from "./phone-map.json";
+import layouts from "./map-layouts.json";
 
-// Where things are on public/map/block.webp, in the picture's own pixels (one tile is 16). scripts/make-map.mjs draws
-// it, so a building that moves there must move here too.
+// Where things are on the block, in pixels (one tile is 16), as scripts/make-map.mjs first draws it. A building that
+// moves there must move here too. The two maps at the end are made from these numbers.
 
 const mapSize = { width: 944, height: 480 };
 
@@ -81,6 +81,7 @@ const spots: Record<"water" | "store" | "mall" | "hotel" | "gas", Spot> = {
   mall: { box: { x: 576, y: 190, width: 280, height: 178 }, path: storeDoors },
   hotel: {
     box: { x: 622, y: 40, width: 188, height: 142 },
+    label: { x: 716, y: 111 },
     path: [...storeDoors, { x: 716, y: 364 }, { x: 716, y: 186, inside: true }],
   },
   gas: {
@@ -129,65 +130,74 @@ export type BlockMap = {
   streets: (Point & { text: string; upright?: boolean })[];
 };
 
+// lib/map-layouts.json says how much taller the buildings are on each map, and which strips are left out.
+// scripts/make-map.mjs draws the pictures from the same file.
+type Layout = { width: number; cuts: number[][]; taller: number; below?: number };
+
+function layOut({ width, cuts, taller, below = 0 }: Layout): Omit<BlockMap, "picture" | "front"> {
+  const cutBefore = (x: number) =>
+    cuts.reduce((total, [from, to]) => total + Math.min(Math.max(x - from, 0), to - from), 0);
+  const movePoint = <T extends Point>(point: T): T => ({
+    ...point,
+    x: point.x - cutBefore(point.x),
+    y: point.y < layouts.tallerBelow ? point.y : point.y + taller,
+  });
+  const moveBox = (box: Box): Box => {
+    const from = movePoint(box);
+    const to = movePoint({ x: box.x + box.width, y: box.y + box.height });
+    return { ...from, width: to.x - from.x, height: to.y - from.y };
+  };
+  const moveSpot = ({ box, label, path }: Spot): Spot => ({
+    box: moveBox(box),
+    label: label && movePoint(label),
+    path: path.map(movePoint),
+  });
+
+  return {
+    size: { width: width - cutBefore(width), height: mapSize.height + taller + below },
+    shop: moveBox(shop),
+    shopDoor: movePoint(shopDoor),
+    greeting: movePoint(greeting),
+    doorstep: movePoint(doorstep),
+    doors: doors.map((door) => ({ ...door, box: moveBox(door.box), threshold: movePoint(door.threshold) })),
+    hall: moveBox(hall),
+    spots: {
+      water: moveSpot(spots.water),
+      store: moveSpot(spots.store),
+      mall: moveSpot(spots.mall),
+      hotel: moveSpot(spots.hotel),
+      gas: moveSpot(spots.gas),
+    },
+    youAreHere: movePoint(youAreHere),
+    signs: signs.map((sign) => ({ ...sign, x: sign.x - cutBefore(sign.x) })), // the tops of the towers stay put
+    streets: streets.map(movePoint),
+  };
+}
+
 /** Laptops and tablets */
 export const wideMap: BlockMap = {
-  size: mapSize,
+  ...layOut(layouts.wide),
   picture: "/map/block.webp",
   front: "/map/front.webp",
-  shop,
-  shopDoor,
-  greeting,
-  doorstep,
-  doors,
-  hall,
-  spots,
-  youAreHere,
-  signs,
-  streets,
 };
 
-// Phones: the same block with its buildings moved together, so all of it shows at once. lib/phone-map.json says which
-// strips are left out and how much taller the buildings are. scripts/make-map.mjs draws the picture from the same file.
-const cutBefore = (x: number) =>
-  narrow.cuts.reduce((total, [from, to]) => total + Math.min(Math.max(x - from, 0), to - from), 0);
-const movePoint = <T extends Point>(point: T): T => ({
-  ...point,
-  x: point.x - cutBefore(point.x),
-  y: point.y < narrow.tallerBelow ? point.y : point.y + narrow.taller,
+/** Phones: zoomed in on the shops, with the buildings closer together, so the whole block still shows at once. From the shortest map to the tallest. */
+export const phoneMaps: BlockMap[] = layouts.phone.heights.map((height, i) => {
+  const phone = layOut({ ...layouts.phone, ...height });
+  return {
+    ...phone,
+    picture: `/map/block-phone-${i}.webp`,
+    front: `/map/front-phone-${i}.webp`,
+    spots: {
+      ...phone.spots,
+      store: { ...phone.spots.store, label: { x: 171, y: 312 + height.taller } },
+      gas: { ...phone.spots.gas, label: { x: 59, y: 305 + height.taller } },
+    },
+    signs: phone.signs.map((sign) => (sign.text === "Tower 1" ? { ...sign, x: 192 } : sign)),
+    streets: [
+      { text: "Osmeña Blvd", x: 468, y: 424 + height.taller },
+      { text: "Benedicto Ave", x: 340, y: 24 },
+      { text: "Industry St", x: 121, y: 142 + height.taller, upright: true },
+    ],
+  };
 });
-const moveBox = (box: Box): Box => {
-  const from = movePoint(box);
-  const to = movePoint({ x: box.x + box.width, y: box.y + box.height });
-  return { ...from, width: to.x - from.x, height: to.y - from.y };
-};
-const moveSpot = ({ box, label, path }: Spot): Spot => ({
-  box: moveBox(box),
-  label: label && movePoint(label),
-  path: path.map(movePoint),
-});
-
-export const phoneMap: BlockMap = {
-  size: { width: narrow.width - cutBefore(narrow.width), height: mapSize.height + narrow.taller },
-  picture: "/map/block-phone.webp",
-  front: "/map/front-phone.webp",
-  shop: moveBox(shop),
-  shopDoor: movePoint(shopDoor),
-  greeting: movePoint(greeting),
-  doorstep: movePoint(doorstep),
-  doors: doors.map((door) => ({ ...door, box: moveBox(door.box), threshold: movePoint(door.threshold) })),
-  hall: moveBox(hall),
-  spots: {
-    water: moveSpot(spots.water),
-    store: moveSpot(spots.store),
-    mall: { ...moveSpot(spots.mall), label: { x: 616, y: 397 } },
-    hotel: { ...moveSpot(spots.hotel), label: { x: 616, y: 231 } },
-    gas: { ...moveSpot(spots.gas), label: { x: 56, y: 425 } },
-  },
-  youAreHere: movePoint(youAreHere),
-  signs: signs.map((sign) => ({ ...sign, x: sign.x - cutBefore(sign.x) })),
-  streets: [
-    { text: "Osmeña Blvd", x: 590, y: 544 },
-    { text: "Benedicto Ave", x: 470, y: 24 },
-    { text: "Industry St", x: 196, y: 260, upright: true },
-  ],
-};

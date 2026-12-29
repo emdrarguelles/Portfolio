@@ -21,7 +21,7 @@
   --tallest: calc(var(--room) - 5rem); /* without the padding and the line under the map */
 
   display: grid;
-  grid-template-columns: minmax(0, calc(var(--tallest) * 944 / 480)) var(--side);
+  grid-template-columns: minmax(0, calc(var(--tallest) * 864 / 540)) var(--side);
   grid-template-rows: 1fr repeat(3, auto) 1fr auto;
   align-content: center;
   justify-content: center;
@@ -276,8 +276,8 @@
 /* What the picked place offers. The height stays put, so nothing jumps between places. */
 .bubble {
   grid-area: 4 / 2;
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 0.4rem;
   min-height: 14rem;
   padding: 1rem 1.2rem;
@@ -289,7 +289,7 @@
 }
 
 .bubble h3 {
-  font-size: 1.25rem;
+  font-size: 1.125rem; /* every title fits on one line */
 }
 
 .place {
@@ -304,10 +304,13 @@
   color: var(--navy);
 }
 
+/* In the lower right corner */
 .actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0 1.2rem;
+  margin-top: auto;
 }
 
 .actions a {
@@ -315,13 +318,6 @@
   align-items: center;
   min-height: 44px;
   font-weight: 600;
-}
-
-/* The padding makes the link easy to tap without moving the line */
-.reminder a {
-  padding-block: 0.7rem;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .note {
@@ -373,7 +369,34 @@
   .layout {
     align-content: space-evenly;
     gap: 0.5rem;
+    grid-template-columns: 1fr auto;
+    align-items: center;
     min-height: calc(var(--fill) - 1rem - 2px);
+  }
+
+  /* The button sits beside the heading, and the words go under both */
+  .words {
+    display: contents;
+  }
+
+  .words h2 {
+    grid-area: 1 / 1;
+    font-size: min(1.3rem, 4.6vw);
+  }
+
+  .surprise {
+    grid-area: 1 / 2;
+  }
+
+  .words p,
+  .view,
+  .bubble,
+  .note {
+    grid-column: 1 / -1;
+  }
+
+  .words p {
+    margin-top: 0;
   }
 
   .view {
@@ -384,7 +407,7 @@
 
   /* The names grow with the map, with a thinner outline than on a laptop, so they stay apart */
   .map[data-phone="true"] :is(.sign, .street, .here, .spot span) {
-    font-size: 2.5cqw;
+    font-size: 2.8cqw;
   }
 
   .map[data-phone="true"] :is(.sign, .here, .spot span) {
@@ -399,29 +422,37 @@
       1px 1px var(--navy);
   }
 
+  .map[data-phone="true"] .spot span {
+    min-width: 21.2cqw; /* so "Gas Station" stays on one line, and "Department Store" takes two */
+    pointer-events: none; /* wider than the shop, so a tap goes to the building under it */
+  }
+
   .map[data-phone="true"] .street {
     padding-inline: 0.25rem;
   }
 
   .bubble {
-    display: block;
-    min-height: 6.9rem; /* the longest text, so nothing moves when another place is picked */
-    padding: 0.4rem 0.8rem;
-    font-size: 0.9375rem;
+    display: flow-root;
+    min-height: 0;
+    padding: 0.35rem 0.8rem 0.4rem;
+    font-size: min(0.9375rem, 3.5vw); /* a title and two lines for every place, so nothing moves between them */
     line-height: 1.35;
+    text-wrap: wrap;
   }
 
+  /* Sized to the screen, so the longest title stays on one line */
   .bubble h3 {
-    font-size: 1.0625rem;
+    font-size: min(1.0625rem, 3.9vw);
   }
 
-  /* The text and its link run on as one, to leave the room to the map */
   .bubble p {
     display: inline;
   }
 
-  .bubble p + p::before {
-    content: " ";
+  /* At the end of the last line, on the right. The padding makes the link easy to tap without moving the line. */
+  .bubble .actions {
+    display: block;
+    float: right;
   }
 
   .actions a {
@@ -430,7 +461,8 @@
   }
 
   /* The map already shows the place and where it is */
-  .bubble .place {
+  .bubble .place,
+  .bubble .more {
     display: none;
   }
 
@@ -440,35 +472,16 @@
   }
 }
 
-/* Tall phones have larger letters, so the longest text needs one more line */
-@media (max-width: 47.99rem) and (min-height: 44rem) {
-  .bubble {
-    min-height: 7.5rem;
-  }
-}
-
-/* Short phones: the heading and the button share a line, so the map keeps its size. The wider the screen, the taller
-   the map, so a wider phone counts as short sooner. */
-@media (max-width: 47.99rem) and (orientation: portrait) and (max-height: 40rem),
-  (min-width: 23rem) and (max-width: 47.99rem) and (orientation: portrait) and (max-height: 41.5rem),
-  (min-width: 24rem) and (max-width: 47.99rem) and (orientation: portrait) and (max-height: 43.5rem) {
+/* Short phones: the map keeps its size, and the words make way. The wider the screen, the taller the map, so a wider
+   phone counts as short sooner. */
+@media (max-width: 47.99rem) and (orientation: portrait) and (max-height: 37rem),
+  (min-width: 23rem) and (max-width: 47.99rem) and (orientation: portrait) and (max-height: 38rem),
+  (min-width: 24rem) and (max-width: 47.99rem) and (orientation: portrait) and (max-height: 40.5rem) {
   .layout {
-    grid-template-columns: 1fr auto;
     row-gap: 0.25rem;
-    align-items: center;
-  }
-
-  .words h2 {
-    font-size: 1.3rem;
   }
 
   .words p {
     display: none;
-  }
-
-  .view,
-  .bubble,
-  .note {
-    grid-column: 1 / -1;
   }
 }

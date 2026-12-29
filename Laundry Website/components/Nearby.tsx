@@ -3,7 +3,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { OutsideLink } from "./OutsideLink";
 import { placing, Walker } from "./Walker";
-import { phoneMap, wideMap, type SpotId, type Step } from "@/lib/block-map";
+import { phoneMaps, wideMap, type SpotId, type Step } from "@/lib/block-map";
 import type { Suggestion } from "@/lib/nearby";
 import { todayInCebu } from "@/lib/today";
 import styles from "./Nearby.module.css";
@@ -16,11 +16,19 @@ const neverChanges = () => () => {};
 const tour: (SpotId | "home")[] = ["water", "store", "gas", "mall", "hotel", "home"];
 
 const PHONE = "(max-width: 47.99rem) and (orientation: portrait)";
-const onPhone = () => matchMedia(PHONE).matches;
-const whenPhoneChanges = (tell: () => void) => {
-  const screen = matchMedia(PHONE);
-  screen.addEventListener("change", tell);
-  return () => screen.removeEventListener("change", tell);
+/** What a phone shows besides the map, in rem: the header, the words, the box, and the note */
+const REST_OF_PHONE = 21;
+/** Which phone map: the tallest one that leaves room for the rest of the section. -1 on larger screens. */
+function phoneMapThatFits() {
+  if (!matchMedia(PHONE).matches) return -1;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const room = innerHeight - REST_OF_PHONE * rem;
+  const fits = phoneMaps.findLastIndex(({ size }) => (innerWidth * size.height) / size.width <= room);
+  return Math.max(fits, 0);
+}
+const whenScreenChanges = (tell: () => void) => {
+  addEventListener("resize", tell);
+  return () => removeEventListener("resize", tell);
 };
 
 // The shop's front desk: a map of our block with things to do while the laundry is being done. A click
@@ -33,14 +41,14 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
   const [picked, setPicked] = useState<Suggestion | null>(null);
   const [outside, setOutside] = useState(false);
   const nextStop = useRef(0);
-  const phone = useSyncExternalStore(whenPhoneChanges, onPhone, () => false);
+  const phone = useSyncExternalStore(whenScreenChanges, phoneMapThatFits, () => -1);
   const today = useSyncExternalStore(neverChanges, todayInCebu, () => builtOn);
 
   const current = suggestions.filter((item) => !item.ends || item.ends >= today);
 
   if (current.length === 0) return null;
 
-  const map = phone ? phoneMap : wideMap;
+  const map = phoneMaps[phone] ?? wideMap;
   const { shop, signs, spots, streets, youAreHere } = map;
   const { place, fit } = placing(map.size);
 
@@ -84,7 +92,7 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
           <div
             className={styles.map}
             style={{ aspectRatio: `${map.size.width} / ${map.size.height}`, backgroundImage: `url("${map.picture}")` }}
-            data-phone={phone}
+            data-phone={phone >= 0}
             role="group"
             aria-label="Map of our block"
             onClick={() => setOutside(true)}
@@ -156,7 +164,10 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
                 {picked.place}
                 <span>{picked.where}</span>
               </p>
-              <p>{picked.text}</p>
+              <p>
+                {picked.text}
+                {picked.more && <span className={styles.more}> {picked.more}</span>}
+              </p>
               {picked.actions && (
                 <p className={styles.actions}>
                   {picked.actions.map((action) => (
@@ -171,8 +182,9 @@ export function Nearby({ suggestions, builtOn }: { suggestions: Suggestion[]; bu
             <>
               <h3>Where to?</h3>
               <p>Tap any place on the map, or tap “Surprise me” and we’ll choose for you.</p>
-              <p className={styles.reminder}>
-                Need a reminder of what we offer? <a href="#prices">See our menu</a>
+              <p className={styles.more}>Need a reminder of what we offer?</p>
+              <p className={styles.actions}>
+                <a href="#prices">See our menu</a>
               </p>
             </>
           )}
